@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# mise-config-sha256: 6e8b8aa7fa8f6a1ae9aeedf4ea985f0a3069c7adebd7fcde526fb5bc7a9fa68f
-# mise-lock-sha256: 1f88980ec9315a965cd4273c5d22b180fccb2df2c9e141d22a1719bfffd15895
+# mise-config-sha256: 94dd95d35ab408a93ad88011015fa100932c09e56fe25476ffcfd122697fc3bc
+# mise-lock-sha256: 95d214e412ea068d23c06636c49e0939b22549da7dd14696e9fe259d831a6d72
 
 [[ "$(uname -s)" == "Linux" ]] || exit 0
 
 # renovate: datasource=github-releases depName=jdx/mise
-readonly MISE_VERSION="${MISE_VERSION:-2026.11.8}"
+readonly MISE_VERSION="${MISE_VERSION:-2026.11.12}"
 # renovate: datasource=github-releases depName=databus23/helm-diff
 readonly HELM_DIFF_VERSION="${HELM_DIFF_VERSION:-3.15.15}"
 readonly MISE_CONFIG_FILE="${MISE_CONFIG_FILE:-$HOME/.config/mise/config.toml}"
@@ -16,11 +16,11 @@ readonly MISE_INSTALL_SCOPE="${MISE_INSTALL_SCOPE:-user}"
 case "$(uname -m)" in
     x86_64)
         readonly MISE_ARCH="x64"
-        readonly MISE_SHA256="32b6abe844efa43d37d7ac4ed21d2ec41e9479d66feb19b0db8d2c548cd6e36d"
+        readonly MISE_SHA256="9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab"
         ;;
     aarch64 | arm64)
         readonly MISE_ARCH="arm64"
-        readonly MISE_SHA256="0de1450dcc3f838e372e05e8c5231423760ad3f22d14275ef340bc0a250303ce"
+        readonly MISE_SHA256="52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553"
         ;;
     *)
         echo "Unsupported architecture: $(uname -m)" >&2
