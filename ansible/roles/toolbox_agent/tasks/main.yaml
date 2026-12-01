@@ -1,0 +1,214 @@
+---
+- name: Require toolbox agent deployment inputs
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['architecture'] == 'x86_64'
+      - toolbox_agent_ssh_source is match('^[0-9a-fA-F.:/]+$')
+      - toolbox_agent_iphone_public_key is match('^[A-Za-z0-9@._-]+ [A-Za-z0-9+/]+=*( [^\r\n]+)?$')
+      - toolbox_agent_editor_password_hash is match('^\$argon2(id|i|d)\$')
+      - toolbox_agent_editor_password_hash != (hostvars[inventory_hostname].code_server_hashed_password | default(''))
+      - toolbox_agent_git_name | trim | length > 0
+      - toolbox_agent_git_email | trim | length > 0
+      - toolbox_agent_push_keys is mapping
+      - toolbox_agent_push_keys | length > 0
+      - toolbox_agent_push_keys.keys() | reject('match', '^[a-zA-Z0-9][a-zA-Z0-9_-]*$') | list | length == 0
+      - toolbox_agent_iphone_public_key.split()[1] not in (admin_authorized_keys | join(' '))
+  no_log: true
+
+- name: Install firewall and launcher dependencies
+  ansible.builtin.apt:
+    name: [acl, nftables, git, make, jq, catatonit, libnss-resolve, ca-certificates]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Read the current host name lookup order
+  ansible.builtin.command:
+    argv: [grep, '^hosts:', /etc/nsswitch.conf]
+  changed_when: false
+  check_mode: false
+  register: toolbox_agent_nss
+
+# Host libc lookups can use resolved's Unix socket while IP loopback stays blocked.
+- name: Enable resolved in the host name service switch
+  ansible.builtin.lineinfile:
+    path: /etc/nsswitch.conf
+    regexp: '^(hosts:.*?)([ \t]+dns\b.*)$'
+    line: '\1 resolve [!UNAVAIL=return]\2'
+    backrefs: true
+  when: "'resolve' not in toolbox_agent_nss.stdout"
+
+- name: Stage root-managed firewall policy
+  ansible.builtin.template:
+    src: firewall.nft.j2
+    dest: /etc/toolbox-agent.nft
+    owner: root
+    group: root
+    mode: '0600'
+    validate: /usr/sbin/nft --check --file %s
+  notify: Apply toolbox agent firewall
+
+- name: Install toolbox agent firewall unit
+  ansible.builtin.template:
+    src: toolbox-agent-firewall.service.j2
+    dest: /etc/systemd/system/toolbox-agent-firewall.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Apply toolbox agent firewall
+
+- name: Create the agent user manager drop-in directory
+  ansible.builtin.file:
+    path: "/etc/systemd/system/user@{{ toolbox_agent_uid }}.service.d"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Require firewall before starting the agent user manager
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/user@{{ toolbox_agent_uid }}.service.d/firewall.conf"
+    content: |
+      [Unit]
+      Requires=toolbox-agent-firewall.service
+      After=toolbox-agent-firewall.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Apply toolbox agent firewall
+
+- name: Apply firewall configuration before enabling account access
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable the toolbox agent firewall
+  ansible.builtin.systemd_service:
+    name: toolbox-agent-firewall.service
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Prepare the rootless agent account
+  ansible.builtin.import_role:
+    name: podman
+    tasks_from: rootless
+  vars:
+    podman_rootless_user: agent
+    podman_rootless_uid: "{{ toolbox_agent_uid }}"
+    podman_rootless_home: /home/agent
+    podman_rootless_shell: /bin/bash
+    podman_rootless_subid_start: "{{ toolbox_agent_subid_start }}"
+    podman_rootless_subid_count: "{{ toolbox_agent_subid_count }}"
+
+- name: Install pinned agent tools
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    checksum: "sha256:{{ item.sha256 }}"
+    dest: "/usr/local/bin/{{ item.name }}"
+    owner: root
+    group: root
+    mode: '0755'
+    timeout: 60
+  loop:
+    - name: herdr
+      url: "https://github.com/herdrdev/herdr/releases/download/{{ toolbox_agent_herdr_release_tag }}/herdr-linux-x86_64"
+      sha256: "{{ toolbox_agent_herdr_sha256 }}"
+    - name: yq
+      url: "https://github.com/mikefarah/yq/releases/download/{{ toolbox_agent_yq_release_tag }}/yq_linux_amd64"
+      sha256: "{{ toolbox_agent_yq_sha256 }}"
+  retries: 3
+  delay: 5
+
+- name: Configure the agent home as its owner
+  become: true
+  become_user: agent
+  when: not ansible_check_mode
+  block:
+    - name: Create agent configuration directories
+      ansible.builtin.file:
+        path: "/home/agent/{{ item }}"
+        state: directory
+        owner: agent
+        group: agent
+        mode: '0700'
+      loop: [.config, .config/containers, .config/herdr, .ssh, .ssh/push]
+
+    - name: Configure Podman and Git for agent
+      ansible.builtin.template:
+        src: "{{ item.src }}"
+        dest: "/home/agent/{{ item.dest }}"
+        owner: agent
+        group: agent
+        mode: '0600'
+      loop:
+        - {src: containers.conf.j2, dest: .config/containers/containers.conf}
+        - {src: gitconfig.j2, dest: .gitconfig}
+
+    - name: Configure Herdr update policy
+      community.general.ini_file:
+        path: /home/agent/.config/herdr/config.toml
+        section: update
+        option: "{{ item.name }}"
+        value: "{{ item.value }}"
+        owner: agent
+        group: agent
+        mode: '0600'
+      loop:
+        - {name: version_check, value: 'false'}
+        - {name: manifest_check, value: 'true'}
+
+    - name: Install per-repository push keys
+      ansible.builtin.copy:
+        dest: "/home/agent/.ssh/push/{{ item.key }}"
+        content: "{{ item.value | trim }}\n"
+        owner: agent
+        group: agent
+        mode: '0600'
+      loop: "{{ toolbox_agent_push_keys | dict2items }}"
+      no_log: true
+      diff: false
+
+    - name: Set a private default umask for agent login shells
+      ansible.builtin.lineinfile:
+        path: /home/agent/.profile
+        regexp: '^umask '
+        line: umask 077
+        create: true
+        mode: '0600'
+
+- name: Create the root-owned SSH key directory
+  ansible.builtin.file:
+    path: /etc/ssh/toolbox-agent
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Register the iPhone SSH public key
+  ansible.builtin.copy:
+    dest: /etc/ssh/toolbox-agent/authorized_keys
+    content: "{{ toolbox_agent_iphone_public_key | trim }}\n"
+    owner: root
+    group: root
+    mode: '0644'
+    validate: /usr/bin/ssh-keygen -l -f %s
+  diff: false
+
+- name: Restrict agent SSH to the VPN gateway
+  ansible.builtin.template:
+    src: sshd.conf.j2
+    dest: /etc/ssh/sshd_config.d/20-toolbox-agent.conf
+    owner: root
+    group: root
+    mode: '0644'
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload toolbox SSH
+
+- name: Activate the agent SSH policy before moving the admin key
+  ansible.builtin.meta: flush_handlers
+
+- name: Converge toolbox admin keys without the iPhone key
+  ansible.builtin.import_role:
+    name: ssh_authorized_keys
+  vars:
+    ssh_authorized_keys_list: "{{ admin_authorized_keys }}"

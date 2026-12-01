@@ -87,15 +87,15 @@
     uid: "{{ podman_rootless_uid }}"
     group: "{{ podman_rootless_user }}"
     groups: ''
-    home: "/var/lib/{{ podman_rootless_user }}"
-    shell: /usr/sbin/nologin
+    home: "{{ podman_rootless_home }}"
+    shell: "{{ podman_rootless_shell }}"
     create_home: true
     password_lock: true
 
 - name: Protect rootless home directory
   become: true
   ansible.builtin.file:
-    path: "/var/lib/{{ podman_rootless_user }}"
+    path: "{{ podman_rootless_home }}"
     state: directory
     owner: "{{ podman_rootless_user }}"
     group: "{{ podman_rootless_user }}"

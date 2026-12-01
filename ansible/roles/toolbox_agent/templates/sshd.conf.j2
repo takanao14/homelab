@@ -1,0 +1,8 @@
+Match User agent
+    AllowUsers agent@{{ toolbox_agent_ssh_source }}
+    AuthenticationMethods publickey
+    AuthorizedKeysFile /etc/ssh/toolbox-agent/authorized_keys
+    AuthorizedKeysCommand none
+    DisableForwarding yes
+    PermitUserRC no
+Match all

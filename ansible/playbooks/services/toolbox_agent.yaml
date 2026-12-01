@@ -1,0 +1,17 @@
+---
+- name: Configure the toolbox agent host
+  hosts: toolbox1
+  become: true
+  roles:
+    - role: toolbox_agent
+  tasks:
+    - name: Configure the separate agent editor
+      ansible.builtin.import_role:
+        name: code_server
+      vars:
+        code_server_user: agent
+        code_server_home: /home/agent
+        code_server_bind_addr: "{{ ansible_host }}:{{ toolbox_agent_editor_port }}"
+        code_server_hashed_password: "{{ toolbox_agent_editor_password_hash }}"
+        code_server_systemd_requires: toolbox-agent-firewall.service
+        code_server_config_become_user: agent

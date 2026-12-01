@@ -1,0 +1,30 @@
+table inet toolbox_agent {}
+flush table inet toolbox_agent
+table inet toolbox_agent {
+  set restricted_ipv4 {
+    type ipv4_addr
+    flags interval
+    elements = { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8,
+                 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 }
+  }
+
+  chain input {
+    type filter hook input priority filter; policy accept;
+    ip daddr {{ ansible_host }} tcp dport {{ toolbox_agent_editor_port }} ip saddr != {{ toolbox_agent_caddy_address }} counter drop
+  }
+
+  chain output {
+    type filter hook output priority filter; policy accept;
+    meta skuid { {{ toolbox_agent_uid }}, {{ toolbox_agent_subid_start }}-{{ toolbox_agent_subid_start + toolbox_agent_subid_count - 1 }} } jump agent_egress
+  }
+
+  chain agent_egress {
+    # Permit only replies to connections initiated by the Caddy proxy.
+    ct direction reply ct state established ip daddr {{ toolbox_agent_caddy_address }} tcp sport {{ toolbox_agent_editor_port }} accept
+    oifname "lo" counter reject
+    fib daddr type local counter reject
+    ip daddr { {{ toolbox_agent_dns_servers | join(', ') }} } meta l4proto { tcp, udp } th dport 53 accept
+    ip daddr @restricted_ipv4 counter reject
+    ip6 daddr != 2000::/3 counter reject
+  }
+}

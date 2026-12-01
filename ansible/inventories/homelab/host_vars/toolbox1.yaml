@@ -1,3 +1,10 @@
 ---
-# Work-terminal keys (iPhone) that must not reach other guests.
-admin_authorized_keys_extra_file: "~/.config/homelab/authorized_keys.toolbox1"
+toolbox_agent_uid: 61004
+toolbox_agent_subid_start: 2131072
+toolbox_agent_subid_count: 65536
+toolbox_agent_editor_port: 8082
+toolbox_agent_caddy_address: "{{ hostvars[groups['caddy'][0]].ansible_host }}"
+toolbox_agent_ssh_source: "{{ hostvars['vpngw'].ansible_host }}"
+toolbox_agent_dns_servers:
+  - "{{ hostvars['resolver1'].ansible_host }}"
+  - "{{ hostvars['resolver2'].ansible_host }}"

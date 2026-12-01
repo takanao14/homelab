@@ -1,0 +1,13 @@
+[Unit]
+Description=Restrict toolbox agent network access
+After=nftables.service
+Before=systemd-user-sessions.service ssh.service user@{{ toolbox_agent_uid }}.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/toolbox-agent.nft
+ExecReload=/usr/sbin/nft -f /etc/toolbox-agent.nft
+
+[Install]
+WantedBy=multi-user.target

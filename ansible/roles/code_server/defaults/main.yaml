@@ -3,7 +3,7 @@ code_server_release_tag: "v4.146.0"
 code_server_sha256: "e4825ae7afb441dfa63a4f579c121569de7c7958d2f35c3d18d803c8a3c7018f"
 code_server_version: "{{ code_server_release_tag | regex_replace('^v', '') }}"
 
-# Existing editor account; inherits agent config, keys, git, and SOPS state.
+# Existing account whose permissions apply to the integrated terminal.
 code_server_user: ""
 code_server_group: "{{ code_server_user }}"
 code_server_home: "/home/{{ code_server_user }}"
@@ -26,3 +26,6 @@ code_server_hashed_password: ""
 code_server_deb_url: >-
   https://github.com/coder/code-server/releases/download/{{ code_server_release_tag }}/code-server_{{ code_server_version }}_amd64.deb
 code_server_deb_path: "/tmp/code-server_{{ code_server_version }}_amd64.deb"
+
+code_server_systemd_requires: ""
+code_server_config_become_user: root
