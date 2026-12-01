@@ -10,3 +10,5 @@ podman_packages:
 podman_quadlet_dir: /etc/containers/systemd
 
 podman_rootless_subid_count: 65536
+podman_rootless_home: "/var/lib/{{ podman_rootless_user }}"
+podman_rootless_shell: /usr/sbin/nologin

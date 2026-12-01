@@ -1,0 +1,20 @@
+---
+- name: Apply toolbox agent firewall
+  ansible.builtin.systemd_service:
+    name: toolbox-agent-firewall.service
+    state: reloaded
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Validate toolbox SSH configuration
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+  when: not ansible_check_mode
+  listen: Reload toolbox SSH
+
+- name: Reload toolbox SSH service
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded
+  when: not ansible_check_mode
+  listen: Reload toolbox SSH

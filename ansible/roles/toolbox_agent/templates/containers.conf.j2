@@ -1,0 +1,7 @@
+[containers]
+dns_servers = {{ toolbox_agent_dns_servers | to_json }}
+userns = "keep-id:uid=1000,gid=1000"
+
+[network]
+default_rootless_network_cmd = "pasta"
+pasta_options = ["--no-map-gw"]

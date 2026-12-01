@@ -30,7 +30,9 @@ non-overlapping subordinate IDs, a private home, and a lingering user manager,
 and discards a pause PID file whose process no longer runs.
 Call it with `import_role` and `podman_rootless_user`, `podman_rootless_uid`, and
 `podman_rootless_subid_start`. Existing conflicting allocations fail rather than
-being remapped. The default subordinate range size is 65536.
+being remapped. The default subordinate range size is 65536. The default home
+is `/var/lib/<user>` and the default shell is `/usr/sbin/nologin`. The toolbox
+agent sets `podman_rootless_home` and `podman_rootless_shell` for interactive use.
 
 OpenClaw and Hermes retain system units with `User=`, `Delegate=yes`, and access
 to that account's user bus. Podman runs rootless while systemd orders the service

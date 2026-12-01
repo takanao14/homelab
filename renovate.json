@@ -28,6 +28,20 @@
   },
   "packageRules": [
     {
+      "description": "Wait for Herdr releases and review their GitHub attestations.",
+      "matchPackageNames": [
+        "herdrdev/herdr"
+      ],
+      "minimumReleaseAge": "2 days",
+      "internalChecksFilter": "strict",
+      "automerge": false,
+      "labels": [
+        "dependencies",
+        "renovate",
+        "manual-review"
+      ]
+    },
+    {
       "description": "Track dotfiles main as a commit digest; GitHub Actions refreshes vendor files on the same PR branch.",
       "matchDepNames": [
         "takanao14/dotfiles"
@@ -187,6 +201,28 @@
     ]
   },
   "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^ansible/roles/toolbox_agent/defaults/main\\.yaml$/"
+      ],
+      "matchStrings": [
+        "toolbox_agent_yq_release_tag: \"(?<currentValue>[^\"]+)\"\\ntoolbox_agent_yq_sha256: \"(?<currentDigest>[a-f0-9]{64})\""
+      ],
+      "depNameTemplate": "mikefarah/yq",
+      "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^ansible/roles/toolbox_agent/defaults/main\\.yaml$/"
+      ],
+      "matchStrings": [
+        "toolbox_agent_herdr_release_tag: \"(?<currentValue>[^\"]+)\"\\ntoolbox_agent_herdr_sha256: \"(?<currentDigest>[a-f0-9]{64})\""
+      ],
+      "depNameTemplate": "herdrdev/herdr",
+      "datasourceTemplate": "github-release-attachments"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": [

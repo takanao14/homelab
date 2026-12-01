@@ -1,3 +1,10 @@
+{% if code_server_systemd_requires %}
+[Unit]
+Requires={{ code_server_systemd_requires }}
+Wants=network-online.target
+After={{ code_server_systemd_requires }} network-online.target
+
+{% endif %}
 [Service]
 ExecStart=
 ExecStart={{ code_server_binary }} {{ code_server_workspace }}

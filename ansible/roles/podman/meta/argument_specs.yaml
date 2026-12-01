@@ -15,3 +15,8 @@ argument_specs:
       podman_rootless_subid_count:
         type: int
         default: 65536
+      podman_rootless_home:
+        type: path
+      podman_rootless_shell:
+        type: path
+        default: /usr/sbin/nologin

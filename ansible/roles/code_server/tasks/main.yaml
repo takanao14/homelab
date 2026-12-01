@@ -55,6 +55,7 @@
 
 - name: Create workspace directory
   become: true
+  become_user: "{{ code_server_config_become_user }}"
   ansible.builtin.file:
     path: "{{ code_server_workspace }}"
     state: directory
@@ -64,6 +65,7 @@
 
 - name: Create code-server configuration directory
   become: true
+  become_user: "{{ code_server_config_become_user }}"
   ansible.builtin.file:
     path: "{{ code_server_config_dir }}"
     state: directory
@@ -74,6 +76,7 @@
 # Keep the SOPS-backed Argon2 verifier out of logs and diffs.
 - name: Deploy code-server configuration
   become: true
+  become_user: "{{ code_server_config_become_user }}"
   no_log: true
   ansible.builtin.template:
     src: config.yaml.j2
@@ -85,6 +88,7 @@
 
 - name: Create code-server user settings directory
   become: true
+  become_user: "{{ code_server_config_become_user }}"
   ansible.builtin.file:
     path: "{{ code_server_settings_dir }}"
     state: directory
@@ -95,6 +99,7 @@
 # Seed preferences once; preserve user edits.
 - name: Seed code-server user settings
   become: true
+  become_user: "{{ code_server_config_become_user }}"
   ansible.builtin.copy:
     src: settings.json
     dest: "{{ code_server_settings_dir }}/settings.json"

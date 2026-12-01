@@ -5,7 +5,7 @@ set -euo pipefail
 #
 # Checks, in both directions:
 #   1. every caddy_upstreams / caddy_redirects hostname has a Homepage entry,
-#      except the machine-facing endpoints listed in NO_UI_HOSTS
+#      except the endpoints listed in UNLISTED_HOSTS
 #   2. every Homepage `https://<host>.home.butaco.net` link (no port, no plain
 #      http) is a Caddy site
 #
@@ -20,8 +20,9 @@ SERVICES="${REPO_ROOT}/k8s/homepage/chart/config/services.yaml"
 # Other zones use the in-cluster Gateway.
 ZONE="home.butaco.net"
 
-# Machine-facing Caddy sites without dashboard tiles, one per line.
-NO_UI_HOSTS="s3.${ZONE}"
+# Machine-facing endpoints and dedicated editors without dashboard tiles.
+UNLISTED_HOSTS="s3.${ZONE}
+vscode-agent.${ZONE}"
 
 # Hostnames published by Caddy upstreams and redirects.
 caddy_hosts="$(
@@ -54,13 +55,13 @@ check_subset() {
     done <<< "$items"
 }
 
-# 1. Caddy -> Homepage, minus the endpoints that have no UI.
+# 1. Caddy -> Homepage, minus unlisted endpoints.
 caddy_ui_hosts="$(
     printf '%s\n' "$caddy_hosts" |
-        grep -vxF -f <(printf '%s\n' "$NO_UI_HOSTS") || true
+        grep -vxF -f <(printf '%s\n' "$UNLISTED_HOSTS") || true
 )"
 check_subset "caddy.yaml" "$homepage_hosts" "$caddy_ui_hosts" \
-    "is published by Caddy but has no entry in k8s/homepage/chart/config/services.yaml (add it, or list it in NO_UI_HOSTS if it has no UI)"
+    "is published by Caddy but has no entry in k8s/homepage/chart/config/services.yaml (add it, or list it in UNLISTED_HOSTS if it has no UI)"
 
 # 2. Homepage -> Caddy.
 check_subset "services.yaml" "$caddy_hosts" "$homepage_proxied" \

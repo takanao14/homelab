@@ -80,6 +80,28 @@ Network changes (`netplan`, `networkmanager`) and shared-VM user management
 (`users`) remain separate `common/` operations. Each common playbook can
 also be run independently for fleet updates.
 
+### Toolbox agent
+
+Set `toolbox_agent_iphone_public_key`, `toolbox_agent_editor_password_hash`,
+`toolbox_agent_git_name`, `toolbox_agent_git_email`, and
+`toolbox_agent_push_keys` in `inventories/homelab/host_vars/toolbox1.sops.yaml`.
+Use a distinct Argon2 password and map a safe filename to one write-enabled
+deploy private key per repository. Configure each host checkout with
+`git config core.sshCommand 'ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i ~/.ssh/push/<filename>'`.
+Keep the push keys outside project mounts. Verify toolbox1 sees the vpngw
+address as the SSH source. Override `toolbox_agent_ssh_source` only with the
+verified VPN source address or dedicated VPN CIDR if it preserves client IPs.
+
+Apply `playbooks/services/toolbox_agent.yaml --limit toolbox1`. Publish
+`vscode-agent.home.butaco.net` through the separate Caddy play and its home
+DNS sync. Use the baseline admin key for Ansible because the toolbox agent
+play converges the admin account's keys and moves iPhone access to `agent`.
+
+For each Herdr update, download the pinned `herdr-linux-x86_64` release asset,
+check its SHA-256 against the PR, and run
+`gh release verify-asset <tag> herdr-linux-x86_64 --repo herdrdev/herdr`.
+Review the verified release origin and release age before merging.
+
 ## Getting Started
 
 ### 1. Install Dependencies
@@ -211,6 +233,7 @@ Use the OpenBao role README for:
 | `playbooks/services/proxmox.yaml` | `proxmox` | system (platform) |
 | `playbooks/services/gpuvm.yaml` | `gpuvm` | system |
 | `playbooks/services/code_server.yaml` | `code_server` | system |
+| `playbooks/services/toolbox_agent.yaml` | `toolbox1` | system |
 | `playbooks/services/meshcentral.yaml` | `meshcentral` | system |
 | `playbooks/services/sssd.yaml` | `sssd` | system |
 | `playbooks/services/openclaw.yaml` | `openclaw` | system |

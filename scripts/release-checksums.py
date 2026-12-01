@@ -68,6 +68,22 @@ TARGETS = [
         'version_re': r'v\d+\.\d+\.\d+',
         'url': lambda tag: f'https://github.com/coder/code-server/releases/download/{tag}/code-server_{tag[1:]}_amd64.deb',
     },
+    {
+        'name': 'toolbox_agent_herdr',
+        'path': 'ansible/roles/toolbox_agent/defaults/main.yaml',
+        'version_key': 'toolbox_agent_herdr_release_tag',
+        'sha_key': 'toolbox_agent_herdr_sha256',
+        'version_re': r'v\d+\.\d+\.\d+',
+        'url': lambda tag: f'https://github.com/herdrdev/herdr/releases/download/{tag}/herdr-linux-x86_64',
+    },
+    {
+        'name': 'toolbox_agent_yq',
+        'path': 'ansible/roles/toolbox_agent/defaults/main.yaml',
+        'version_key': 'toolbox_agent_yq_release_tag',
+        'sha_key': 'toolbox_agent_yq_sha256',
+        'version_re': r'v\d+\.\d+\.\d+',
+        'url': lambda tag: f'https://github.com/mikefarah/yq/releases/download/{tag}/yq_linux_amd64',
+    },
 ]
 
 
