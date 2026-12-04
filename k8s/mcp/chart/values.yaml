@@ -23,7 +23,7 @@ servers:
       - --max-loki-log-limit
       - "20"
   netbox:
-    image: docker.io/netboxlabs/netbox-mcp-server:1.4.0@sha256:d755e0879b3f3dde3adeadb9e7bbc2ff78930d3b18fab135b5cab822cfc0f7d5
+    image: docker.io/netboxlabs/netbox-mcp-server:1.5.0@sha256:7ac07b216ff0b5df00eb3eeb09b691ef222d7c3625edbbb113ad9e1d113ee0a0
     command: netbox-mcp-server
     hostname: ""
     upstream: https://netbox.home.butaco.net/
