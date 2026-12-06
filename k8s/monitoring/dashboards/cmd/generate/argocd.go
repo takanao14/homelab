@@ -299,7 +299,7 @@ func buildArgocdOverview() (*dashboardv2.Dashboard, error) {
 			QueryOptions(dashboardv2.NewQueryOptionsSpecBuilder().Interval("15m"))))
 
 	built, err := d.RowsLayout(dashboardv2.NewRowsBuilder().
-		Row(dashboardv2.NewRowBuilder().Title("Summary").AutoGridLayout(statGrid(4).
+		Row(dashboardv2.NewRowBuilder().Title("Summary").AutoGridLayout(statGrid(5).
 			WithItem(elementAppsNotHealthy).
 			WithItem(elementAppsOutOfSync).
 			WithItem(elementSyncFailures1h).
