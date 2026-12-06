@@ -1241,7 +1241,7 @@
               "layout": {
                 "kind": "AutoGridLayout",
                 "spec": {
-                  "maxColumnCount": 2,
+                  "maxColumnCount": 1,
                   "columnWidthMode": "standard",
                   "rowHeightMode": "standard",
                   "fillScreen": false,
@@ -1302,7 +1302,7 @@
               "layout": {
                 "kind": "AutoGridLayout",
                 "spec": {
-                  "maxColumnCount": 2,
+                  "maxColumnCount": 1,
                   "columnWidthMode": "standard",
                   "rowHeightMode": "standard",
                   "fillScreen": false,
@@ -1346,7 +1346,7 @@
               "layout": {
                 "kind": "AutoGridLayout",
                 "spec": {
-                  "maxColumnCount": 2,
+                  "maxColumnCount": 1,
                   "columnWidthMode": "standard",
                   "rowHeightMode": "standard",
                   "fillScreen": false,

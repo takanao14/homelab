@@ -313,16 +313,16 @@ func buildCiliumOverview() (*dashboardv2.Dashboard, error) {
 			WithItem(elementHubbleLostEvents5m))).
 		Row(dashboardv2.NewRowBuilder().Title("Hubble Diagnostics").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementHubbleLostEventsByNodeSource5m))).
-		Row(dashboardv2.NewRowBuilder().Title("Drops & Policy").AutoGridLayout(chartGrid().
+		Row(dashboardv2.NewRowBuilder().Title("Drops & Policy").AutoGridLayout(chartGrid().MaxColumnCount(1).
 			WithItem(elementDropRateByReason).
 			WithItem(elementHubbleFlowVerdicts))).
 		Row(dashboardv2.NewRowBuilder().Title("Hubble Drops by Reason").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementHubbleDropsByReason))).
-		Row(dashboardv2.NewRowBuilder().Title("Endpoints & Agent Health").AutoGridLayout(chartGrid().
+		Row(dashboardv2.NewRowBuilder().Title("Endpoints & Agent Health").AutoGridLayout(chartGrid().MaxColumnCount(1).
 			WithItem(elementEndpointState).
 			WithItem(elementEndpointRegenerations).
 			WithItem(elementAgentErrorsWarnings))).
-		Row(dashboardv2.NewRowBuilder().Title("BPF Datapath & Hubble Flows").AutoGridLayout(chartGrid().
+		Row(dashboardv2.NewRowBuilder().Title("BPF Datapath & Hubble Flows").AutoGridLayout(chartGrid().MaxColumnCount(1).
 			WithItem(elementBPFMapPressure).
 			WithItem(elementConntrackGCEntries).
 			WithItem(elementHubbleFlowsByType)))).Build()

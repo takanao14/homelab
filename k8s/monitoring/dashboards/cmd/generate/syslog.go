@@ -298,7 +298,7 @@ func buildSyslog() (*dashboardv2.Dashboard, error) {
 				MaxLines(500)))))
 
 	built, err := d.RowsLayout(dashboardv2.NewRowsBuilder().
-		Row(dashboardv2.NewRowBuilder().Title("Summary").AutoGridLayout(statGrid(4).
+		Row(dashboardv2.NewRowBuilder().Title("Summary").AutoGridLayout(statGrid(5).
 			WithItem(elementLogRate).
 			WithItem(elementErrors1h).
 			WithItem(elementHostWarnings1h).

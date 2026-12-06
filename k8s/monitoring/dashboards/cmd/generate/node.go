@@ -622,7 +622,7 @@ func buildNodeOverview() (*dashboardv2.Dashboard, error) {
 		// Summary counts actionable states instead of enumerating every node.
 		// Lifecycle and pressure form balanced lines. Filesystem usage remains even
 		// with a zero history because persistent growth differs from transient load.
-		Row(dashboardv2.NewRowBuilder().Title("Summary").AutoGridLayout(statGrid(4).
+		Row(dashboardv2.NewRowBuilder().Title("Summary").AutoGridLayout(statGrid(5).
 			WithItem(elementNodesDown).
 			WithItem(elementRebooted1h).
 			WithItem(elementNodesSaturated).

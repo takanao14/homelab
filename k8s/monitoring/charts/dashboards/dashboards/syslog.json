@@ -880,7 +880,7 @@
               "layout": {
                 "kind": "AutoGridLayout",
                 "spec": {
-                  "maxColumnCount": 4,
+                  "maxColumnCount": 5,
                   "columnWidthMode": "narrow",
                   "rowHeightMode": "short",
                   "fillScreen": false,

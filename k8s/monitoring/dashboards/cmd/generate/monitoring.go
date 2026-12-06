@@ -412,7 +412,7 @@ func buildMonitoringOverview() (*dashboardv2.Dashboard, error) {
 				LegendFormat("Streams")))))
 
 	built, err := d.RowsLayout(dashboardv2.NewRowsBuilder().
-		Row(dashboardv2.NewRowBuilder().Title("Prometheus Summary").AutoGridLayout(statGrid(4).
+		Row(dashboardv2.NewRowBuilder().Title("Prometheus Summary").AutoGridLayout(statGrid(5).
 			WithItem(elementScrapeTargetsUp).
 			WithItem(elementScrapeTargetsDown).
 			WithItem(elementDroppedNotifications5m).
