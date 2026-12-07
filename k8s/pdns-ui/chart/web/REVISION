@@ -2,6 +2,6 @@
 repo: james-stevens/powerdns-webui
 # renovate: datasource=github-tags depName=james-stevens/powerdns-webui
 ref: v3.7
-sha256: 6315be5a60487500e420898a8b6d8bb70bb6257533b3eafe4749a372a8970894
+sha256: 2b1b5892e6079b17dcbdb49066616c221e0276577763f4ae188614193438ec3b
 license_sha256: 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
-date: 2026-09-18T02:27:30Z
+date: 2026-12-07T00:23:41Z
