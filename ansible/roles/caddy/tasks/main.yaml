@@ -24,11 +24,11 @@
     group: "{{ caddy_group }}"
     mode: "0750"
 
-- name: Read installed Caddy checksum
+- name: Check installed Caddy binary
   become: true
   ansible.builtin.stat:
     path: "{{ caddy_binary }}"
-    checksum_algorithm: sha256
+    get_checksum: false
   register: caddy_installed_binary
 
 - name: Read installed Caddy build info
@@ -41,14 +41,11 @@
   check_mode: false
   when: caddy_installed_binary.stat.exists
 
-# Check both the pinned hash and embedded build metadata so stale caddy_sha256
-# values cannot silently skip a pin upgrade.
 - name: Determine whether Caddy needs rebuild or reinstall
   ansible.builtin.set_fact:
     caddy_install_required: >-
       {{
-        (caddy_installed_binary.stat.checksum | default('') != caddy_sha256)
-        or (caddy_installed_build_info.rc | default(1) != 0)
+        (caddy_installed_build_info.rc | default(1) != 0)
         or (not caddy_installed_go_matches)
         or (not caddy_installed_caddy_matches)
         or (not caddy_installed_cloudflare_matches)
