@@ -1,6 +1,6 @@
 ---
-code_server_release_tag: "v4.149.0"
-code_server_sha256: "343bd654c96e276f26af6d7c636aff24461e3ebc044f41a65726755b7750973b"
+code_server_release_tag: "v4.149.1"
+code_server_sha256: "4e812b5833c79deb2cc8ed5944a3fd722bbdc8e421dd1681792f76d6e6683808"
 code_server_version: "{{ code_server_release_tag | regex_replace('^v', '') }}"
 
 # Existing account whose permissions apply to the integrated terminal.
