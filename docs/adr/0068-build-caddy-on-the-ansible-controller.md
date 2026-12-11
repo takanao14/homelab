@@ -1,6 +1,7 @@
 # ADR-0068: Build Caddy on the Ansible controller
 
 - **Status:** Accepted
+- **Amended by:** [ADR-0092](0092-drop-caddy-build-hash-pin.md)
 - **Category:** Configuration & operations
 - **Date:** 2026-10-10
 

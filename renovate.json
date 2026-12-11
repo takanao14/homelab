@@ -135,14 +135,11 @@
       ]
     },
     {
-      "description": "Caddy is built with xcaddy on the Ansible controller; any pin change requires a reviewed caddy_sha256 update.",
+      "description": "Caddy is built with xcaddy on the Ansible controller; review pin changes before the next deploy rebuilds it.",
       "matchFileNames": ["ansible/roles/caddy/defaults/main.yaml"],
       "groupName": "caddy build",
       "automerge": false,
-      "labels": ["dependencies", "renovate", "manual-review"],
-      "prBodyNotes": [
-        "Run `ansible-playbook playbooks/services/caddy.yaml --tags caddy --check -l caddy1 -e caddy_sha256=pending`; the build assertion reports the new SHA-256 to set in `caddy_sha256`."
-      ]
+      "labels": ["dependencies", "renovate", "manual-review"]
     },
     {
       "description": "Never auto-merge major updates.",

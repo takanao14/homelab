@@ -88,10 +88,11 @@ follow those links for the changed parts.
 | [0032](0032-reboot-and-planned-shutdown-orchestration.md) | Orchestrate reboots and planned shutdowns from Ansible | Accepted; amended by [ADR-0036](0036-planned-shutdown-restores-via-argocd-selfheal.md), [ADR-0086](0086-manage-vpn-gateway-host-baseline.md) |
 | [0036](0036-planned-shutdown-restores-via-argocd-selfheal.md) | Planned-shutdown restore relies on Argo CD self-heal, not a replica snapshot | Accepted |
 | [0059](0059-group-ansible-playbooks-by-purpose.md) | Group Ansible playbooks by purpose | Accepted |
-| [0068](0068-build-caddy-on-the-ansible-controller.md) | Build Caddy on the Ansible controller | Accepted |
+| [0068](0068-build-caddy-on-the-ansible-controller.md) | Build Caddy on the Ansible controller | Accepted; amended by [ADR-0092](0092-drop-caddy-build-hash-pin.md) |
 | [0078](0078-validate-ansible-role-inputs-by-layer.md) | Validate Ansible role inputs by layer | Accepted |
 | [0079](0079-minimize-container-service-privileges.md) | Minimize container service privileges without changing engines | Accepted |
 | [0082](0082-proxmox-datacenter-manager-on-a-debian-vm.md) | Run Proxmox Datacenter Manager on a Debian service VM | Accepted |
+| [0092](0092-drop-caddy-build-hash-pin.md) | Drop the Caddy build hash pin | Accepted |
 
 ### Kubernetes platform
 
