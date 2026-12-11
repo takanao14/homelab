@@ -17,10 +17,12 @@ on `main`.
 
 Keep pin verification and refresh in `scripts/release-checksums.py`. A
 same-repository Renovate PR changing only those role defaults triggers a
-`pull_request_target` workflow that runs the base revision's script. It fetches
+`pull_request` workflow that runs the base revision's script. It fetches
 the upstream `.sha256` file, requires the downloaded binary to match it, and
 commits the new pin to the PR branch with `GITHUB_TOKEN`. It then dispatches
 Ansible Lint against the resulting commit, as ADR-0069 does for vendor checks.
+Same-repository PRs receive a writable `GITHUB_TOKEN` under `pull_request`, and
+GitHub blocks `pull_request_target` on public repositories by default.
 The PR-triggered checksum check defers to this refresh for such PRs. Manual
 review of these binary updates remains.
 
@@ -28,5 +30,8 @@ review of these binary updates remains.
 
 The checksum is only as trustworthy as the upstream release host, which already
 serves the binary. A Renovate PR that also changes other paths is rejected and
-needs a manual checksum update. The refresh and dispatched checks require the
-workflows to be present on the default branch.
+needs a manual checksum update. The refresh workflow definition comes from the
+PR branch, so it trusts that only Renovate writes those branches. Dispatched
+checks require the workflows to be present on the default branch. Because the
+PR check passes while deferring, refresh runs that fail or never start are
+reported through the workflow failure notification.
