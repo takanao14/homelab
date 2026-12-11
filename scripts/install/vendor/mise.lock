@@ -20,20 +20,20 @@ url = "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16
 url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739448"
 
 [[tools."aqua:Byron/dua-cli"]]
-version = "3.1.0"
+version = "3.1.1"
 backend = "aqua:Byron/dua-cli"
-specifiers = ["3.1.0"]
+specifiers = ["3.1.1"]
 
 [tools."aqua:Byron/dua-cli"."platforms.linux-arm64"]
-checksum = "sha256:98cdc8dfb5c91e29b836028742048e43a2d48097b3c78ebe568d130d1edc67ac"
-url = "https://github.com/Byron/dua-cli/releases/download/v3.1.0/dua-v3.1.0-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/825411688"
+checksum = "sha256:61347bfec3aa6a5d38c71da239321ebb9510dc8473f586c362f72c0ff8faeacb"
+url = "https://github.com/Byron/dua-cli/releases/download/v3.1.1/dua-v3.1.1-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/833599750"
 provenance = "github-attestations"
 
 [tools."aqua:Byron/dua-cli"."platforms.linux-x64"]
-checksum = "sha256:19911032c481142d936f5401de7f02044921e393bf8ca2456667568b5cf83ae7"
-url = "https://github.com/Byron/dua-cli/releases/download/v3.1.0/dua-v3.1.0-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/825411033"
+checksum = "sha256:4f2e1dcc0ab536e9fdc84d586e275095f9496cbe878ad351e5d206aef873c75f"
+url = "https://github.com/Byron/dua-cli/releases/download/v3.1.1/dua-v3.1.1-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/833597545"
 provenance = "github-attestations"
 
 [[tools."aqua:ClementTsang/bottom"]]
@@ -105,34 +105,34 @@ url = "https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-linux
 url_api = "https://api.github.com/repos/argoproj/argo-cd/releases/assets/820309226"
 
 [[tools."aqua:astral-sh/uv"]]
-version = "0.13.12"
+version = "0.13.13"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.12"]
+specifiers = ["0.13.13"]
 
 [tools."aqua:astral-sh/uv"."platforms.linux-arm64"]
-checksum = "sha256:33566e9a9736a658745e843cae59e9d749c46b370ec1a96394a1bbae4cfc64bc"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508499"
+checksum = "sha256:0fde2c32458c8679c6abfd391a99a3c313527d777859ac2331aa9882bff0aa9e"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832743801"
 provenance = "github-attestations"
 
 [tools."aqua:astral-sh/uv"."platforms.linux-x64"]
-checksum = "sha256:0bc2e0afabc7791518b20545e54bc5dec8c401b4063ce4b5060133a73210f8ee"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508815"
+checksum = "sha256:f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832744071"
 provenance = "github-attestations"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.43.2"
+version = "2.43.4"
 backend = "aqua:aws/aws-cli"
-specifiers = ["2.43.2"]
+specifiers = ["2.43.4"]
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-checksum = "sha256:52e04e8ca1543c04096cbea59e5cad719b7f3fbefe78745ada59eab35cee1a04"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.2.zip"
+checksum = "sha256:36d5592b1232af449a4e72c971b3e9bff0b508085d1e8216254b0652c35f1e76"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.4.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-checksum = "sha256:2202f3325020120d15bb607616addab35844abc415ed948a325aa8d6b634b705"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.2.zip"
+checksum = "sha256:a654850d234fcb8ed2aecd6a659e0304655e91f3a6a2767fdf714a2406ffd0d0"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.4.zip"
 
 [[tools."aqua:bootandy/dust"]]
 version = "1.2.8"
@@ -203,19 +203,21 @@ url = "https://github.com/dandavison/delta/releases/download/0.23.0/delta-0.23.0
 url_api = "https://api.github.com/repos/dandavison/delta/releases/assets/805654304"
 
 [[tools."aqua:derailed/k9s"]]
-version = "0.51.0"
+version = "0.60.0"
 backend = "aqua:derailed/k9s"
-specifiers = ["0.51.0"]
+specifiers = ["0.60.0"]
 
 [tools."aqua:derailed/k9s"."platforms.linux-arm64"]
-checksum = "sha256:3ee05c82e5f9198928a4e86133608ba6a2c10a2244d6a7789e820f78319d640c"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/440226045"
+checksum = "sha256:02f77292730706f30448a7ed30024558505b889a8d04d0a33fbb89ee9a1d3acc"
+checksum_source = "mise-versions"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831074"
 
 [tools."aqua:derailed/k9s"."platforms.linux-x64"]
-checksum = "sha256:c3752ad51a5a4015a113819c4eeb6e55a4d0e4b8e652494797532f6fc8161dd7"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/440224321"
+checksum = "sha256:5a85507b091a02d5891c90c2265d94f3ceb87b37bd9104f463fb919e7d71c53d"
+checksum_source = "mise-versions"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831085"
 
 [[tools."aqua:direnv/direnv"]]
 version = "2.38.2"
@@ -286,33 +288,33 @@ url = "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terra
 url_api = "https://api.github.com/repos/gruntwork-io/terragrunt/releases/assets/827257667"
 
 [[tools."aqua:helm/helm"]]
-version = "4.3.2"
+version = "4.3.3"
 backend = "aqua:helm/helm"
-specifiers = ["4.3.2"]
+specifiers = ["4.3.3"]
 
 [tools."aqua:helm/helm"."platforms.linux-arm64"]
-checksum = "sha256:df31cb61680ef728f82c770e5280dd565617bee6b039d37e85c677288be4bbb0"
-url = "https://get.helm.sh/helm-v4.3.2-linux-arm64.tar.gz"
+checksum = "sha256:4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637"
+url = "https://get.helm.sh/helm-v4.3.3-linux-arm64.tar.gz"
 
 [tools."aqua:helm/helm"."platforms.linux-x64"]
-checksum = "sha256:d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983"
-url = "https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz"
+checksum = "sha256:6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
+url = "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz"
 
 [[tools."aqua:helmfile/helmfile"]]
-version = "1.8.6"
+version = "1.8.7"
 backend = "aqua:helmfile/helmfile"
-specifiers = ["1.8.6"]
+specifiers = ["1.8.7"]
 
 [tools."aqua:helmfile/helmfile"."platforms.linux-arm64"]
-checksum = "sha256:99badd01aeff4e0478e925f2d10c3307a4e9ce0630033c4a77629bdcaf27760d"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/803682870"
+checksum = "sha256:fe86044ea1499d1b2b4650ec73f8929371db162897c04b37263b3000e645bdd9"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/840546184"
 provenance = "github-attestations"
 
 [tools."aqua:helmfile/helmfile"."platforms.linux-x64"]
-checksum = "sha256:2018c1c2a9a5f113f298565ad65199bde2a9c8f9b417a5237d998e55a8fd157b"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/803683031"
+checksum = "sha256:33ce9d7507fb631a59361fb78878e48050932326f26b8a1e3946d774b6623bc2"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/840546186"
 provenance = "github-attestations"
 
 [[tools."aqua:jesseduffield/lazygit"]]
@@ -484,19 +486,21 @@ url = "https://github.com/rossmacarthur/sheldon/releases/download/0.8.6/sheldon-
 url_api = "https://api.github.com/repos/rossmacarthur/sheldon/releases/assets/816183221"
 
 [[tools."aqua:sbstp/kubie"]]
-version = "0.28.0"
+version = "0.28.1"
 backend = "aqua:sbstp/kubie"
-specifiers = ["0.28.0"]
+specifiers = ["0.28.1"]
 
 [tools."aqua:sbstp/kubie"."platforms.linux-arm64"]
-checksum = "sha256:04e85711d515d2a81998677d2cdfd6e3d8943dd050b6cd1a5d29ee837b47913e"
-url = "https://github.com/kubie-org/kubie/releases/download/v0.28.0/kubie-linux-arm64"
-url_api = "https://api.github.com/repos/kubie-org/kubie/releases/assets/429012150"
+checksum = "sha256:d2677f344e3bf0691795b79c7d03c602db6e5fbece03537f89f8c722c262303a"
+checksum_source = "mise-versions"
+url = "https://github.com/kubie-org/kubie/releases/download/v0.28.1/kubie-linux-arm64"
+url_api = "https://api.github.com/repos/kubie-org/kubie/releases/assets/835466292"
 
 [tools."aqua:sbstp/kubie"."platforms.linux-x64"]
-checksum = "sha256:73c33bf140e3a6bf4cb603c371d1189f5bcce85ccc4e48fcfef9cd64642ffead"
-url = "https://github.com/kubie-org/kubie/releases/download/v0.28.0/kubie-linux-amd64"
-url_api = "https://api.github.com/repos/kubie-org/kubie/releases/assets/429011717"
+checksum = "sha256:9586a0d1014202e193f3f8c04537007ac87f874518f29f8c9be03f1d2de43c62"
+checksum_source = "mise-versions"
+url = "https://github.com/kubie-org/kubie/releases/download/v0.28.1/kubie-linux-amd64"
+url_api = "https://api.github.com/repos/kubie-org/kubie/releases/assets/835463810"
 
 [[tools."aqua:sharkdp/bat"]]
 version = "0.27.0"
@@ -548,19 +552,21 @@ url = "https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine-v
 url_api = "https://api.github.com/repos/sharkdp/hyperfine/releases/assets/619831673"
 
 [[tools."aqua:starship/starship"]]
-version = "1.27.0"
+version = "1.28.0"
 backend = "aqua:starship/starship"
-specifiers = ["1.27.0"]
+specifiers = ["1.28.0"]
 
 [tools."aqua:starship/starship"."platforms.linux-arm64"]
-checksum = "sha256:341f5cbf24699fa0b27ec88965ad25f862ea09e15d35a543fd6ffdff1d2aa00d"
-url = "https://github.com/starship/starship/releases/download/v1.27.0/starship-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/starship/starship/releases/assets/650074383"
+checksum = "sha256:d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499"
+checksum_source = "mise-versions"
+url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/starship/starship/releases/assets/841245104"
 
 [tools."aqua:starship/starship"."platforms.linux-x64"]
-checksum = "sha256:3b94758850901717eb36aa1b53f8492c1322506ec6d41273bc6151e79ed8e4a1"
-url = "https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/starship/starship/releases/assets/650074501"
+checksum = "sha256:354eb37cf2e7ccbaead900d07e7b2f20e3e981ad0b2e6ea1390572fc5cb1d136"
+checksum_source = "mise-versions"
+url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/starship/starship/releases/assets/841245351"
 
 [[tools."aqua:sxyazi/yazi"]]
 version = "26.9.1"
