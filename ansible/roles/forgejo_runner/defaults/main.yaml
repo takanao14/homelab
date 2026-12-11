@@ -1,7 +1,7 @@
 ---
 # renovate: datasource=gitea-releases depName=forgejo/runner registryUrl=https://code.forgejo.org
 forgejo_runner_version: "13.3.0"
-forgejo_runner_sha256: "6b077ccadc22036ba049cea39b09cfbdc5e5ad6000a38f90c83a19e4fb815543"
+forgejo_runner_sha256: "29c95bf65db9444abdd08851c46c26fd81fc6849033d2b055cadcedb1014c5de"
 forgejo_runner_user: runner
 forgejo_runner_group: runner
 forgejo_runner_home: /var/lib/forgejo-runner
