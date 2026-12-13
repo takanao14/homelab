@@ -5,7 +5,7 @@ Installs and configures [Vector](https://vector.dev/) on Debian-based systems. M
 ## Functionality
 
 - Adds the Vector APT repository declaratively (`deb822_repository`, signed by
-  Datadog's current apt key) and removes the legacy `vector.list` left behind by
+  Vector's package signing key) and removes the legacy `vector.list` left behind by
   the old `setup.vector.dev` script.
 - Installs the `vector` package.
 - Deploys `/etc/vector/vector.yaml` from a Jinja2 template.
@@ -24,7 +24,7 @@ Installs and configures [Vector](https://vector.dev/) on Debian-based systems. M
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `vector_repo_url` | `https://apt.vector.dev/` | Vector apt repository URL |
-| `vector_repo_key_url` | `https://keys.datadoghq.com/DATADOG_APT_KEY_CURRENT.public` | Repository signing key |
+| `vector_repo_key_url` | `https://install.datadoghq.com/vector/keys/vector-packages.asc` | Repository signing key |
 | `vector_journald_units` | `[]` | Units the standard pipeline collects |
 | `vector_loki_extra_labels` | `{}` | Labels merged into the standard `host`/`unit` pair |
 | `vector_internal_metrics_enabled` | `false` | Add an `internal_metrics` source and Prometheus exporter sink |

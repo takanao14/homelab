@@ -4,7 +4,7 @@ vector_service: vector
 vector_binary_path: /usr/bin/vector
 
 vector_repo_url: "https://apt.vector.dev/"
-vector_repo_key_url: "https://keys.datadoghq.com/DATADOG_APT_KEY_CURRENT.public"
+vector_repo_key_url: "https://install.datadoghq.com/vector/keys/vector-packages.asc"
 
 # Units collected by the standard pipeline below; set per group or host.
 vector_journald_units: []
