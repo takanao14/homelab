@@ -29,7 +29,7 @@ Lemonade must be selected in gpu-switch before inference requests can succeed.
 
 Grafana and NetBox MCP tools use the same allowlist as OpenClaw in
 `group_vars/mcp_client.yaml`. The shared `mcp_client` role reads caller tokens
-from `.env/secrets.sops.env` and writes `/etc/hermes-rootless/mcp.env` as `hermes-svc` with mode
+from `$HOMELAB_SECRETS_DIR/mcp/secrets.sops.env` and writes `/etc/hermes-rootless/mcp.env` as `hermes-svc` with mode
 `0600`. Podman passes them as environment variables when the dashboard restarts;
 the YAML config contains references only. VM backups contain this plaintext
 file. Rotate server and client tokens together using `k8s/mcp/README.md`.

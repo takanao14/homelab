@@ -159,6 +159,7 @@ follow those links for the changed parts.
 | [0058](0058-select-authentik-features-and-update-them-individually.md) | Select Authentik features at build time | Superseded by ADR-0067 |
 | [0067](0067-replace-authentik-with-lldap-and-authelia.md) | Replace Authentik with LLDAP and Authelia | Accepted; amended by [ADR-0074](0074-authenticate-headlamp-with-authelia.md) (Headlamp access) |
 | [0074](0074-authenticate-headlamp-with-authelia.md) | Authenticate Headlamp with Authelia | Accepted |
+| [0093](0093-post-quantum-sops-keys-in-a-private-repository.md) | Keep SOPS files in a private repository under post-quantum keys | Accepted |
 
 ### GPU inference
 

@@ -323,7 +323,7 @@ the file before writing.
 
 ### `seed-mcp.sh`
 
-`secrets/admin/seed-mcp.sh` reads `.env/secrets.sops.env` and writes changed
+`secrets/admin/seed-mcp.sh` reads `$HOMELAB_SECRETS_DIR/mcp/secrets.sops.env` and writes changed
 upstream and caller tokens to `secret/k8s/mcp/{grafana,netbox}`. It defaults to
 the `admin` user and reports paths and status only. Follow
 [k8s/mcp/README.md](../k8s/mcp/README.md) for policy setup and coordinated rotation.
@@ -369,8 +369,8 @@ Claude Code use [cluster-hosted HTTP MCP](../k8s/mcp/README.md) through
 
 The client starts the stdio launcher with `-i` and no TTY. Both MCP launchers
 use `lib/mcp-launcher.sh` to select OrbStack's `docker` on macOS or `podman`
-otherwise, and load exported credentials or `.env/secrets.sops.env` relative
-to the repository. Containers receive environment variable names rather than
+otherwise, and load exported credentials or
+`$HOMELAB_SECRETS_DIR/mcp/secrets.sops.env`. Containers receive environment variable names rather than
 credential values on command lines. A running container runtime is required.
 
 The launcher pins the Grafana image tag in [grafana-mcp.sh](grafana-mcp.sh),
@@ -484,7 +484,7 @@ Admin auth comes from environment or the explicitly selected cluster secret.
 ./grafana-mcp-token.sh
 
 # Store it: paste the printed line over the existing assignment
-sops edit ../.env/secrets.sops.env
+sops edit $HOMELAB_SECRETS_DIR/mcp/secrets.sops.env
 direnv allow
 ```
 
@@ -518,7 +518,7 @@ environment file:
 
 ```bash
 ./netbox-mcp-token.sh
-sops edit ../.env/secrets.sops.env
+sops edit $HOMELAB_SECRETS_DIR/mcp/secrets.sops.env
 direnv allow
 ```
 
@@ -623,4 +623,3 @@ target names of their sources and are synced from `takanao14/dotfiles` by
 ./install/vendor/sync.sh --upstream   # advance the pin to the latest dotfiles main
 REF=<sha|tag> ./install/vendor/sync.sh   # pin to a specific ref
 ./install/vendor/sync.sh --check      # CI: compare with vendor/REVISION
-```

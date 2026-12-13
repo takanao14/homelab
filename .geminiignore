@@ -5,12 +5,6 @@
 # repaying it, including some that are committed (the encrypted secrets) and some
 # that are not (vendored collections, build output).
 
-# Encrypted secrets: opaque ciphertext, nothing to read. Values are never to be
-# printed anyway (AGENTS.md), so feeding these to a model has no upside.
-.env/
-**/*.sops.env
-**/*.sops.yaml
-
 # Vendored Ansible collections: thousands of upstream files, already gitignored.
 ansible/collections/
 

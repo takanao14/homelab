@@ -196,7 +196,7 @@ Add the webhook to encrypted Ansible `openbao_secrets` before enabling delivery:
 Edit with SOPS and seed through Ansible:
 
 ```bash
-sops ansible/inventories/homelab/group_vars/openbao.sops.yaml
+sops $HOMELAB_SECRETS_DIR/ansible/group_vars/openbao.sops.yaml
 cd ansible
 ansible-playbook playbooks/ops/openbao/seed_secrets.yaml
 ```

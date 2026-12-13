@@ -16,8 +16,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-DEFAULT_SOPS_FILE = (Path(__file__).resolve().parent.parent
-                     / "ansible/inventories/homelab/group_vars/openbao.sops.yaml")
+DEFAULT_SOPS_FILE = (Path(os.environ.get("HOMELAB_SECRETS_DIR", ""))
+                     / "ansible/group_vars/openbao.sops.yaml")
 BAO = "BAO_ADDR=http://127.0.0.1:8200 bao"
 
 
@@ -72,7 +72,7 @@ def main():
     args = parser.parse_args()
     if not args.sops_file.is_file():
         fail("SOPS file not found")
-    recipients = sorted(set(re.findall(r"age1[0-9a-z]{58}", args.sops_file.read_text())))
+    recipients = sorted(set(re.findall(r"age1[0-9a-z]+", args.sops_file.read_text())))
     if not recipients:
         fail("no age recipient found in the SOPS file metadata")
 

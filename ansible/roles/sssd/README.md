@@ -38,7 +38,7 @@ The search filters skip entries without them, which hides the bind account.
 ### Secret
 
 `sssd_ldap_bind_password` lives in
-`inventories/homelab/group_vars/sssd.sops.yaml`. It must match
+`$HOMELAB_SECRETS_DIR/ansible/group_vars/sssd.sops.yaml`. It must match
 `lldap_bind_password`; rotate both together.
 
 ### Break-glass keys

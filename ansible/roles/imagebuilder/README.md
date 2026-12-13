@@ -12,9 +12,10 @@ Run `playbooks/bootstrap.yaml --limit imagebuilder1`, then
 first run for KVM group membership to take effect.
 
 Apply chezmoi to the builder user and clone this repository into `~/homelab`.
-From its root, run `scripts/secrets/get-env.sh` and
-`scripts/secrets/get-sops-key.sh` to retrieve `~/.env` and the SOPS AGE key
-from OpenBao. Authorize the repository's `.envrc` files with direnv after
+Clone `homelab-secrets` next to it. From the homelab root, run
+`scripts/secrets/get-env.sh` to retrieve `~/.env` from OpenBao. Place the packer
+AGE key at `~/.config/sops/age/keys.txt`; do not run `get-sops-key.sh`, which
+installs the operator key. Authorize the repository's `.envrc` files with direnv after
 reviewing them, then run the existing scripts from `~/homelab/packer`.
 
 Provide a local SSH agent with the build key loaded and its matching public

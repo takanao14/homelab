@@ -8,7 +8,7 @@ records created from HTTPRoutes. Each server requires its own bearer token.
 The `k8s-mcp` OpenBao policy grants prd ESO read access to `k8s/mcp/*` only.
 Apply the OpenBao configuration and re-register prd ESO first.
 `scripts/secrets/admin/seed-mcp.sh` reads four values from
-`.env/secrets.sops.env` and writes changed values to `k8s/mcp/grafana` and
+`$HOMELAB_SECRETS_DIR/mcp/secrets.sops.env` and writes changed values to `k8s/mcp/grafana` and
 `k8s/mcp/netbox`. Run it after the OpenBao policy is applied and before syncing
 the Argo CD application. It does not print values. Re-run it after rotation;
 ESO refreshes hourly; [Reloader](../reloader/README.md#configuration)

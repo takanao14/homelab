@@ -151,7 +151,7 @@ ESO role has only `k8s-sandbox` (`secret/k8s-sandbox/*`) and
 `k8s-argocd-sandbox`: sandbox never reads prd application credentials
 (ADR-0070).
 The prd role also includes `k8s-mcp`; `scripts/secrets/admin/seed-mcp.sh`
-idempotently seeds its two paths from `.env/secrets.sops.env` after policy
+idempotently seeds its two paths from `$HOMELAB_SECRETS_DIR/mcp/secrets.sops.env` after policy
 configuration. Re-run it after rotating either upstream or caller token.
 Apply `playbooks/ops/openbao/configure.yaml`, then
 `playbooks/ops/openbao/register_cluster.yaml -e cluster=prd` to attach the new policy to

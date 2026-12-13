@@ -20,7 +20,7 @@
   ansible.builtin.debug:
     msg: >-
       NETBOX_TOKEN is not set, so the MCP API token was not created. Generate
-      one with scripts/netbox-mcp-token.sh, store it in .env/secrets.sops.env
+      one with scripts/netbox-mcp-token.sh, store it in $HOMELAB_SECRETS_DIR/mcp/secrets.sops.env
       via `sops edit`, run `direnv allow`, then re-run this play.
   when: netbox_mcp_token | length == 0
 

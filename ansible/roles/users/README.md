@@ -13,7 +13,7 @@ shells, and optional sudo access.
 | `users_password_scheme` | `sha512` | Password hashing scheme used on the control node |
 
 Store `users_accounts` in a SOPS-encrypted
-`inventories/homelab/group_vars/shared_vms.sops.yaml` file when the
+`$HOMELAB_SECRETS_DIR/ansible/group_vars/shared_vms.sops.yaml` file when the
 `shared_vms` inventory group is enabled. Supply plaintext passwords only inside
 the encrypted file; the role hashes them on the control node before passing
 them to the user module.

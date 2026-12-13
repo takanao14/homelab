@@ -2,7 +2,6 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-repo_dir="$(cd "${script_dir}/../../.." && pwd)"
 # shellcheck disable=SC1091
 source "${script_dir}/../../lib/openbao-auth.sh"
 
@@ -12,5 +11,5 @@ BAO_USERNAME="${BAO_USERNAME:-admin}"
 export BAO_ADDR SOPS_AGE_KEY_FILE
 openbao_authenticate
 
-exec sops exec-env "${repo_dir}/.env/secrets.sops.env" \
+exec sops exec-env "${HOMELAB_SECRETS_DIR:?}/mcp/secrets.sops.env" \
   "python3 ${script_dir}/seed-mcp.py"

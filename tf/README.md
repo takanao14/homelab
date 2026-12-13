@@ -18,7 +18,7 @@ tf/
 ├── root.hcl          # Generated provider/backend; state key follows stack path
 ├── common.hcl        # Shared network settings
 ├── provider.tf       # Provider constraints
-├── .env/             # Shared and per-node SOPS secrets
+├── .env/             # Sample of the variables stored in homelab-secrets
 ├── modules/          # proxmox-vm (cloudinit-snippets child), proxmox-container, proxmox-cloudimage
 ├── cloudimage/       # Stock images: images.hcl, base.hcl, <node>/
 ├── customimage/      # Packer images: images.hcl, base.hcl, <node>/
@@ -47,7 +47,7 @@ Stacks inherit shared R2 and node-specific SOPS credentials through parent
 `.envrc`. Edit the relevant `secrets.<node>.sops.env`, for example:
 
 ```bash
-sops edit tf/.env/secrets.node1.sops.env
+sops edit $HOMELAB_SECRETS_DIR/tf/secrets.node1.sops.env
 ```
 
 ## Usage
