@@ -118,7 +118,8 @@ ansible-playbook playbooks/services/caddy.yaml
 ```
 
 The playbook's `sync_dns` play also writes one `home.butaco.net` A record per
-site into `dns-record/home-zone.js` in the `homelab-private` repository, and
+site into `dns-record/home-zone.js` in the `homelab-dns` repository, and
 commits it. The play includes both `caddy_upstreams` and `caddy_redirects`, so a new
-site needs no manual DNS work. Run only that part with `--tags sync_dns`, or
-skip it with `--tags caddy`.
+site needs no manual DNS work. Set `HOMELAB_DNS_PATH` if the checkout is not at
+`~/homelab-dns`; a missing checkout fails the play. Run only that part with
+`--tags sync_dns`, or skip it with `--skip-tags sync_dns`.

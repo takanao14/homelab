@@ -83,7 +83,7 @@ limit to restore root-server reachability probes. After a secondary rebuild, run
 compare SOA serials.
 
 After rebuilding `ns1`, run `make check`, `make preview-all`, and `make push-all`
-from `homelab-private/dns-record`. DNSControl restores home/reverse zones,
+from `homelab-dns/dns-record`. DNSControl restores home/reverse zones,
 prd/sandbox authority records, and the sandbox wildcard. prd ExternalDNS
 recreates application records when its cluster runs. Run
 `playbooks/ops/pdns_sync.yaml` for `ns1:ns2:ns3` and compare forward/reverse answers
