@@ -36,7 +36,7 @@ Deploy with `ansible-playbook playbooks/services/openclaw.yaml` from `ansible/`.
 Afterward, check the systemd unit, `openclaw security audit`, a direct model
 response, and a Web UI conversation.
 
-The shared `mcp_client` role reads caller tokens from `.env/secrets.sops.env`
+The shared `mcp_client` role reads caller tokens from `$HOMELAB_SECRETS_DIR/mcp/secrets.sops.env`
 and writes `/etc/openclaw-rootless/mcp.env` as `openclaw-svc` with mode `0600`. Podman passes them
 as environment variables; the JSON config contains references only. Token
 changes restart the Gateway. VM backups contain this plaintext file. Rotate

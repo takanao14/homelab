@@ -17,8 +17,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/lib/openbao-auth.sh"
 
-REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-INVENTORY="${REPO_ROOT}/ansible/inventories/homelab/group_vars/openbao.sops.yaml"
+INVENTORY="${HOMELAB_SECRETS_DIR:?}/ansible/group_vars/openbao.sops.yaml"
 
 # Paths written by scripts/secrets/admin/, not by any playbook.
 # Add an entry here whenever a new set-*.sh writes to a new path.

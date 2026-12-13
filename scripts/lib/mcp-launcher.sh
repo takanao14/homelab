@@ -18,15 +18,21 @@ mcp_load_sops_env() {
     return 0
   fi
 
-  local secret_file="${_mcp_lib_dir}/../../.env/secrets.sops.env"
+  # Clients start launchers without direnv, so repeat the .envrc default.
+  local secrets_dir="${HOMELAB_SECRETS_DIR:-}"
+  if [ -z "${secrets_dir}" ]; then
+    local git_dir
+    git_dir="$(git -C "${_mcp_lib_dir}" rev-parse --path-format=absolute --git-common-dir)"
+    secrets_dir="$(dirname "$(dirname "${git_dir}")")/homelab-secrets"
+  fi
+  local secret_file="${secrets_dir}/mcp/secrets.sops.env"
 
-  # Keep the age key path consistent for clients without the shell profile.
-  : "${SOPS_AGE_KEY_FILE:=${XDG_CONFIG_HOME:-${HOME}/.config}/sops/age/keys.txt}"
-  export SOPS_AGE_KEY_FILE
+  # This key decrypts only the MCP credentials, unlike the operator key.
+  local key_file="${HOME}/.config/sops/age/mcp.txt"
 
   if [ -f "${secret_file}" ] && command -v sops >/dev/null 2>&1; then
     local decrypted
-    decrypted="$(sops --decrypt "${secret_file}")"
+    decrypted="$(SOPS_AGE_KEY_FILE="${key_file}" sops --decrypt "${secret_file}")"
     eval "${decrypted}"
   fi
 }

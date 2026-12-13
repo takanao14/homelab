@@ -30,7 +30,7 @@ The unit loads the dedicated `homelab-lldap` AppArmor profile before startup;
 
 ### SOPS-managed variables
 
-Store these in `inventories/homelab/group_vars/lldap.sops.yaml`.
+Store these in `$HOMELAB_SECRETS_DIR/ansible/group_vars/lldap.sops.yaml`.
 
 | Variable | Description |
 |----------|-------------|

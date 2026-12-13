@@ -23,7 +23,7 @@ mcp_load_sops_env NETBOX_TOKEN
 
 if [ -z "${NETBOX_TOKEN:-}" ]; then
   mcp_warn "NETBOX_TOKEN is not set."
-  mcp_warn "Add a read-only NetBox API token to .env/secrets.sops.env."
+  mcp_warn "Add a read-only NetBox API token to mcp/secrets.sops.env in homelab-secrets."
   exit 1
 fi
 

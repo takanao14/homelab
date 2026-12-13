@@ -26,7 +26,7 @@ on the LLDAP host (ADR-0067, ADR-0079). Caddy publishes the portal at
 
 ### SOPS-managed variables
 
-Store these in `inventories/homelab/group_vars/authelia.sops.yaml`. Each must be
+Store these in `$HOMELAB_SECRETS_DIR/ansible/group_vars/authelia.sops.yaml`. Each must be
 a random string of at least 64 characters.
 
 | Variable | Description |

@@ -20,20 +20,22 @@ repositories; their changes belong in those repositories.
 
 ## Secret Management
 
-Keep secret values encrypted in Git with [SOPS](https://github.com/getsops/sops)
-and [AGE](https://github.com/FiloSottile/age). Component
-[direnv](https://direnv.net/) configurations load shell credentials for tooling.
+Secret values live in the private `homelab-secrets` repository, encrypted with
+[SOPS](https://github.com/getsops/sops) and post-quantum
+[AGE](https://github.com/FiloSottile/age) keys (ADR-0093). Never commit encrypted
+files here: this repository is public.
 
-- Commit encrypted secrets as `*.sops.env` or `*.sops.yaml` files.
-- Component `.envrc` files load shell secrets with `sops --decrypt`; Ansible
-  loads encrypted inventory through its SOPS vars plugin.
-- The `.sops.yaml` at the repository root defines encryption rules by file path pattern.
+- Clone `homelab-secrets` next to this repository, or set `HOMELAB_SECRETS_DIR`.
+- Component `.envrc` files load shell secrets with `sops --decrypt` through
+  [direnv](https://direnv.net/); Ansible loads encrypted inventory through its
+  SOPS vars plugin and fails when the checkout is missing.
+- `.sops.yaml` in `homelab-secrets` defines encryption rules by file path pattern.
 
 ### Workflow
 
 ```bash
 # Create or edit an encrypted secrets file
-sops edit tf/.env/secrets.node1.sops.env
+sops edit $HOMELAB_SECRETS_DIR/tf/secrets.node1.sops.env
 
 # direnv loads secrets automatically when entering a directory
 cd tf
@@ -47,15 +49,15 @@ separately through `scripts/secrets/admin/`; OpenBao does not mirror encrypted f
 
 ### Reusing this repository
 
-Decryption requires the matching AGE private key. For an independent deployment,
-replace the encrypted files with your own secrets and configure your recipient
-in `.sops.yaml` before encrypting them.
+For an independent deployment, create your own `homelab-secrets` with the
+`ansible/`, `mcp/`, `packer/`, and `tf/` files that the consumers reference, and
+an `ansible/hosts.yaml` containing `all: {}`.
 
 ### What is encrypted vs. hardcoded
 
 | Category | Handling |
 |----------|----------|
-| Passwords, API keys, tokens | Encrypted in `*.sops.env` or `*.sops.yaml` |
+| Passwords, API keys, tokens | Encrypted in `homelab-secrets` |
 | Usernames | Environment variables or component defaults |
 | IP addresses, domains, ports | Non-secret inventory/configuration; derive host addresses from inventory |
 | Shared non-secret settings | `group_vars` or defaults |

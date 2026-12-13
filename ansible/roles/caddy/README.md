@@ -104,7 +104,7 @@ Start with the default and switch to `permanent` once the mapping is settled.
 ## Secrets Setup
 
 ```bash
-sops edit ansible/inventories/homelab/group_vars/caddy.sops.yaml
+sops edit $HOMELAB_SECRETS_DIR/ansible/group_vars/caddy.sops.yaml
 ```
 
 ## Dependencies

@@ -65,7 +65,7 @@ the account from minting itself a write-enabled token.
 
 NetBox stores only an HMAC of a v2 token's secret half, so the value cannot be
 read back after creation. The desired token is therefore generated outside
-NetBox by `scripts/netbox-mcp-token.sh`, stored in `.env/secrets.sops.env`, and
+NetBox by `scripts/netbox-mcp-token.sh`, stored in `$HOMELAB_SECRETS_DIR/mcp/secrets.sops.env`, and
 passed in as `NETBOX_TOKEN` — the same value the MCP launcher uses. When
 `NETBOX_TOKEN` is unset the group, permission, and user are still created and
 the token step is skipped with a message. Like the other `manage.py` tasks in

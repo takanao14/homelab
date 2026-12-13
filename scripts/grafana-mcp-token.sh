@@ -15,7 +15,7 @@
 # Replace the assignment through `sops edit`; do not re-encrypt the existing file:
 #
 #   ./scripts/grafana-mcp-token.sh
-#   sops edit .env/secrets.sops.env
+#   sops edit $HOMELAB_SECRETS_DIR/mcp/secrets.sops.env
 #   direnv allow
 #
 set -euo pipefail

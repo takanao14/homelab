@@ -84,7 +84,7 @@ also be run independently for fleet updates.
 
 Set `toolbox_agent_iphone_public_key`, `toolbox_agent_editor_password_hash`,
 `toolbox_agent_git_name`, `toolbox_agent_git_email`, and
-`toolbox_agent_push_keys` in `inventories/homelab/host_vars/toolbox1.sops.yaml`.
+`toolbox_agent_push_keys` in `$HOMELAB_SECRETS_DIR/ansible/host_vars/toolbox1.sops.yaml`.
 Use a distinct Argon2 password and map a safe filename to one write-enabled
 deploy private key per repository. Configure each host checkout with
 `git config core.sshCommand 'ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i ~/.ssh/push/<filename>'`.
@@ -127,8 +127,7 @@ Run the project lint checks from this directory:
 ansible-lint
 ```
 
-`.ansible-lint` excludes the local collection installation directory and
-SOPS-generated encrypted YAML files.
+`.ansible-lint` excludes the local collection installation directory.
 
 ### 2. Set Up Secrets
 
@@ -139,15 +138,15 @@ Edit the encrypted files directly:
 
 ```bash
 # Group-level secrets
-sops edit inventories/homelab/group_vars/dnsdist.sops.yaml
+sops edit $HOMELAB_SECRETS_DIR/ansible/group_vars/dnsdist.sops.yaml
 
 # Host-specific secrets (e.g. PowerDNS API key)
-sops edit inventories/homelab/host_vars/ns1.sops.yaml
+sops edit $HOMELAB_SECRETS_DIR/ansible/host_vars/ns1.sops.yaml
 ```
 
 ### 3. Run Playbooks
 
-Ensure your environment is ready (e.g., `SOPS_AGE_KEY` environment variable is set or age key file exists at `~/.config/sops/age/keys.txt`). Ansible will automatically decrypt `.sops.yaml` files during execution.
+Load the repository `.envrc` with direnv, or export `HOMELAB_SECRETS_DIR`. The operator AGE key must exist at `SOPS_AGE_KEY_FILE` or `~/.config/sops/age/keys.txt`.
 
 ```bash
 ansible-playbook playbooks/services/<system>.yaml --limit <host> --check --diff
