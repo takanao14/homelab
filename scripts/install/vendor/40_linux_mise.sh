@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# mise-config-sha256: ba6108cacc2c4299acb9e0c0e050736d99da5512334f610274e7b8bdc0fec864
-# mise-lock-sha256: 2b6d4af84a29c5ff7cdf6160068b0771ef0cd1bb4404318279f55dc4ffbca5bb
+# mise-config-sha256: 47e5ccf82f6f12c40f6030e42d6b8627773b489ebf07ad06475bae6a1bdea603
+# mise-lock-sha256: 1c13594034a71a04d61a419e8061805afe55efd10200b36b07b396870863cc1e
 
 [[ "$(uname -s)" == "Linux" ]] || exit 0
 
@@ -38,7 +38,12 @@ case "$MISE_INSTALL_SCOPE" in
         readonly MISE_BIN_DIR="${MISE_BIN_DIR:-$HOME/.local/bin}"
         readonly MISE_DATA_DIR="${MISE_DATA_DIR:-$HOME/.local/share/mise}"
         readonly MISE_SYSTEM_FLAG=""
-        readonly HELM_PLUGINS_DIR="${HELM_PLUGINS:-$HOME/.local/share/helm/plugins}"
+        # path.sh may have selected the shared plugins for interactive use.
+        if [[ "${HELM_PLUGINS:-}" == /usr/local/share/helm/plugins || "${HELM_PLUGINS:-}" -ef /usr/local/share/helm/plugins ]]; then
+            readonly HELM_PLUGINS_DIR="$HOME/.local/share/helm/plugins"
+        else
+            readonly HELM_PLUGINS_DIR="${HELM_PLUGINS:-$HOME/.local/share/helm/plugins}"
+        fi
         ;;
     system)
         [[ "$(id -u)" -eq 0 ]] || {
@@ -73,7 +78,7 @@ cleanup_tmp_paths() {
 trap cleanup_tmp_paths EXIT
 
 mise_version_matches() {
-    [[ -x "$MISE_BIN" ]] && "$MISE_BIN" --version 2>/dev/null | grep -q "^${MISE_VERSION} "
+    [[ -x "$MISE_BIN" ]] && "$MISE_BIN" --version 2>/dev/null | grep "^${MISE_VERSION} " >/dev/null
 }
 
 install_mise() {
