@@ -88,51 +88,51 @@ url = "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.
 url_api = "https://api.github.com/repos/ajeetdsouza/zoxide/releases/assets/826644547"
 
 [[tools."aqua:argoproj/argo-cd"]]
-version = "3.6.4"
+version = "3.6.6"
 backend = "aqua:argoproj/argo-cd"
-specifiers = ["3.6.4"]
+specifiers = ["3.6.6"]
 
 [tools."aqua:argoproj/argo-cd"."platforms.linux-arm64"]
-checksum = "sha256:805dc42b103d5cd5d065d7740d106c04a0bc1f29b14b3413236068a6107ee7fb"
+checksum = "sha256:00f13d0d5d84b8c9652613573027a19f9034dc6a8fc98c8113df3d4919de7027"
 checksum_source = "mise-versions"
-url = "https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-linux-arm64"
-url_api = "https://api.github.com/repos/argoproj/argo-cd/releases/assets/820308660"
+url = "https://github.com/argoproj/argo-cd/releases/download/v3.6.6/argocd-linux-arm64"
+url_api = "https://api.github.com/repos/argoproj/argo-cd/releases/assets/857852367"
 
 [tools."aqua:argoproj/argo-cd"."platforms.linux-x64"]
-checksum = "sha256:918edd91b3e2d5444fc0c682336707cf3fd9eca73bb80a95b890a46494ebef7c"
+checksum = "sha256:7d501846c7fadf6e2cd3d077fb522f5464f9000b795c0530a154ed080dba8a51"
 checksum_source = "mise-versions"
-url = "https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-linux-amd64"
-url_api = "https://api.github.com/repos/argoproj/argo-cd/releases/assets/820309226"
+url = "https://github.com/argoproj/argo-cd/releases/download/v3.6.6/argocd-linux-amd64"
+url_api = "https://api.github.com/repos/argoproj/argo-cd/releases/assets/857852383"
 
 [[tools."aqua:astral-sh/uv"]]
-version = "0.13.13"
+version = "0.13.14"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.13"]
+specifiers = ["0.13.14"]
 
 [tools."aqua:astral-sh/uv"."platforms.linux-arm64"]
-checksum = "sha256:0fde2c32458c8679c6abfd391a99a3c313527d777859ac2331aa9882bff0aa9e"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832743801"
+checksum = "sha256:491d65a789c851fd4c05d7bcd053086bcfd0c949f4bacf80dff267da2d2b16bc"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/860951053"
 provenance = "github-attestations"
 
 [tools."aqua:astral-sh/uv"."platforms.linux-x64"]
-checksum = "sha256:f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832744071"
+checksum = "sha256:7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/860951552"
 provenance = "github-attestations"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.43.5"
+version = "2.43.7"
 backend = "aqua:aws/aws-cli"
-specifiers = ["2.43.5"]
+specifiers = ["2.43.7"]
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-checksum = "sha256:2e962fb09daa93fc89497c5bced4aa8259b007720390335c4583ebc13458ac55"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.5.zip"
+checksum = "sha256:823285d1dfb9ed0f1df8a5ac28591a58d574fbf4680df53d74452e9a44937557"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.43.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-checksum = "sha256:79708dd15abac523dbc878ee4354169651b35c3b7590794402ce9bfe01117606"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.5.zip"
+checksum = "sha256:392c068dbe744158b8d78b799d45ce2cab314718a59c52ca87f1a023351260c7"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.7.zip"
 
 [[tools."aqua:bootandy/dust"]]
 version = "1.2.8"
@@ -352,21 +352,21 @@ url = "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linu
 url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/720590794"
 
 [[tools."aqua:k0sproject/k0sctl"]]
-version = "0.34.0"
+version = "0.35.0"
 backend = "aqua:k0sproject/k0sctl"
-specifiers = ["0.34.0"]
+specifiers = ["0.35.0"]
 
 [tools."aqua:k0sproject/k0sctl"."platforms.linux-arm64"]
-checksum = "sha256:485b977ac406e040a5db4e314d142a3a5db382a8af5085fe4d39404f7ab9c585"
+checksum = "sha256:9b2a4613a68b19d2a5ebc608f8e43f3abbe9c7372d84e0e2041e492ab08742fd"
 checksum_source = "mise-versions"
-url = "https://github.com/k0sproject/k0sctl/releases/download/v0.34.0/k0sctl-linux-arm64"
-url_api = "https://api.github.com/repos/k0sproject/k0sctl/releases/assets/800189639"
+url = "https://github.com/k0sproject/k0sctl/releases/download/v0.35.0/k0sctl-linux-arm64"
+url_api = "https://api.github.com/repos/k0sproject/k0sctl/releases/assets/854264815"
 
 [tools."aqua:k0sproject/k0sctl"."platforms.linux-x64"]
-checksum = "sha256:49439684e52a601924136ae8aa4aff81330c1976de8fe21d8a9a687fd68058ba"
+checksum = "sha256:ae004109ef3e6af43ab15a88d755d593951101849fee018a64b6401c647561ff"
 checksum_source = "mise-versions"
-url = "https://github.com/k0sproject/k0sctl/releases/download/v0.34.0/k0sctl-linux-amd64"
-url_api = "https://api.github.com/repos/k0sproject/k0sctl/releases/assets/800189629"
+url = "https://github.com/k0sproject/k0sctl/releases/download/v0.35.0/k0sctl-linux-amd64"
+url_api = "https://api.github.com/repos/k0sproject/k0sctl/releases/assets/854264818"
 
 [[tools."aqua:kubernetes-sigs/krew"]]
 version = "0.5.0"
@@ -435,21 +435,21 @@ url = "https://github.com/prometheus/prometheus/releases/download/v3.16.0/promet
 url_api = "https://api.github.com/repos/prometheus/prometheus/releases/assets/713900575"
 
 [[tools."aqua:rclone/rclone"]]
-version = "1.76.0"
+version = "1.76.1"
 backend = "aqua:rclone/rclone"
-specifiers = ["1.76.0"]
+specifiers = ["1.76.1"]
 
 [tools."aqua:rclone/rclone"."platforms.linux-arm64"]
-checksum = "sha256:ee169016675e23a69d77240565133ff7dbc9b33d16fa8f7053d4af39f1eaeb78"
+checksum = "sha256:3eef4b7ed3f71f9d8c37ab63939caafb35f61441819bb91c53b4ce5c1181c698"
 checksum_source = "mise-versions"
-url = "https://github.com/rclone/rclone/releases/download/v1.76.0/rclone-v1.76.0-linux-arm64.zip"
-url_api = "https://api.github.com/repos/rclone/rclone/releases/assets/717754279"
+url = "https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-arm64.zip"
+url_api = "https://api.github.com/repos/rclone/rclone/releases/assets/857074334"
 
 [tools."aqua:rclone/rclone"."platforms.linux-x64"]
-checksum = "sha256:b00f00b3266c3764413afe599d3ec316f6f43b3e0ea8a0bc1d186d2133e46df7"
+checksum = "sha256:76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31"
 checksum_source = "mise-versions"
-url = "https://github.com/rclone/rclone/releases/download/v1.76.0/rclone-v1.76.0-linux-amd64.zip"
-url_api = "https://api.github.com/repos/rclone/rclone/releases/assets/717751926"
+url = "https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.zip"
+url_api = "https://api.github.com/repos/rclone/rclone/releases/assets/857070882"
 
 [[tools."aqua:rhysd/actionlint"]]
 version = "1.7.12"
@@ -601,20 +601,20 @@ url = "https://github.com/zellij-org/zellij/releases/download/v0.46.1/zellij-x86
 url_api = "https://api.github.com/repos/zellij-org/zellij/releases/assets/786116478"
 
 [[tools."github:DNSControl/dnscontrol"]]
-version = "5.11.0"
+version = "5.12.0"
 backend = "github:DNSControl/dnscontrol"
-specifiers = ["v5.11.0"]
+specifiers = ["v5.12.0"]
 
 [tools."github:DNSControl/dnscontrol"."platforms.linux-arm64"]
-checksum = "sha256:903fac8327efc644d25a8161b1d7126ab25830fb1ca26ed3180e0277b2fe2b10"
-url = "https://github.com/DNSControl/dnscontrol/releases/download/v5.11.0/dnscontrol_5.11.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/DNSControl/dnscontrol/releases/assets/808620077"
+checksum = "sha256:0b4e60406ebbabd6d11ee14ed08624451a326c0e8ae9b9c1fcfd1b465fca827a"
+url = "https://github.com/DNSControl/dnscontrol/releases/download/v5.12.0/dnscontrol_5.12.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/DNSControl/dnscontrol/releases/assets/851335016"
 provenance = "github-attestations"
 
 [tools."github:DNSControl/dnscontrol"."platforms.linux-x64"]
-checksum = "sha256:4e70606466e0cf16249aa5f55cd800b33a9b20cf36aa386aab256106a6c69e9b"
-url = "https://github.com/DNSControl/dnscontrol/releases/download/v5.11.0/dnscontrol_5.11.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/DNSControl/dnscontrol/releases/assets/808620071"
+checksum = "sha256:157d7fa5e640cd70e6f75385e6af55cecdddacbc73b7b4afb38f8334b7a138fa"
+url = "https://github.com/DNSControl/dnscontrol/releases/download/v5.12.0/dnscontrol_5.12.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/DNSControl/dnscontrol/releases/assets/851335205"
 provenance = "github-attestations"
 
 [[tools."pipx:ansible-core"]]

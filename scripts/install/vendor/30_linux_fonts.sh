@@ -121,7 +121,7 @@ check_dependencies() {
 is_font_installed() {
     local cache_file="${VERSION_CACHE_DIR}/udev-gothic"
     [[ "$(cat "$cache_file" 2>/dev/null)" == "$UDEV_GOTHIC_VERSION" ]] && \
-        fc-list : family | grep -q "UDEV Gothic NF"
+        fc-list : family | grep "UDEV Gothic NF" >/dev/null
 }
 
 download_and_extract_font() {
@@ -156,7 +156,7 @@ baseline_satisfies() {
 install_udev_gothic() {
     log_info "Installing UDEV Gothic NF font..."
     if baseline_satisfies "udev-gothic" "$UDEV_GOTHIC_VERSION" && \
-       fc-list : family | grep -q "UDEV Gothic NF"; then
+       fc-list : family | grep "UDEV Gothic NF" >/dev/null; then
         log_info "UDEV Gothic NF ${UDEV_GOTHIC_VERSION} provided system-wide, skipping per-user install"
         return 0
     fi
