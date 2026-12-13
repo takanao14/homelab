@@ -2,4 +2,4 @@
 # mise-config.toml, mise.lock, or packer/files/kitty.conf; re-run sync.sh to update them.
 repo: takanao14/dotfiles
 ref:  main
-sha:  c778023b58e753015aa39b7fce47b96f501ad9c5
+sha:  d05b59fcb40953111378e63cb9661e426aae49c0
