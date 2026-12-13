@@ -9,7 +9,7 @@
     - role: lxc_logging
       tags: logging
 
-- name: Sync caddy DNS records to homelab-private
+- name: Sync caddy DNS records to homelab-dns
   hosts: localhost
   connection: local
   gather_facts: false
@@ -17,19 +17,22 @@
   vars_files:
     - "{{ playbook_dir }}/../../inventories/homelab/group_vars/caddy.yaml"
   vars:
-    homelab_private_path: "{{ lookup('env', 'HOMELAB_PRIVATE_PATH') | default(lookup('env', 'HOME') + '/homelab-private', true) }}"
-    dnsconfig_path: "{{ homelab_private_path }}/dns-record/home-zone.js"
+    homelab_dns_path: "{{ lookup('env', 'HOMELAB_DNS_PATH') | default(lookup('env', 'HOME') + '/homelab-dns', true) }}"
+    dnsconfig_path: "{{ homelab_dns_path }}/dns-record/home-zone.js"
     caddy_dns_target: "{{ hostvars[groups['caddy'][0]]['ansible_host'] }}"
   tasks:
-    - name: Check if homelab-private repository exists
+    - name: Check the DNS zone file
       ansible.builtin.stat:
-        path: "{{ homelab_private_path }}"
-      register: homelab_private_stat
+        path: "{{ dnsconfig_path }}"
+      register: caddy_dnsconfig_stat
 
-    - name: Skip if homelab-private not found
-      ansible.builtin.debug:
-        msg: "homelab-private not found at {{ homelab_private_path }}, skipping DNS sync"
-      when: not homelab_private_stat.stat.exists
+    - name: Require the homelab-dns checkout
+      ansible.builtin.assert:
+        that: caddy_dnsconfig_stat.stat.exists
+        fail_msg: >-
+          {{ dnsconfig_path }} not found. Set HOMELAB_DNS_PATH to the homelab-dns
+          checkout, or skip DNS sync with --skip-tags sync_dns.
+        quiet: true
 
     - name: Assert the generated records point at the caddy host
       ansible.builtin.assert:
@@ -43,7 +46,6 @@
           be rewritten to it, and pushing home-zone.js applies dnscontrol to
           PowerDNS with no approval step.
         quiet: true
-      when: homelab_private_stat.stat.exists
 
     - name: Update caddy section in dnsconfig.js
       ansible.builtin.blockinfile:
@@ -53,7 +55,6 @@
           {% for site in (caddy_upstreams | default([])) + (caddy_redirects | default([])) %}
               A("{{ site.hostname.split('.')[0] }}", "{{ caddy_dns_target }}"),
           {% endfor %}
-      when: homelab_private_stat.stat.exists
 
     - name: Check dnsconfig.js working tree status  # noqa command-instead-of-module
       ansible.builtin.command:
@@ -63,30 +64,27 @@
           - --porcelain
           - --
           - dns-record/home-zone.js
-        chdir: "{{ homelab_private_path }}"
+        chdir: "{{ homelab_dns_path }}"
       register: caddy_dnsconfig_git_status
       check_mode: false
       changed_when: false
-      when: homelab_private_stat.stat.exists
 
     - name: Validate generated DNS configuration
       ansible.builtin.command:
         argv: [direnv, exec, ., make, check]
-        chdir: "{{ homelab_private_path }}/dns-record"
+        chdir: "{{ homelab_dns_path }}/dns-record"
       changed_when: false
       when:
-        - homelab_private_stat.stat.exists
-        - caddy_dnsconfig_git_status.stdout | default('') | length > 0
+        - caddy_dnsconfig_git_status.stdout | length > 0
         - not ansible_check_mode
 
     - name: Preview generated home DNS changes
       ansible.builtin.command:
         argv: [direnv, exec, ., make, preview]
-        chdir: "{{ homelab_private_path }}/dns-record"
+        chdir: "{{ homelab_dns_path }}/dns-record"
       changed_when: false
       when:
-        - homelab_private_stat.stat.exists
-        - caddy_dnsconfig_git_status.stdout | default('') | length > 0
+        - caddy_dnsconfig_git_status.stdout | length > 0
         - not ansible_check_mode
 
     - name: Stage dnsconfig.js changes  # noqa command-instead-of-module
@@ -96,10 +94,8 @@
           - add
           - --
           - dns-record/home-zone.js
-        chdir: "{{ homelab_private_path }}"
-      when:
-        - homelab_private_stat.stat.exists
-        - caddy_dnsconfig_git_status.stdout | default('') | length > 0
+        chdir: "{{ homelab_dns_path }}"
+      when: caddy_dnsconfig_git_status.stdout | length > 0
       changed_when: true
 
     - name: Commit dnsconfig.js changes  # noqa command-instead-of-module
@@ -111,10 +107,8 @@
           - "sync: update caddy DNS records from ansible"
           - --
           - dns-record/home-zone.js
-        chdir: "{{ homelab_private_path }}"
-      when:
-        - homelab_private_stat.stat.exists
-        - caddy_dnsconfig_git_status.stdout | default('') | length > 0
+        chdir: "{{ homelab_dns_path }}"
+      when: caddy_dnsconfig_git_status.stdout | length > 0
       changed_when: true
 
     - name: Push dnsconfig.js changes  # noqa command-instead-of-module
@@ -122,8 +116,6 @@
         argv:
           - git
           - push
-        chdir: "{{ homelab_private_path }}"
-      when:
-        - homelab_private_stat.stat.exists
-        - caddy_dnsconfig_git_status.stdout | default('') | length > 0
+        chdir: "{{ homelab_dns_path }}"
+      when: caddy_dnsconfig_git_status.stdout | length > 0
       changed_when: true
