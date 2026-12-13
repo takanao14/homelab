@@ -1,7 +1,7 @@
 ---
 # renovate: datasource=gitea-releases depName=forgejo/forgejo registryUrl=https://codeberg.org
-forgejo_version: "17.0.2"
-forgejo_sha256: "760cf8c6da9fb344908eebd1ebf920b79620fce6ebb22efa8f8c1e483652c1ee"
+forgejo_version: "17.0.3"
+forgejo_sha256: "f9188d197d6ec5100165100a12ba71612e86f3dba772ad99eebc897c439fe79a"
 forgejo_user: git
 forgejo_group: git
 forgejo_home: /var/lib/forgejo
