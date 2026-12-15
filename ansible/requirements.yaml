@@ -4,7 +4,5 @@ collections:
     version: 14.1.0
   - name: community.sops
     version: 2.5.2
-  - name: community.postgresql
-    version: 5.1.5
   - name: ansible.posix
     version: 2.2.2
