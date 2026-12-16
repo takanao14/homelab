@@ -23,13 +23,16 @@ host_poweroff_timeout: 300
 # SSH-up timeout, including hypervisor firmware checks and guest startup.
 host_startup_timeout: 900
 
-# LDAP contract between LLDAP and its SSSD clients. Both roles derive from
-# these; defining either side separately silently breaks login. The group names
-# are `lldap_groups` entries of roles/lldap.
+# LDAP contract between LLDAP and its clients (SSSD, Authelia). Every role
+# derives from these; defining either side separately silently breaks login.
+# Each client has its own lookup account so each credential rotates on its own.
+# Passwords live in $HOMELAB_SECRETS_DIR/ansible/group_vars/all.sops.yaml as
+# identity_ldap_bind_password and identity_ldap_authelia_password. The group
+# names are `lldap_groups` entries of roles/lldap.
 identity_ldap_host: ldap.home.butaco.net
 identity_ldaps_port: 636
 identity_ldap_base_dn: dc=ldap,dc=home,dc=butaco,dc=net
 identity_ldap_bind_user: ldapbind
-# identity_ldap_bind_password lives in $HOMELAB_SECRETS_DIR/ansible/group_vars/all.sops.yaml.
+identity_ldap_authelia_user: authelia
 identity_linux_login_group: lab-linux-users
 identity_linux_sudo_group: lab-linux-admins

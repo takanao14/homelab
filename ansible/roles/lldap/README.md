@@ -21,7 +21,7 @@ The unit loads the dedicated `homelab-lldap` AppArmor profile before startup;
 - Creates every `lldap_groups` entry, a personal primary group per user whose
   GID equals the UID, every `lldap_users` entry, and the read-only
   `identity_ldap_bind_user` account for SSSD, and the read-only
-  `lldap_authelia_user` account for Authelia.
+  `identity_ldap_authelia_user` account for Authelia.
 - Runs the bootstrap with cleanup enabled: users, groups, and memberships not
   declared here are deleted. It then fails if any declared user is missing or
   differs in groups or UID.
@@ -31,15 +31,15 @@ The unit loads the dedicated `homelab-lldap` AppArmor profile before startup;
 ### SOPS-managed variables
 
 Store these in `$HOMELAB_SECRETS_DIR/ansible/group_vars/lldap.sops.yaml`.
-The SSSD lookup account password is `identity_ldap_bind_password` in
-`all.sops.yaml`, shared with the `sssd` role.
+The lookup account passwords are `identity_ldap_bind_password` (SSSD) and
+`identity_ldap_authelia_password` (Authelia) in `all.sops.yaml`, shared with
+the client roles.
 
 | Variable | Description |
 |----------|-------------|
 | `lldap_jwt_secret` | Web session signing secret |
 | `lldap_key_seed` | Seed for the server key that protects stored passwords; changing it invalidates every password |
 | `lldap_admin_password` | Built-in `admin` password; reset from SOPS on every container start (`LLDAP_FORCE_LDAP_USER_PASS_RESET=always`) |
-| `lldap_authelia_password` | Authelia lookup account password; read by the `authelia` role |
 | `lldap_users` | Managed account list |
 
 Each `lldap_users` entry accepts:
