@@ -14,7 +14,12 @@ forgejo_runner_container_network: host
 forgejo_runner_mount_docker_socket: true
 
 forgejo_runner_url: "https://forgejo.home.butaco.net"
-forgejo_admin_token: "" # noqa var-naming[no-role-prefix]
+# Must match the forgejo role on that host.
+forgejo_runner_server_host: "{{ groups['forgejo'] | first }}"
+forgejo_runner_server_user: git
+forgejo_runner_server_binary: /usr/local/bin/forgejo
+forgejo_runner_server_config: /etc/forgejo/app.ini
+forgejo_runner_server_work_path: /var/lib/forgejo
 forgejo_runner_name: "{{ inventory_hostname }}"
 forgejo_runner_labels:
   - "self-hosted:docker://catthehacker/ubuntu:act-24.04"

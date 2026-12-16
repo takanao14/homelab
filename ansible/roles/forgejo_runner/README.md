@@ -14,13 +14,11 @@ Installs and configures a [Forgejo Actions Runner](https://code.forgejo.org/forg
 
 ## Variables
 
-### Secrets (must be set in inventory vars or SOPS-encrypted files)
+The role needs no secrets. A new registration runs
+`forgejo actions generate-runner-token` on `forgejo_runner_server_host` (the
+first `forgejo` host), so that host must be reachable by Ansible.
 
-| Variable | Description |
-|----------|-------------|
-| `forgejo_admin_token` | Forgejo admin API token (used to fetch registration token) |
-
-### Non-secret variables (in `defaults/main.yaml`)
+### Variables (in `defaults/main.yaml`)
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -36,6 +34,8 @@ Installs and configures a [Forgejo Actions Runner](https://code.forgejo.org/forg
 | `forgejo_runner_container_network` | `host` | Job network; retain until bridge networking is validated |
 | `forgejo_runner_mount_docker_socket` | `true` | Automatically mount Docker socket into jobs; set `false` for a runner dedicated to socket-free jobs |
 | `forgejo_runner_url` | `https://forgejo.home.butaco.net` | Forgejo instance URL |
+| `forgejo_runner_server_host` | First `forgejo` host | Host that generates registration tokens |
+| `forgejo_runner_server_user`, `_binary`, `_config`, `_work_path` | Forgejo role values | Server CLI user and paths; keep them in step with the `forgejo` role |
 | `forgejo_runner_name` | `{{ inventory_hostname }}` | Runner display name |
 | `forgejo_runner_labels` | `self-hosted`, `ubuntu-24.04` | Runner labels (docker image mappings) |
 
