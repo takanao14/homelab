@@ -34,3 +34,8 @@ Secrets are required from SOPS inventory:
 
 Never place these values in role defaults, non-secret group variables, process
 arguments, or logs.
+
+Rotating `dhcp_lease_observer_identity_key` changes every device ID, and the
+collector fails with `identity_key_changed` until
+`/var/lib/dhcp-lease-observer/last-good.json` is moved aside; the next run then
+emits `lease_bound` for every current lease.
