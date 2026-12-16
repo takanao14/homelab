@@ -39,8 +39,9 @@ sssd_ldap_search_base: "{{ identity_ldap_base_dn }}"
 sssd_ldap_ca_cert_src: lldap-server.pem
 sssd_ldap_ca_cert_path: "{{ sssd_platforms[ansible_facts['distribution']]['ldap_ca_cert_path'] }}"
 
-# Read-only lookup account declared by roles/lldap; password comes from SOPS.
+# Read-only lookup account declared by roles/lldap.
 sssd_ldap_bind_dn: "uid={{ identity_ldap_bind_user }},ou=people,{{ identity_ldap_base_dn }}"
+sssd_ldap_bind_password: "{{ identity_ldap_bind_password }}"
 
 # Restrict Linux login to this LLDAP group.
 sssd_allowed_login_group: "{{ identity_linux_login_group }}"

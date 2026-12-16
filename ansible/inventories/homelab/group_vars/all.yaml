@@ -30,5 +30,6 @@ identity_ldap_host: ldap.home.butaco.net
 identity_ldaps_port: 636
 identity_ldap_base_dn: dc=ldap,dc=home,dc=butaco,dc=net
 identity_ldap_bind_user: ldapbind
+# identity_ldap_bind_password lives in $HOMELAB_SECRETS_DIR/ansible/group_vars/all.sops.yaml.
 identity_linux_login_group: lab-linux-users
 identity_linux_sudo_group: lab-linux-admins
