@@ -1,8 +1,8 @@
 ---
 toolbox_agent_herdr_release_tag: "v0.9.5"
 toolbox_agent_herdr_sha256: "14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d"
-toolbox_agent_yq_release_tag: "v4.54.3"
-toolbox_agent_yq_sha256: "129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973"
+toolbox_agent_yq_release_tag: "v4.55.1"
+toolbox_agent_yq_sha256: "6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9"
 
 toolbox_agent_iphone_public_key: ""
 toolbox_agent_editor_password_hash: ""
