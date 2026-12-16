@@ -23,6 +23,7 @@ lldap_http_url: https://lldap.home.butaco.net
 lldap_base_dn: "{{ identity_ldap_base_dn }}"
 lldap_admin_username: admin
 lldap_bind_user: "{{ identity_ldap_bind_user }}"
+lldap_bind_password: "{{ identity_ldap_bind_password }}"
 lldap_email_domain: home.butaco.net
 
 lldap_cert_cn: "{{ identity_ldap_host }}"
