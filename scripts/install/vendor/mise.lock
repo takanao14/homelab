@@ -20,20 +20,20 @@ url = "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16
 url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739448"
 
 [[tools."aqua:Byron/dua-cli"]]
-version = "3.1.1"
+version = "3.2.0"
 backend = "aqua:Byron/dua-cli"
-specifiers = ["3.1.1"]
+specifiers = ["3.2.0"]
 
 [tools."aqua:Byron/dua-cli"."platforms.linux-arm64"]
-checksum = "sha256:61347bfec3aa6a5d38c71da239321ebb9510dc8473f586c362f72c0ff8faeacb"
-url = "https://github.com/Byron/dua-cli/releases/download/v3.1.1/dua-v3.1.1-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/833599750"
+checksum = "sha256:ccbfca9a77b35193a4bbcec2c3dfc372aec4435c207b044a2061d4e5675fa42c"
+url = "https://github.com/Byron/dua-cli/releases/download/v3.2.0/dua-v3.2.0-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/875221662"
 provenance = "github-attestations"
 
 [tools."aqua:Byron/dua-cli"."platforms.linux-x64"]
-checksum = "sha256:4f2e1dcc0ab536e9fdc84d586e275095f9496cbe878ad351e5d206aef873c75f"
-url = "https://github.com/Byron/dua-cli/releases/download/v3.1.1/dua-v3.1.1-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/833597545"
+checksum = "sha256:063fc6dc41db74008445b79e4fe907afb6cbd93c2e00d5df987c8ae03d621398"
+url = "https://github.com/Byron/dua-cli/releases/download/v3.2.0/dua-v3.2.0-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/875215893"
 provenance = "github-attestations"
 
 [[tools."aqua:ClementTsang/bottom"]]
