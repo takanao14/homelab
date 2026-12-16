@@ -1,4 +1,0 @@
----
-# Shared with the authelia role on the same host. Separate from the SSSD
-# account so each credential rotates on its own.
-lldap_authelia_user: authelia

@@ -9,7 +9,7 @@ on the LLDAP host (ADR-0067, ADR-0079). Caddy publishes the portal at
 ## Functionality
 
 - Authenticates against LLDAP over LDAPS with the read-only
-  `lldap_authelia_user` account, trusting `roles/sssd/files/lldap-server.pem`.
+  `identity_ldap_authelia_user` account, trusting `roles/sssd/files/lldap-server.pem`.
 - Admits each `authelia_access_rules` domain to any of its groups with
   `one_factor` and denies every other request.
 - Issues one session cookie for `authelia_cookie_domain` with an absolute
@@ -35,7 +35,8 @@ a random string of at least 64 characters.
 | `authelia_storage_encryption_key` | SQLite encryption key; changing it makes the database unreadable |
 | `authelia_reset_password_jwt_secret` | Required by Authelia even with password reset disabled |
 
-`lldap_authelia_password` comes from `lldap.sops.yaml`.
+`authelia_ldap_password` defaults to `identity_ldap_authelia_password` from
+`all.sops.yaml`, which the `lldap` role also uses for this account.
 
 ### Defaults
 
