@@ -165,8 +165,9 @@ use the Gateway. CI runs the check on either source file changing.
 ### `check-openbao-secrets.sh`
 
 Reports declared paths missing from OpenBao and stored paths without a
-declaration. Remove retired secrets from `openbao_secrets`; deleting them only
-from the server lets the next seed run recreate them.
+declaration. Remove retired secrets from `openbao_secrets` or
+`openbao_secret_refs`; deleting them only from the server lets the next seed
+run recreate them.
 
 Paths written by `secrets/admin/` are declared in the script's
 `UNMANAGED_PATHS`; extend it when a new `set-*.sh` writes to a new path. Argo CD

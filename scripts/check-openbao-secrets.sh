@@ -18,6 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/openbao-auth.sh"
 
 INVENTORY="${HOMELAB_SECRETS_DIR:?}/ansible/group_vars/openbao.sops.yaml"
+REFS_INVENTORY="${SCRIPT_DIR}/../ansible/inventories/homelab/group_vars/openbao.yaml"
 
 # Paths written by scripts/secrets/admin/, not by any playbook.
 # Add an entry here whenever a new set-*.sh writes to a new path.
@@ -49,6 +50,7 @@ fi
 collect_declared() {
     echo "$UNMANAGED_PATHS"
     sops -d "$INVENTORY" | yq '.openbao_secrets[].path'
+    yq '.openbao_secret_refs[].path' "$REFS_INVENTORY"
     sops -d "$INVENTORY" | yq '.openbao_argocd_admin[].env' |
         sed 's|^|secret/k8s/argocd/|; s|$|/admin|'
 }

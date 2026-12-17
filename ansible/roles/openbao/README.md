@@ -28,6 +28,7 @@ Installs and configures [OpenBao](https://openbao.org/) secret management server
 
 | Variable | Default | Description |
 |----------|---------|-------------|
+| `openbao_secret_refs` | `[]` | KV entries like `openbao_secrets` whose values are Jinja references to secrets defined elsewhere; kept in plaintext inventory |
 | `openbao_version` | [defaults/main.yaml](defaults/main.yaml) | Reviewed OpenBao version used by Renovate, audit, fresh installs, and the explicit upgrade workflow |
 | `openbao_user` | `openbao` | System user (created by package) |
 | `openbao_group` | `openbao` | System group (created by package) |
@@ -274,7 +275,8 @@ secret/kubeconfig/sandbox # sandbox cluster kubeconfig
 
 The distinction: `k8s/` is for secrets **used by** apps running in Kubernetes; `kubeconfig/` is for credentials **to access** Kubernetes clusters.
 
-Seed application secrets from the SOPS-encrypted `openbao_secrets` list,
+Seed application secrets from the SOPS-encrypted `openbao_secrets` list and
+`openbao_secret_refs`,
 except the Argo CD entries below and MCP tokens, which
 `scripts/secrets/admin/seed-mcp.sh` seeds.
 
