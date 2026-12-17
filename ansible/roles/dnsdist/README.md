@@ -31,8 +31,7 @@ addresses inside it answer an authoritative NXDOMAIN rather than REFUSED.
 Edit `dnsdist_config` in `defaults/main.yaml`; `templates/dnsdist.yml.j2`
 renders it as `/etc/dnsdist/dnsdist.yml`.
 
-Keep console and webserver credentials readable only by root and the service
-group. The role writes the file with mode `0640`, owner root, and the package
+Keep the console key readable only by root and the service group. The role writes the file with mode `0640`, owner root, and the package
 service account's primary group. It resolves that group before writing the file
 and fails if the account is missing.
 
@@ -76,17 +75,16 @@ address in `network.query-ip` (dnsdist's own address is only the
 
 ## Variables
 
-### Secrets (from SOPS-encrypted `group_vars/dnsdist.sops.yaml`)
+### Secrets (from SOPS-encrypted `host_vars/<hostname>.sops.yaml`)
 
 Loaded via `community.sops.sops` lookup.
 
 | Variable | Description |
 |----------|-------------|
-| `DNSDIST_WEB_PASSWORD` | Web UI password |
-| `DNSDIST_WEB_API_KEY` | Web UI API key |
-| `DNSDIST_CONSOLE_KEY` | Console key (generate with `dnsdist --gen-key`) |
+| `DNSDIST_CONSOLE_KEY` | Console key, unique per host (generate with `dnsdist --gen-key`) |
 
-These are mapped to `dnsdist_web_password`, `dnsdist_web_api_key`, and `dnsdist_console_key` in `defaults/main.yaml`.
+It is mapped to `dnsdist_console_key` in `defaults/main.yaml`. The webserver
+has no password or API key; see the comment on `webserver` there.
 
 ### Backend server lists (from `group_vars/dns.yaml` and `group_vars/dnsdist.yaml`)
 
