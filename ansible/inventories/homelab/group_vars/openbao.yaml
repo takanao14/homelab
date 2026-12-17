@@ -11,6 +11,12 @@ openbao_raft_retry_join: []
 openbao_k8s_host: "https://{{ hostvars['k0s-cp1']['ansible_host'] }}:6443"
 openbao_k8s_sandbox_host: "https://{{ hostvars['sandbox-k0s-cp1']['ansible_host'] }}:6443"
 
+# Mirror ns1's key so rotating it needs no second SOPS edit.
+openbao_secret_refs:
+  - path: secret/k8s/external-dns/pdns
+    data:
+      api-key: "{{ hostvars['ns1']['PDNS_PRIMARY_API_KEY'] }}"
+
 # Audit and auth events; keep them in the payload, never as Loki labels.
 vector_journald_units:
   - openbao

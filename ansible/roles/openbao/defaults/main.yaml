@@ -82,6 +82,10 @@ openbao_absent_policies:
 #         api-token: "xxxx"
 openbao_secrets: []
 
+# Plaintext entries whose values reference secrets defined elsewhere in the
+# inventory; seeded together with openbao_secrets.
+openbao_secret_refs: []
+
 # Per-environment Argo CD bcrypt hashes; write only on change to preserve mtime.
 # env must match a configured cluster; stored under secret/k8s/argocd/<env>/admin.
 # Example:

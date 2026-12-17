@@ -42,7 +42,8 @@ never committed.
 |----------|-------------|
 | `api-key` | PowerDNS HTTP API key |
 
-Seed it through the encrypted Ansible `openbao_secrets` list:
+`openbao_secret_refs` mirrors ns1's `PDNS_PRIMARY_API_KEY` into this path.
+After rotating that key, reseed:
 
 ```bash
 cd ansible
