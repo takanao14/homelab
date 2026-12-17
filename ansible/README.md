@@ -138,7 +138,7 @@ Edit the encrypted files directly:
 
 ```bash
 # Group-level secrets
-sops edit $HOMELAB_SECRETS_DIR/ansible/group_vars/dnsdist.sops.yaml
+sops edit $HOMELAB_SECRETS_DIR/ansible/group_vars/caddy.sops.yaml
 
 # Host-specific secrets (e.g. PowerDNS API key)
 sops edit $HOMELAB_SECRETS_DIR/ansible/host_vars/ns1.sops.yaml

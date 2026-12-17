@@ -33,9 +33,7 @@ dnsdist_internal_domains:
   - "168.192.in-addr.arpa."
 dnsdist_internal_check_name: "ns1.home.butaco.net."
 
-# Secrets - loaded via community.sops.sops from group_vars/dnsdist.sops.yaml
-dnsdist_web_password: "{{ DNSDIST_WEB_PASSWORD }}"
-dnsdist_web_api_key: "{{ DNSDIST_WEB_API_KEY }}"
+# Per-host secret from host_vars/<hostname>.sops.yaml
 dnsdist_console_key: "{{ DNSDIST_CONSOLE_KEY }}"
 
 # Internal backends derived from secondary_auth_servers.
@@ -102,10 +100,9 @@ dnsdist_config:
     # Webserver uses plural listen_addresses, unlike console.
     listen_addresses:
       - "{{ dnsdist_server_addr }}:8083"
-    password: "{{ dnsdist_web_password }}"
-    api_key: "{{ dnsdist_web_api_key }}"
     acl: "{{ dnsdist_mgmt_acl }}"
-    # LAN ACL protects unauthenticated metrics/dashboard; API remains credentialed.
+    # LAN ACL is the only control on the dashboard and metrics. Without an
+    # api_key, /api endpoints beyond servers/localhost stay unreachable.
     stats_require_authentication: false
     dashboard_requires_authentication: false
 
