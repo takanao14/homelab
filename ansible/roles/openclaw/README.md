@@ -17,9 +17,9 @@ logs or copy it to another repository. The token authenticates the UI; the
 `sk-local` provider marker is not a Lemonade credential.
 Approve a new browser's device pairing on the VM after entering the token.
 
-Start terminal chat with `ssh -t takanao@192.168.20.23 openclaw-tui`, or run
-`openclaw-tui` on the VM. The wrapper uses the existing Gateway container and
-credentials and forwards arguments to `openclaw tui`.
+Run `openclaw --help` on the VM or `ssh -t takanao@192.168.20.23 openclaw tui`
+for terminal chat. The CLI runs inside the existing Gateway container.
+`openclaw-tui` remains a shortcut for `openclaw tui`.
 
 OpenClaw uses Lemonade's OpenAI-compatible endpoint and
 `Gemma-4-12B-it-MTP-GGUF`, with a 262,144-token context matching the
