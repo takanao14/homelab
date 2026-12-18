@@ -151,6 +151,20 @@ ESO fetches all secrets from OpenBao; plaintext is never committed.
 | `k8s/monitoring/snmp-exporter` | `community` | snmp-exporter | SNMP community string |
 | `k8s/monitoring/alertmanager` | `discord-webhook-url` | Alertmanager | Discord notification webhook |
 
+Grafana keeps the admin password in its database after first start, and the
+Homepage widgets also authenticate as `admin`. To rotate it, seed OpenBao,
+force-sync both `grafana-admin` and `homepage/homepage-secrets`, then reset the
+database password before restarting Grafana. Requests with the stale password
+trigger Grafana's temporary `admin` login lockout. The image is distroless, so
+pipe the value from the Secret:
+
+```sh
+kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' \
+  | base64 -d \
+  | kubectl -n monitoring exec -i deploy/grafana -c grafana -- \
+      grafana cli admin reset-admin-password --password-from-stdin
+```
+
 ## Notes
 
 - Prometheus discovers ServiceMonitors cluster-wide.

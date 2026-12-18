@@ -8,7 +8,7 @@ Deploys one Stakater Reloader per cluster for explicitly opted-in workloads.
 reloader/
 ├── Chart.yaml
 ├── values.yaml          # Shared scoped watch and annotation reload strategy
-├── prd/values.yaml      # external-dns, mcp, slack-bot
+├── prd/values.yaml      # external-dns, homepage, mcp, slack-bot
 └── sandbox/values.yaml  # reloader-check
 ```
 
@@ -32,5 +32,5 @@ interrupt service during restarts.
 
 ## Environments
 
-prd watches external-dns, MCP, and slack-bot. sandbox watches the disposable
-[reloader-check](../reloader-check/README.md) consumers.
+prd watches external-dns, Homepage, MCP, and slack-bot. sandbox watches the
+disposable [reloader-check](../reloader-check/README.md) consumers.
