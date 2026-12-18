@@ -178,11 +178,11 @@ No Redis login key means the lockout expired:
 P=$(kubectl -n argocd get secret argocd-redis -o jsonpath='{.data.auth}' | base64 -d); kubectl -n argocd exec deploy/argocd-redis -- sh -c "REDISCLI_AUTH='$P' redis-cli --scan --pattern 'login*'"
 ```
 
-If the password is wrong, verify locally before reseeding. Single-quote it to
-prevent zsh history expansion:
+If the password is wrong, verify locally before reseeding. Single-quote the
+hash so the shell keeps its `$` characters; `htpasswd` prompts for the password:
 
 ```bash
-printf 'admin:%s\n' '<hash>' > /tmp/h && htpasswd -bv /tmp/h admin '<password>'; rm -f /tmp/h
+printf 'admin:%s\n' '<hash>' > /tmp/h && htpasswd -v /tmp/h admin; rm -f /tmp/h
 ```
 
 ## HTTPRoute
