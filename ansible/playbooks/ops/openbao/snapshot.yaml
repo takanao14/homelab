@@ -1,0 +1,12 @@
+---
+- name: Save an OpenBao Raft snapshot on the host
+  hosts: openbao
+  serial: 1
+  any_errors_fatal: true
+  tasks:
+    - name: Run OpenBao snapshot tasks
+      ansible.builtin.include_role:
+        name: openbao
+        tasks_from: snapshot
+      vars:
+        openbao_snapshot_label: "{{ snapshot_label | default('manual') }}"
