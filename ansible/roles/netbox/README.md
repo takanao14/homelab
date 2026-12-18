@@ -93,6 +93,16 @@ is replaced.
 | `netbox_secret_key` | Django secret key |
 | `netbox_api_token_pepper` | Token hash pepper; required for the v2 API tokens NetBox issues by default |
 
+`POSTGRES_PASSWORD` applies only when the database is initialized, so a changed
+`netbox_db_password` locks NetBox out until the role password matches. Update it
+from stdin before re-running the play; the value must be alphanumeric:
+
+```bash
+sops -d --extract '["netbox_db_password"]' "$HOMELAB_SECRETS_DIR/ansible/group_vars/netbox.sops.yaml" \
+  | python3 -I -c 'import sys; p = sys.stdin.read().strip(); assert p.isalnum(); print(f"ALTER ROLE netbox PASSWORD \x27{p}\x27;")' \
+  | ssh <netbox-host> 'sudo podman exec -i netbox-postgres psql -U netbox -d netbox -q -v ON_ERROR_STOP=1'
+```
+
 ### MCP identity variables (from the environment)
 
 | Variable | Description |
