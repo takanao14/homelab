@@ -54,14 +54,47 @@
     mode: '0640'
   notify: Restart openbao
 
+- name: Validate seal key rotation settings
+  ansible.builtin.assert:
+    that:
+      - openbao_seal_previous_key | length == 0 or openbao_seal_previous_key_id | length > 0
+      - openbao_seal_previous_key_id != openbao_seal_key_id
+      - openbao_seal_previous_key | length == 0 or openbao_seal_previous_key != openbao_seal_key
+    fail_msg: >-
+      openbao_seal_previous_key needs its own openbao_seal_previous_key_id, and
+      both the key and its ID must differ from the current ones.
+    quiet: true
+
+# OpenBao reads seal keys only at startup.
 - name: Deploy seal key
   become: true
+  no_log: true
   ansible.builtin.copy:
     content: "{{ openbao_seal_key | b64decode }}"
     dest: "{{ openbao_seal_key_path }}"
     owner: "{{ openbao_user }}"
     group: "{{ openbao_group }}"
     mode: '0400'
+  notify: Restart openbao
+
+- name: Deploy the previous seal key during rotation
+  become: true
+  no_log: true
+  ansible.builtin.copy:
+    content: "{{ openbao_seal_previous_key | b64decode }}"
+    dest: "{{ openbao_seal_previous_key_path }}"
+    owner: "{{ openbao_user }}"
+    group: "{{ openbao_group }}"
+    mode: '0400'
+  when: openbao_seal_previous_key | length > 0
+  notify: Restart openbao
+
+- name: Remove the previous seal key after rotation
+  become: true
+  ansible.builtin.file:
+    path: "{{ openbao_seal_previous_key_path }}"
+    state: absent
+  when: openbao_seal_previous_key | length == 0
 
 - name: Create systemd override directory
   become: true
