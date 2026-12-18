@@ -293,10 +293,11 @@ openbao_argocd_admin:
     password: "$2a$10$..."
 ```
 
-Generate the hash with:
+Generate the hash with the command below. `htpasswd` prompts for the password,
+which keeps it out of argv and shell history:
 
 ```bash
-htpasswd -nbBC 10 "" '<password>' | tr -d ':\n' | sed 's/$2y/$2a/'
+htpasswd -nBC 10 "" | tr -d ':\n' | sed 's/$2y/$2a/'; echo
 ```
 
 The `$` characters need no escaping — the seeding tasks use

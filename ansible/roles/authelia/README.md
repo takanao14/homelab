@@ -62,6 +62,12 @@ a random string of at least 64 characters.
 - **LDAPS certificate rotation:** `playbooks/ops/lldap_cert_rotate.yaml`
   includes this playbook; Authelia rejects LDAPS until it has the new
   certificate.
+- **Secret rotation:** changing `authelia_session_secret` ends existing
+  sessions. While every rule is `one_factor`, SQLite holds only regulation
+  state, so rotate `authelia_storage_encryption_key` with a fresh database:
+  stop `authelia`, move `data/db.sqlite3` and `config/configuration.yml` aside,
+  then rerun the playbook. The role rejects a configuration without its
+  database as lost state.
 - **Recovery:** rebuild the VM and run the lldap and authelia playbooks. Losing
   SQLite drops regulation and second-factor state.
 
