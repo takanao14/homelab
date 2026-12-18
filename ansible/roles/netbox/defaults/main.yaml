@@ -41,10 +41,6 @@ netbox_db_password: ""
 netbox_secret_key: ""
 netbox_api_token_pepper: ""
 
-netbox_superuser_name: admin
-netbox_superuser_email: "admin@home.butaco.net"
-netbox_superuser_password: ""
-
 # Read-only identity consumed by the NetBox MCP server (scripts/netbox-mcp.sh).
 netbox_mcp_enabled: true
 netbox_mcp_username: mcp-netbox

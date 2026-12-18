@@ -24,8 +24,15 @@ start with `NoNewPrivileges` on netbox1. Direct UID 70 startup bypasses
   image's `netbox` account, plus the PostgreSQL and Valkey data directories.
 - Provisions the read-only identity used by the NetBox MCP server (see below).
 
-Database migrations, `collectstatic`, and superuser creation all run in the
-image entrypoint on container start, so the role does not invoke them.
+Database migrations and `collectstatic` run in the image entrypoint on
+container start, so the role does not invoke them. The role sets
+`SKIP_SUPERUSER=true` to keep the admin password out of SOPS and `netbox.env`.
+On a new deployment, create the admin account once and keep its password only
+in the password manager:
+
+```bash
+sudo podman exec -it netbox /opt/netbox/venv/bin/python /opt/netbox/netbox/manage.py createsuperuser
+```
 Housekeeping needs nothing either: NetBox registers it as a built-in system job
 that the worker's scheduler runs daily.
 
@@ -85,7 +92,6 @@ is replaced.
 | `netbox_db_password` | PostgreSQL password for the `netbox` user |
 | `netbox_secret_key` | Django secret key |
 | `netbox_api_token_pepper` | Token hash pepper; required for the v2 API tokens NetBox issues by default |
-| `netbox_superuser_password` | Password for the initial superuser |
 
 ### MCP identity variables (from the environment)
 
@@ -110,8 +116,6 @@ is replaced.
 | `netbox_container_uid` / `netbox_container_gid` | `999` / `0` | Ownership the image expects on the bind mounts |
 | `netbox_db_name` | `netbox` | PostgreSQL database name |
 | `netbox_db_user` | `netbox` | PostgreSQL username |
-| `netbox_superuser_name` | `admin` | Django superuser username |
-| `netbox_superuser_email` | `admin@home.butaco.net` | Django superuser email |
 | `netbox_mcp_enabled` | `true` | Provision the MCP identity |
 | `netbox_mcp_username` | `mcp-netbox` | MCP service account username |
 | `netbox_mcp_group` | `mcp-readers` | Group carrying the view-only permission |
