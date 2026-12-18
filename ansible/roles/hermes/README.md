@@ -7,11 +7,17 @@ served at `https://hermes.home.butaco.net` through Caddy
 over VPN. The VM firewall admits port `9119` only from Caddy.
 
 Deploy with `ansible-playbook playbooks/services/hermes.yaml` from `ansible/`.
-Log in as `takanao` with `hermes_dashboard_password` from the SOPS-encrypted
-`group_vars/hermes.sops.yaml` file. The VM receives only its scrypt hash and a
-session-signing key in `0600` `/etc/hermes-rootless/dashboard.env`, owned by
-`hermes-svc` under a root-owned parent directory. Keep the
-password, hash, and signing key consistent when rotating credentials.
+Log in as `takanao` with the password kept in your password manager.
+`group_vars/hermes.sops.yaml` holds only its scrypt hash
+(`hermes_dashboard_password_hash`) and the session-signing key, which the VM
+receives in `0600` `/etc/hermes-rootless/dashboard.env`, owned by `hermes-svc`
+under a root-owned parent directory. Generate the hash without echoing the
+password:
+
+```sh
+python3 -c 'import base64,getpass,hashlib,os;s=os.urandom(16);d=hashlib.scrypt(getpass.getpass().encode(),salt=s,n=16384,r=8,p=1,dklen=32);print("scrypt$16384$8$1$"+base64.b64encode(s).decode()+"$"+base64.b64encode(d).decode())'
+```
+
 SSH CLI access remains available with
 `ssh -t takanao@192.168.20.24 hermes-eval`.
 For a baseline with only clarification tools, run

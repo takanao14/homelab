@@ -17,8 +17,9 @@ Run the pinned Hermes image as a systemd-managed Podman Dashboard container.
 Expose `https://hermes.home.butaco.net` through Caddy. Publish VM loopback and
 net20 port `9119`; nftables restricts net20 access to Caddy. Retain native
 username/password authentication and set the external public URL explicitly.
-Store the password, scrypt hash, and session-signing key in SOPS; deploy only
-the hash and signing key in a root-owned `0600` environment file. No Nous OAuth
+Store the scrypt hash and session-signing key in SOPS and keep the password
+only in the operator's password manager; deploy the hash and signing key in a
+root-owned `0600` environment file. No Nous OAuth
 registration is required. Both browser chat and SSH CLI use the same container
 and state directory. MCP credential changes restart the Dashboard.
 
