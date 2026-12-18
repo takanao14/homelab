@@ -264,6 +264,7 @@ Use the OpenBao role README for:
 | `playbooks/ops/openbao/configure_userpass.yaml` | `openbao` | ops |
 | `playbooks/ops/openbao/register_cluster.yaml` | `openbao`, localhost kubeconfig/context | ops |
 | `playbooks/ops/openbao/seed_secrets.yaml` | `openbao` | ops |
+| `playbooks/ops/openbao/snapshot.yaml` | `openbao` | ops |
 | `playbooks/ops/openbao/upgrade.yaml` | `openbao` | ops |
 
 ### DNS failover testing

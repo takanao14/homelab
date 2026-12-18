@@ -64,35 +64,10 @@
 - name: Upgrade OpenBao when the reviewed version is not installed
   when: openbao_upgrade_installed_version != openbao_package_version
   block:
-    - name: Log in for Raft snapshot
-      ansible.builtin.include_tasks: login_admin.yaml
-      when: not ansible_check_mode
-
-    - name: Create OpenBao backup directory
-      become: true
-      ansible.builtin.file:
-        path: "{{ openbao_backup_dir }}"
-        state: directory
-        owner: root
-        group: root
-        mode: '0700'
-
-    - name: Save OpenBao Raft snapshot
-      become: true
-      ansible.builtin.command:
-        argv:
-          - "{{ openbao_binary }}"
-          - operator
-          - raft
-          - snapshot
-          - save
-          - "{{ openbao_backup_dir }}/openbao-{{ openbao_upgrade_installed_version }}-{{ ansible_facts['date_time']['iso8601_basic_short'] }}.snap"
-      environment:
-        BAO_ADDR: "{{ openbao_local_addr }}"
-        BAO_TOKEN: "{{ openbao_admin_token }}"
-      changed_when: true
-      no_log: true
-      when: not ansible_check_mode
+    - name: Save a Raft snapshot before upgrading
+      ansible.builtin.include_tasks: snapshot.yaml
+      vars:
+        openbao_snapshot_label: "{{ openbao_upgrade_installed_version }}"
 
     - name: Remove OpenBao package hold
       become: true

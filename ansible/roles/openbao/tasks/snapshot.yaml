@@ -1,0 +1,30 @@
+---
+- name: Log in for Raft snapshot
+  ansible.builtin.include_tasks: login_admin.yaml
+  when: not ansible_check_mode
+
+- name: Create OpenBao backup directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ openbao_backup_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: Save OpenBao Raft snapshot
+  become: true
+  ansible.builtin.command:
+    argv:
+      - "{{ openbao_binary }}"
+      - operator
+      - raft
+      - snapshot
+      - save
+      - "{{ openbao_backup_dir }}/openbao-{{ openbao_snapshot_label }}-{{ ansible_facts['date_time']['iso8601_basic_short'] }}.snap"
+  environment:
+    BAO_ADDR: "{{ openbao_local_addr }}"
+    BAO_TOKEN: "{{ openbao_admin_token }}"
+  changed_when: true
+  no_log: true
+  when: not ansible_check_mode

@@ -89,7 +89,11 @@ policy.
 ## Rotating the seal key
 
 The static seal reads its keys only at startup, so each step restarts OpenBao.
-Save a Raft snapshot first.
+Save a Raft snapshot first; it is written under `openbao_backup_dir` on the host:
+
+```bash
+ansible-playbook playbooks/ops/openbao/snapshot.yaml -e snapshot_label=pre-seal-rotation
+```
 
 1. Move the current value to `openbao_seal_previous_key` and its ID to
    `openbao_seal_previous_key_id`. Set a new `openbao_seal_key` and a new
