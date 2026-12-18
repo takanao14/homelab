@@ -8,6 +8,10 @@ openbao_api_addr: "https://openbao.home.butaco.net"
 #   - "https://192.168.40.32:8200"
 openbao_raft_retry_join: []
 
+# Seal key rotation in progress; drop the previous ID once key-2 alone unseals.
+openbao_seal_key_id: "key-2"
+openbao_seal_previous_key_id: "key-1"
+
 openbao_k8s_host: "https://{{ hostvars['k0s-cp1']['ansible_host'] }}:6443"
 openbao_k8s_sandbox_host: "https://{{ hostvars['sandbox-k0s-cp1']['ansible_host'] }}:6443"
 
