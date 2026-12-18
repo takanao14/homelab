@@ -4,6 +4,8 @@ kind: Deployment
 metadata:
   name: homepage
   namespace: {{ .Values.namespace }}
+  annotations:
+    secret.reloader.stakater.com/auto: "true"
   labels:
     app: homepage
 spec:

@@ -54,5 +54,5 @@ OpenBao KV paths:
 
 The Grafana widgets read the same environment-specific secrets as Grafana.
 Apply the Homepage policy in `ansible/playbooks/ops/openbao/configure.yaml`
-before deploying these references. Restart Homepage after ESO updates
-`homepage-secrets`; its environment variables are read at process startup.
+before deploying these references. Reloader restarts Homepage when ESO updates
+`homepage-secrets`, because environment variables are read at startup.

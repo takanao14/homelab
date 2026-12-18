@@ -20,6 +20,7 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: homepage
+  {{- include "argocd-apps.reloaderIgnoreDifferences" (dict "namespace" "homepage" "name" "homepage") | nindent 2 }}
   syncPolicy:
     automated:
       prune: true
@@ -27,4 +28,5 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+      - RespectIgnoreDifferences=true
 {{- end }}
