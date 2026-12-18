@@ -29,6 +29,10 @@ listener "tcp" {
 seal "static" {
   current_key_id = "{{ openbao_seal_key_id }}"
   current_key    = "file://{{ openbao_seal_key_path }}"
+{% if openbao_seal_previous_key | length > 0 %}
+  previous_key_id = "{{ openbao_seal_previous_key_id }}"
+  previous_key    = "file://{{ openbao_seal_previous_key_path }}"
+{% endif %}
 }
 
 telemetry {

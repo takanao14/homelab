@@ -9,6 +9,7 @@ openbao_config_dir: /etc/openbao
 openbao_data_dir: /opt/openbao/data
 openbao_binary: /usr/bin/bao
 openbao_seal_key_path: "{{ openbao_config_dir }}/seal.key"
+openbao_seal_previous_key_path: "{{ openbao_config_dir }}/seal.previous.key"
 
 openbao_api_port: 8200
 openbao_cluster_port: 8201
@@ -32,6 +33,10 @@ openbao_seal_key_id: "key-1"
 # Base64-encoded 32-byte seal key from SOPS group_vars.
 # Generate with: openssl rand -base64 32
 openbao_seal_key: ""
+
+# Set only during rotation: the key that currently encrypts storage, from SOPS.
+openbao_seal_previous_key_id: ""
+openbao_seal_previous_key: ""
 
 # Local CLI endpoint; Caddy terminates external TLS.
 openbao_local_addr: "http://127.0.0.1:{{ openbao_api_port }}"

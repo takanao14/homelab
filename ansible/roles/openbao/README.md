@@ -18,6 +18,7 @@ Installs and configures [OpenBao](https://openbao.org/) secret management server
 | Variable | Description |
 |----------|-------------|
 | `openbao_seal_key` | Static seal key: 32 raw bytes, base64-encoded. Generate with `openssl rand -base64 32` |
+| `openbao_seal_previous_key` | During rotation only: the seal key that currently encrypts storage. See [Rotating the seal key](#rotating-the-seal-key) |
 | `openbao_root_token` | Root token from `operator init`. Used only for bootstrap and recovery. |
 | `openbao_ansible_password` | Password for the dedicated Ansible userpass account. Generate with `openssl rand -base64 24`. |
 | `openbao_secrets` | List of KV secrets to write. Each entry requires `path` and `data` (key/value pairs). |
@@ -38,6 +39,7 @@ Installs and configures [OpenBao](https://openbao.org/) secret management server
 | `openbao_data_dir` | `/opt/openbao/data` | Raft storage directory |
 | `openbao_binary` | `/usr/bin/bao` | Binary path |
 | `openbao_seal_key_path` | `/etc/openbao/seal.key` | Seal key file path |
+| `openbao_seal_previous_key_path` | `/etc/openbao/seal.previous.key` | Previous seal key file path, present only during rotation |
 | `openbao_api_port` | `8200` | API listen port |
 | `openbao_cluster_port` | `8201` | Raft cluster port |
 | `openbao_api_addr` | `https://<host_ip>:8200` | Public API address (override to Caddy URL) |
@@ -47,6 +49,7 @@ Installs and configures [OpenBao](https://openbao.org/) secret management server
 | `openbao_tls_key_file` | `/etc/openbao/tls/key.pem` | TLS key path (used when `openbao_tls_disable: false`) |
 | `openbao_raft_retry_join` | `[]` | List of other cluster node API addresses for Raft auto-join |
 | `openbao_seal_key_id` | `key-1` | Permanent identifier for the static seal key (update when rotating) |
+| `openbao_seal_previous_key_id` | `""` | Identifier of `openbao_seal_previous_key`; required while it is set |
 | `openbao_local_addr` | `http://127.0.0.1:8200` | API address used by `bao` CLI tasks running on the openbao host. Plain HTTP because TLS is terminated by Caddy upstream. |
 | `openbao_ansible_user` | `ansible-admin` | Dedicated userpass account for OpenBao operational playbooks |
 | `openbao_prometheus_retention_time` | `"60s"` | Telemetry retention window in `openbao.hcl` |
@@ -82,6 +85,22 @@ package. It restores the apt hold even when the package task fails, then checks
 the local API and installed package version. Snapshot files remain under
 `openbao_backup_dir`; remove them manually according to the backup retention
 policy.
+
+## Rotating the seal key
+
+The static seal reads its keys only at startup, so each step restarts OpenBao.
+Save a Raft snapshot first.
+
+1. Move the current value to `openbao_seal_previous_key` and its ID to
+   `openbao_seal_previous_key_id`. Set a new `openbao_seal_key` and a new
+   `openbao_seal_key_id`, then run the service playbook. OpenBao unseals with
+   the previous key.
+2. Clear `openbao_seal_previous_key` and `openbao_seal_previous_key_id`, then
+   run the playbook again. If OpenBao unseals with only the new key, the root
+   key is wrapped by the new key; the role removes the previous key file. If it
+   stays sealed, restore step 1's settings and investigate.
+
+Delete the snapshot afterwards: it is only as safe as the retired key.
 
 ## Post-install initialization
 
