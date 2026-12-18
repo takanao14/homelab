@@ -70,4 +70,4 @@ token="$(api -X POST "${GRAFANA_URL}/api/serviceaccounts/${sa_id}/tokens" \
 [ -n "${token}" ] && [ "${token}" != "null" ] || { echo "failed to obtain token" >&2; exit 1; }
 
 echo "Service account token '${TOKEN_NAME}' created." >&2
-echo "GRAFANA_SERVICE_ACCOUNT_TOKEN=\"${token}\""
+echo "GRAFANA_SERVICE_ACCOUNT_TOKEN=${token}"

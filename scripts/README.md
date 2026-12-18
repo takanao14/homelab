@@ -490,7 +490,8 @@ direnv allow
 ```
 
 Use `sops edit` to replace the assignment; do not append plaintext or re-encrypt
-the existing SOPS file.
+the existing SOPS file. Keep values unquoted: SOPS dotenv stores quotes as part
+of the value.
 
 | Env var | Default | Notes |
 |---------|---------|-------|
@@ -526,7 +527,7 @@ direnv allow
 Add this assignment inside the decrypted editor buffer:
 
 ```bash
-NETBOX_TOKEN="<read-only-api-token>"
+NETBOX_TOKEN=<read-only-api-token>
 ```
 
 The NetBox role creates the read-only identity and matching v2 token. NetBox
