@@ -513,7 +513,6 @@
   gather_facts: false
   vars:
     agent_audit_service: "{{ 'openclaw' if inventory_hostname in groups['openclaw'] else 'hermes' }}"
-    agent_audit_rootless: "{{ lookup('vars', agent_audit_service ~ '_rootless_enabled', default=false) }}"
     agent_audit_user: >-
       {{ lookup('vars', agent_audit_service ~ '_rootless_user',
                 default=agent_audit_defaults[agent_audit_service ~ '_rootless_user']) }}
@@ -534,14 +533,13 @@
 
     - name: Read the deployed agent image in its runtime namespace
       become: true
-      become_user: "{{ agent_audit_user if agent_audit_rootless else 'root' }}"
-      environment: >-
-        {{ {'HOME': '/var/lib/' ~ agent_audit_user,
-             'XDG_RUNTIME_DIR': '/run/user/' ~ agent_audit_uid,
-             'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/' ~ agent_audit_uid ~ '/bus'}
-           if agent_audit_rootless else {} }}
+      become_user: "{{ agent_audit_user }}"
+      environment:
+        HOME: "/var/lib/{{ agent_audit_user }}"
+        XDG_RUNTIME_DIR: "/run/user/{{ agent_audit_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ agent_audit_uid }}/bus"
       ansible.builtin.command:
-        chdir: "{{ '/var/lib/' ~ agent_audit_user if agent_audit_rootless else '/' }}"
+        chdir: "/var/lib/{{ agent_audit_user }}"
         argv:
           - python3
           - -c
