@@ -5,11 +5,11 @@ rocm_package_state: latest
 # Major.minor of the release to remove after installing rocm_version. ROCm 7.13+
 # installs into versioned /opt/rocm/core-<major.minor> directories and declares no
 # Conflicts, so a previous release otherwise stays installed alongside the new one.
-# Set to an empty string once no older release remains on any host.
-rocm_previous_version: "7.14"
+# Set during a ROCm upgrade and clear once all hosts are updated.
+rocm_previous_version: ""
 # GPU package suffix (for example gfx1200); see ROCm install docs.
 rocm_gpu_target: gfx1200
-# ROCm apt package name for this host, e.g. amdrocm7.14-gfx1200.
+# ROCm apt package name for this host, e.g. amdrocm10.0-gfx1200.
 rocm_package_name: "amdrocm{{ rocm_version.split('.')[:2] | join('.') }}-{{ rocm_gpu_target }}"
 # Keep release-specific packages together for the supported GPU worker OS.
 rocm_ubuntu_releases:
