@@ -24,7 +24,7 @@ apps:
     upstream:
       repoURL: https://charts.jetstack.io
       chart: cert-manager
-      targetRevision: v1.21.3
+      targetRevision: v1.21.4
   cert-manager-config:
     enabled: false
     wave: "1"
