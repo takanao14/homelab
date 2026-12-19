@@ -11,8 +11,6 @@ domainFilter: ""
 policy: ""
 logLevel: info
 
-logLevel: info
-
 sources:
   - service
   - gateway-httproute
