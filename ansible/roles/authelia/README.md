@@ -48,14 +48,9 @@ a random string of at least 64 characters.
 | `authelia_session_expiration` | `8h` | Absolute session lifetime |
 | `authelia_container_uid` / `authelia_container_gid` | `61003` / `61003` | Non-root runtime IDs; checked for host allocation conflicts |
 | `authelia_data_dir` | `/opt/authelia/data` | Writable SQLite and notifier directory |
-| `authelia_migrate_legacy_state` | `false` | Explicitly migrate an existing database from the config directory while stopped |
 
 ## Operations
 
-- **Existing root deployment:** run the service playbook with
-  `-e authelia_migrate_legacy_state=true` to move the legacy database and notifier
-  into the data directory. The role rejects an implicit empty-state replacement
-  and retains a protected migration backup under `/var/backups`.
 - **New protected host:** add an `authelia_access_rules` entry, run
   `ansible-playbook playbooks/services/authelia.yaml`, then point the host's
   forward auth at Authelia.
