@@ -5,20 +5,16 @@ After=network-online.target
 Requires=openclaw-firewall.service
 After=openclaw-firewall.service
 
-{% if openclaw_rootless_enabled %}
 Requires=user@{{ openclaw_rootless_uid }}.service
 After=user@{{ openclaw_rootless_uid }}.service
-{% endif %}
 
 [Service]
-{% if openclaw_rootless_enabled %}
 Delegate=yes
 User={{ openclaw_rootless_user }}
 Group={{ openclaw_rootless_user }}
 Environment=HOME=/var/lib/{{ openclaw_rootless_user }}
 Environment=XDG_RUNTIME_DIR=/run/user/{{ openclaw_rootless_uid }}
 Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{{ openclaw_rootless_uid }}/bus
-{% endif %}
 Type=simple
 Restart=always
 RestartSec=5s
@@ -27,10 +23,8 @@ ExecStartPre=-/usr/bin/podman rm --force {{ openclaw_container_name }}
 ExecStart=/usr/bin/podman run --rm --name {{ openclaw_container_name }} \
   --entrypoint=node \
   --hostname={{ openclaw_container_name }} \
-{% if openclaw_rootless_enabled %}
   --userns=host \
   --user=1000:1000 \
-{% endif %}
   --pull=never \
   --publish=127.0.0.1:{{ openclaw_listen_port }}:{{ openclaw_listen_port }} \
   --publish={{ ansible_host }}:{{ openclaw_listen_port }}:{{ openclaw_listen_port }} \

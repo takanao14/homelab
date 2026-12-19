@@ -45,7 +45,6 @@ extraction; queries and requested URLs are sent to Parallel. No extra API key
 is required. Free-tier requests may be rate-limited. Private-address protection
 remains enabled, and browser automation and terminal tools remain disabled.
 
-The homelab inventory enables rootless operation with fresh state.
-Other inventories must explicitly opt in using the
-[shared procedure](../podman/README.md#opt-in-rootless-services). The system service
-name, root firewall ordering, and restart notifications stay unchanged.
+The service runs rootless under `hermes-svc`
+([podman role](../podman/README.md#rootless-services)) and recovers with fresh
+state on rebuild.
