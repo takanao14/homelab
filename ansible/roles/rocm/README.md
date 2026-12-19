@@ -1,8 +1,7 @@
 # rocm Role
 
 Installs AMD GPU drivers (amdgpu-dkms) and the ROCm toolkit on Ubuntu 26.04 amd64 hosts.
-The role uses AMD's pinned v1.5.3 exporter container. Guests with the native
-exporter package require a rebuild before package changes.
+The role uses AMD's pinned v1.5.3 exporter container.
 
 The role uses `stable.repo.amd.com/rocm/core/packages/<distro>`, per-GPU
 `amdrocm<series>-<gfx-target>` packages, and versioned component directories
@@ -27,7 +26,7 @@ removes Kubernetes pod labels and non-GPU agents, matching standalone packaging.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `rocm_version` | `10.0.0` | Expected installed ROCm release; combined with `rocm_gpu_target` to form the apt package name (e.g. `amdrocm10.0-gfx1200`) |
-| `rocm_previous_version` | `7.14` | Major.minor of the release removed after `rocm_version` is installed; empty string to skip |
+| `rocm_previous_version` | `""` | Major.minor of the release removed after `rocm_version` is installed; empty string skips removal |
 | `rocm_package_state` | `latest` | Desired state of the ROCm meta-package |
 | `rocm_gpu_target` | `gfx1200` | GPU-specific ROCm package suffix (gfx1200 = RX 9060 XT); see the [ROCm install docs](https://rocm.docs.amd.com/en/latest/install/rocm.html) for the marketing-name-to-gfx-target mapping |
 | `rocm_ubuntu_releases` | OS release map | Repository, kernel ABI, modules, hold targets and udev rules for each supported release |
