@@ -5,8 +5,7 @@ Installs and configures [Vector](https://vector.dev/) on Debian-based systems. M
 ## Functionality
 
 - Adds the Vector APT repository declaratively (`deb822_repository`, signed by
-  Vector's package signing key) and removes the legacy `vector.list` left behind by
-  the old `setup.vector.dev` script.
+  Vector's package signing key).
 - Installs the `vector` package.
 - Deploys `/etc/vector/vector.yaml` from a Jinja2 template.
 - Validates the installed configuration on every normal run, including when a

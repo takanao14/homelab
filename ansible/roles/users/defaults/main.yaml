@@ -5,8 +5,6 @@
 #   sudo:  <bool> grant the admin group (sudo/wheel); defaults to false
 #   state: enabled | disabled  disabling blocks login/sudo but preserves account/home
 users_accounts: []
-
-# Login shell and home directory for created accounts.
 users_default_shell: /bin/bash
 users_create_home: true
 

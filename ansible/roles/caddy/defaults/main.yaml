@@ -21,19 +21,10 @@ caddy_build_artifact: >-
 
 # Enable ACME DNS-01; false serves HTTP only and needs no Cloudflare token.
 caddy_acme_enabled: true
-
-# ACME account email (used for Let's Encrypt expiry notifications)
 caddy_acme_email: ""
-
-# ACME CA endpoint
-# Let's Encrypt staging: https://acme-staging-v02.api.letsencrypt.org/directory
-# Let's Encrypt production: https://acme-v02.api.letsencrypt.org/directory
+# Staging endpoint: https://acme-staging-v02.api.letsencrypt.org/directory
 caddy_acme_ca: "https://acme-v02.api.letsencrypt.org/directory"
-
-# Reverse-proxy upstreams; override in group_vars/caddy.yaml.
 caddy_upstreams: []
-
-# Redirect-only sites; override in group_vars/caddy.yaml.
 caddy_redirects: []
 
 # Request headers deleted from Caddy logs (canonical Go header casing).
