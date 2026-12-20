@@ -41,6 +41,10 @@
   files to this public repository. OpenBao holds only kubeconfigs and `.env` files managed
   through `scripts/secrets/admin`, never the AGE key; it does not mirror the encrypted
   files. Never hardcode, print, or commit decrypted secret values.
+- The operator AGE key lives in 1Password, so every decryption outside `mcp/`
+  waits for the user's approval; say so before running `sops` or a playbook that
+  reads SOPS files. The `.envrc` files under `tf/` and `packer/` export decrypted
+  credentials, so never start an agent from a shell that direnv loaded there.
 - Treat plan/state files, decrypted data, environment dumps, and command output
   as potentially secret-bearing. Never dump entire objects, arrays, or parent
   blocks such as `initialization`, even when only some fields are needed.
