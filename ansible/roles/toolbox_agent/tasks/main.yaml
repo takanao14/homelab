@@ -13,6 +13,8 @@
       - toolbox_agent_push_keys | length > 0
       - toolbox_agent_push_keys.keys() | reject('match', '^[a-zA-Z0-9][a-zA-Z0-9_-]*$') | list | length == 0
       - toolbox_agent_iphone_public_key.split()[1] not in (admin_authorized_keys | join(' '))
+      - toolbox_agent_github_user is match('^[A-Za-z0-9-]+$')
+      - toolbox_agent_github_token is match('^github_pat_[A-Za-z0-9_]+$')
   no_log: true
 
 - name: Install firewall and launcher dependencies
@@ -119,6 +121,38 @@
   retries: 3
   delay: 5
 
+- name: Download pinned GitHub CLI
+  ansible.builtin.get_url:
+    url: "https://github.com/cli/cli/releases/download/{{ toolbox_agent_gh_release_tag }}/gh_{{ toolbox_agent_gh_release_tag[1:] }}_linux_amd64.tar.gz"
+    checksum: "sha256:{{ toolbox_agent_gh_sha256 }}"
+    dest: "/var/cache/gh_{{ toolbox_agent_gh_release_tag[1:] }}_linux_amd64.tar.gz"
+    owner: root
+    group: root
+    mode: '0644'
+    timeout: 60
+  register: toolbox_agent_gh_archive
+  retries: 3
+  delay: 5
+
+# Check mode skips the download, so there is no archive to extract or link.
+- name: Install GitHub CLI
+  when: not (ansible_check_mode and toolbox_agent_gh_archive is changed)
+  block:
+    - name: Extract GitHub CLI
+      ansible.builtin.unarchive:
+        src: "{{ toolbox_agent_gh_archive.dest }}"
+        dest: /opt
+        remote_src: true
+        creates: "/opt/gh_{{ toolbox_agent_gh_release_tag[1:] }}_linux_amd64/bin/gh"
+        owner: root
+        group: root
+
+    - name: Link GitHub CLI
+      ansible.builtin.file:
+        src: "/opt/gh_{{ toolbox_agent_gh_release_tag[1:] }}_linux_amd64/bin/gh"
+        dest: /usr/local/bin/gh
+        state: link
+
 - name: Configure the agent home as its owner
   become: true
   become_user: agent
@@ -131,7 +165,7 @@
         owner: agent
         group: agent
         mode: '0700'
-      loop: [.config, .config/containers, .config/herdr, .ssh, .ssh/push]
+      loop: [.config, .config/containers, .config/gh, .config/herdr, .ssh, .ssh/push]
 
     - name: Configure Podman and Git for agent
       ansible.builtin.template:
@@ -165,6 +199,23 @@
         group: agent
         mode: '0600'
       loop: "{{ toolbox_agent_push_keys | dict2items }}"
+      no_log: true
+      diff: false
+
+    - name: Install the GitHub CLI token for pull requests
+      ansible.builtin.copy:
+        dest: /home/agent/.config/gh/hosts.yml
+        content: |
+          github.com:
+              git_protocol: ssh
+              users:
+                  {{ toolbox_agent_github_user }}:
+                      oauth_token: {{ toolbox_agent_github_token }}
+              user: {{ toolbox_agent_github_user }}
+              oauth_token: {{ toolbox_agent_github_token }}
+        owner: agent
+        group: agent
+        mode: '0600'
       no_log: true
       diff: false
 

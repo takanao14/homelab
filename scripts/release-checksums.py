@@ -76,6 +76,14 @@ TARGETS = [
         'version_re': r'v\d+\.\d+\.\d+',
         'url': lambda tag: f'https://github.com/mikefarah/yq/releases/download/{tag}/yq_linux_amd64',
     },
+    {
+        'name': 'toolbox_agent_gh',
+        'path': 'ansible/roles/toolbox_agent/defaults/main.yaml',
+        'version_key': 'toolbox_agent_gh_release_tag',
+        'sha_key': 'toolbox_agent_gh_sha256',
+        'version_re': r'v\d+\.\d+\.\d+',
+        'url': lambda tag: f'https://github.com/cli/cli/releases/download/{tag}/gh_{tag[1:]}_linux_amd64.tar.gz',
+    },
 ]
 
 

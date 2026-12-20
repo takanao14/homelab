@@ -3,6 +3,7 @@ toolbox_agent_uid: 61004
 toolbox_agent_subid_start: 2131072
 toolbox_agent_subid_count: 65536
 toolbox_agent_editor_port: 8082
+toolbox_agent_github_user: takanao14
 toolbox_agent_caddy_address: "{{ hostvars[groups['caddy'][0]].ansible_host }}"
 toolbox_agent_ssh_source: "{{ hostvars['vpngw'].ansible_host }}"
 toolbox_agent_dns_servers:

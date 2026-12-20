@@ -84,7 +84,12 @@ also be run independently for fleet updates.
 
 Set `toolbox_agent_iphone_public_key`, `toolbox_agent_editor_password_hash`,
 `toolbox_agent_git_name`, `toolbox_agent_git_email`, and
-`toolbox_agent_push_keys` in `$HOMELAB_SECRETS_DIR/ansible/host_vars/toolbox1.sops.yaml`.
+`toolbox_agent_push_keys`, and `toolbox_agent_github_token` in
+`$HOMELAB_SECRETS_DIR/ansible/host_vars/toolbox1.sops.yaml`. The token is a
+fine-grained PAT limited to the pushed repositories with Pull requests write and
+Contents read, so the agent can open pull requests but not merge them; the
+`protect-main` ruleset requires pull requests and lets only repository admins
+bypass it.
 Use a distinct Argon2 password and map a safe filename to one write-enabled
 deploy private key per repository. Configure each host checkout with
 `git config core.sshCommand 'ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i ~/.ssh/push/<filename>'`.

@@ -215,6 +215,17 @@
         "/^ansible/roles/toolbox_agent/defaults/main\\.yaml$/"
       ],
       "matchStrings": [
+        "toolbox_agent_gh_release_tag: \"(?<currentValue>[^\"]+)\"\\ntoolbox_agent_gh_sha256: \"(?<currentDigest>[a-f0-9]{64})\""
+      ],
+      "depNameTemplate": "cli/cli",
+      "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^ansible/roles/toolbox_agent/defaults/main\\.yaml$/"
+      ],
+      "matchStrings": [
         "toolbox_agent_herdr_release_tag: \"(?<currentValue>[^\"]+)\"\\ntoolbox_agent_herdr_sha256: \"(?<currentDigest>[a-f0-9]{64})\""
       ],
       "depNameTemplate": "herdrdev/herdr",
