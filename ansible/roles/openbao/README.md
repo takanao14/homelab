@@ -128,7 +128,9 @@ regenerated.
 Recover OpenBao by rebuilding it from its declarations rather than restoring
 a snapshot (ADR-0042).
 KV entries come from SOPS inventory and the workstation admin scripts below.
-Run the steps in order:
+Every step needs a clone of `homelab-secrets` at `HOMELAB_SECRETS_DIR` and the operator
+AGE key, read from 1Password through `SOPS_AGE_KEY_CMD`. Without 1Password, point
+`SOPS_AGE_KEY_FILE` at the offline recovery key. Run the steps in order:
 
 1. Re-create the VM, then `ansible-playbook playbooks/services/openbao.yaml`. The role
    installs the reviewed `openbao_version`, deploys `openbao.hcl` and the static seal
