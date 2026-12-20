@@ -9,9 +9,9 @@ readonly OS_ID="${ID}"
 
 # kubectl pins a repository minor; openbao pins its package asset.
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
-readonly KUBECTL_VERSION="${KUBECTL_VERSION:-1.37}"
+readonly KUBECTL_VERSION="${KUBECTL_VERSION:-1.38}"
 # renovate: datasource=github-releases depName=openbao/openbao
-readonly OPENBAO_VERSION="${OPENBAO_VERSION:-2.7.3}"
+readonly OPENBAO_VERSION="${OPENBAO_VERSION:-2.7.4}"
 # renovate: datasource=github-releases depName=freelensapp/freelens
 readonly FREELENS_VERSION="${FREELENS_VERSION:-2.1.0}"
 
