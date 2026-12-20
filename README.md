@@ -44,8 +44,8 @@ direnv allow   # first time only
 
 Declare application secrets in SOPS-encrypted Ansible inventory. Ansible seeds
 them into OpenBao, and External Secrets Operator syncs them into Kubernetes
-(see `k8s/eso/`). Store workstation kubeconfigs, `.env` files, and the AGE key
-separately through `scripts/secrets/admin/`; OpenBao does not mirror encrypted files.
+(see `k8s/eso/`). Store workstation kubeconfigs and `.env` files separately through
+`scripts/secrets/admin/`; OpenBao does not mirror encrypted files or hold the AGE key.
 
 ### Reusing this repository
 

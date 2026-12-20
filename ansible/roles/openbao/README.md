@@ -112,7 +112,7 @@ The role starts the OpenBao service but does **not** initialize it. On first dep
 from the workstation:
 
 ```bash
-SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt" scripts/openbao-init.py <user>@192.168.40.30
+scripts/openbao-init.py <user>@192.168.40.30
 ```
 
 It refuses an initialized server, runs `operator init` over SSH, and writes the root
@@ -141,7 +141,7 @@ Run the steps in order:
    mount and policies, then `playbooks/ops/openbao/configure_userpass.yaml`, then
    `playbooks/ops/openbao/seed_secrets.yaml`.
 5. Re-inject the hand-managed entries with `scripts/secrets/admin/`:
-   `set-sops-key.sh`, `set-env.sh`, `set-kubeconfig.sh`. These log in as the
+   `set-env.sh`, `set-kubeconfig.sh`. These log in as the
    `admin` userpass account created in the previous step.
 6. `playbooks/ops/openbao/register_cluster.yaml -e cluster=prd` and again for `sandbox`.
    Each run creates and configures that cluster's Kubernetes auth mount before

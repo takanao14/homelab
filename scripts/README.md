@@ -28,7 +28,7 @@ scripts/
 │   ├── packages.sh / tools.sh / terminal.sh / fonts.sh
 │   └── vendor/                               # vendored dotfiles installers
 └── secrets/                                  # OpenBao secret sync
-    ├── get-env.sh / get-kubeconfig.sh / get-sops-key.sh   # retrieve
+    ├── get-env.sh / get-kubeconfig.sh   # retrieve
     └── admin/                                # store workstation secrets and seed MCP tokens
 ```
 
@@ -300,26 +300,6 @@ OpenBao user and validates both files before writing either secret.
 
 ```bash
 ./secrets/admin/set-kubeconfig.sh
-```
-
-### `get-sops-key.sh`
-
-Fetches and validates `secret/sops/age` atomically into `SOPS_AGE_KEY_FILE` or
-the default age key path. Normal provisioning does not invoke this script;
-run it only on hosts that need repository decryption to limit AGE key distribution.
-
-```bash
-./secrets/get-sops-key.sh                       # local, interactive
-```
-
-### `set-sops-key.sh`
-
-Stores `~/.config/sops/age/keys.txt` (override with `SOPS_AGE_KEY_FILE`) in
-OpenBao at `secret/sops/age`. Defaults to the `admin` OpenBao user and validates
-the file before writing.
-
-```bash
-./secrets/admin/set-sops-key.sh
 ```
 
 ### `seed-mcp.sh`
