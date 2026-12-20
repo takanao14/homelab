@@ -9,11 +9,11 @@ Argo CD-managed monitoring for prd, with a sandbox subset and OpenBao secrets.
 | `prometheus` | `kube-prometheus-stack` | Prometheus and Alertmanager with Discord notification routing |
 | `victoria-metrics` | `victoria-metrics-single` | 180-day metrics store fed by Prometheus `remote_write` (prd only, ADR-0061) |
 | `grafana` | `grafana` | Grafana UI, datasources, dashboard sidecar, and HTTPRoute |
-| `loki` | `loki` | Log aggregation, Proxmox log alert ruler, LoadBalancer ingestion, and Loki self-scrape ServiceMonitor |
+| `loki` | `loki` | Log aggregation, Proxmox and `led-server` log alert ruler, LoadBalancer ingestion, and Loki self-scrape ServiceMonitor |
 | `alloy` | `alloy` | OTLP ingestion for Proxmox metrics and remote_write into Prometheus |
 | `dashboards` | local chart | Generated Grafana dashboard ConfigMaps (sidecar-discovered; JSON written by the generator in `dashboards/`) |
 | `control-plane-metrics` | local chart | k0s controller host scrape contracts (node-exporter ScrapeConfig) |
-| `blackbox-exporter-external` | local chart | ScrapeConfigs for ICMP, TCP, and DNS probes through an external blackbox_exporter |
+| `blackbox-exporter-external` | local chart | ScrapeConfigs for ICMP, TCP, HTTP, and DNS probes through an external blackbox_exporter |
 | `snmp-exporter` | `prometheus-snmp-exporter` | SNMP metrics polling |
 | `node-exporter-external` | local chart | Scrape external node-exporter instances |
 | `vector-external` | local chart | Scrape Vector internal metrics from service VMs |
@@ -55,6 +55,7 @@ monitoring/
 │   └── openbao.yaml
 ├── dashboards/                   # Dashboard generator (Go, grafana-foundation-sdk)
 ├── snmp-generator/               # Pinned inputs for generated vendor SNMP modules
+├── tests/                        # Alert rule unit tests
 └── charts/                       # Local Helm charts
     ├── prometheus/               # kube-prometheus-stack wrapper + shared scrape/rule resources
     ├── victoria-metrics/
@@ -139,6 +140,8 @@ Argo CD, Cilium, Envoy Gateway, or external-dns scraping.
 | Grafana | `https://grafana.prd.butaco.net` | HTTPRoute → shared-gateway-envoy |
 | Prometheus | `https://prometheus.prd.butaco.net` | HTTPRoute → shared-gateway-envoy |
 | Loki | `loki.prd.butaco.net` (LoadBalancer) | LoadBalancer (external log ingestion) |
+| Alloy UI | `https://alloy.prd.butaco.net` | HTTPRoute → shared-gateway-envoy |
+| Alloy OTLP | `alloy-otlp.prd.butaco.net` (LoadBalancer) | LoadBalancer (Proxmox OTLP ingestion) |
 | Alertmanager | Grafana → Alerting (silences, notifications) | Grafana datasource proxy; no HTTPRoute |
 
 ## Secrets

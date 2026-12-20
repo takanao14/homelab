@@ -26,7 +26,7 @@ argocd/
 
 | Environment | Cluster | ArgoCD URL |
 |-------------|---------|------------|
-| prd | prd-homelab | `argocd.prd.butaco.net` |
+| prd | prd-homelab | `https://argocd-ui.prd.butaco.net` (LB: `argocd.prd.butaco.net`) |
 | sandbox | sandbox-homelab | `http://argocd.sandbox.butaco.net` |
 
 ## Initial Deployment
@@ -117,33 +117,6 @@ Why this shape rather than `configs.secret.argocdServerAdminPassword`:
 `creationPolicy: Merge` preserves `server.secretkey`. Password sync does not
 block waves; failed ExternalSecrets retry.
 
-#### Rollout
-
-1. Add each environment and bcrypt hash to `openbao_argocd_admin` in
-   `openbao.sops.yaml`.
-2. Seed them and grant read access:
-
-   ```bash
-   cd ansible
-   ansible-playbook playbooks/ops/openbao/seed_secrets.yaml
-   ansible-playbook playbooks/ops/openbao/configure.yaml
-   ```
-
-   Re-register each cluster so the ESO role receives the new policy:
-
-   ```bash
-   ansible-playbook playbooks/ops/openbao/register_cluster.yaml -e cluster=prd
-   ansible-playbook playbooks/ops/openbao/register_cluster.yaml -e cluster=sandbox
-   ```
-
-3. Commit and push; the `argocd` Application syncs automatically.
-4. Confirm the ExternalSecret resolved:
-   `kubectl -n argocd get externalsecret argocd-admin-password`
-5. Log in, then delete `argocd-initial-admin-secret`.
-
-Complete OpenBao steps before pushing; otherwise the ExternalSecret waits in
-`SecretSyncedError` without blocking Argo CD.
-
 #### Rotating the password
 
 Replace the hash and rerun `playbooks/ops/openbao/seed_secrets.yaml`.
@@ -194,7 +167,7 @@ The Application combines:
 
 1. Upstream `argo-cd` Helm chart
 2. Values ref (this repo)
-3. `k8s/argocd/chart` — renders HTTPRoute from values
+3. `k8s/argocd/chart` — renders HTTPRoute and admin password ExternalSecret from values
 
 ## App of Apps
 

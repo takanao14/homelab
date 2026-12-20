@@ -1,6 +1,7 @@
 # reloader-check
 
-Permanent sandbox-only consumers for ADR-0071 acceptance checks. The opt-in
+Permanent sandbox-only Application hosting disposable consumers for ADR-0071
+acceptance checks. The opt-in
 Deployments exercise client-side and server-side Argo CD apply; the control
 Deployment has no Reloader opt-in. All mount the same optional Secret and stay
 Healthy without it. Supply test Secrets through ESO rather than this chart

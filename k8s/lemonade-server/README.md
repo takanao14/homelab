@@ -53,8 +53,9 @@ ConfigMap into a writable `emptyDir`. This keeps the release configuration decla
 allowing `lemond` to update the files during the Pod lifetime. Runtime config
 changes made through the API do not survive a Pod restart.
 
-Define backend tags and per-model context sizes in
-[chart/values.yaml](chart/values.yaml).
+Define backend tags in [chart/values.yaml](chart/values.yaml) and per-model
+recipe options (such as context sizes and backend overrides) in
+[values.yaml](values.yaml).
 
 `config.llamacpp.rocm_bin` pins a release tag from `lemonade-sdk/llamacpp-rocm`.
 Do not use `latest`; update the tag deliberately and re-run offload verification.

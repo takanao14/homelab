@@ -27,5 +27,4 @@ differ.
 Check `ExternalSecret` readiness, then confirm each HTTPS endpoint returns `401`
 without a bearer token and with the other server's token. Initialize both MCP
 connections, list tools, query a bounded Loki range, and fetch a known NetBox
-object. The stdio launchers remain available for rollback; restore their
-registrations if needed. Keep the upstream API tokens active.
+object.

@@ -13,7 +13,7 @@ gpu-switch/
 ├── app/                    # Go backend and embedded browser UI
 ├── chart/
 │   ├── Chart.yaml
-│   ├── values.yaml         # Image, RBAC targets, Gateway and OpenBao defaults
+│   ├── values.yaml         # Image, RBAC targets, Gateway and Authelia forward-auth defaults
 │   └── templates/
 ├── values.yaml             # Common resource reservations
 ├── prd/values.yaml         # prd hostname

@@ -6,7 +6,8 @@
 
 ```
 ollama/
-├── values.yaml           # Environment-level overrides (hostname, replicaCount)
+├── values.yaml           # Shared overrides (Gateway timeouts, context/KV-cache settings)
+├── prd/values.yaml       # prd hostname override
 └── chart/                # Custom Helm chart
     ├── Chart.yaml
     ├── values.yaml       # Default chart values
@@ -38,8 +39,7 @@ does not load host `/opt/rocm`:
 | GPU target | host GPU / image build | `gfx1200` (RX 9060 XT) |
 
 AMD's supported skew window covers bundled ROCm 7.2.1 with the 10.0 host
-userspace; Ollama currently ships no newer backend. Verified working after the
-7.14 -> 10.0 host upgrade: the bundled runtime reports
+userspace; Ollama currently ships no newer backend. The bundled runtime reports
 `library=ROCm compute=gfx1200 libdirs=ollama,rocm_v7_2` and offloads 100% to
 the GPU.
 

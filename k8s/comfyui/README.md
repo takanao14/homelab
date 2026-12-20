@@ -6,7 +6,8 @@
 
 ```
 comfyui/
-├── values.yaml           # Environment-level overrides (hostname, replicaCount)
+├── values.yaml           # Shared overrides (empty hostname placeholder)
+├── prd/values.yaml       # prd hostname override
 └── chart/                # Custom Helm chart
     ├── Chart.yaml
     ├── values.yaml       # Default chart values
@@ -60,7 +61,7 @@ recreated; bake nodes with extra dependencies into the image instead.
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `hostname` | `comfyui.prd.butaco.net` | HTTPRoute hostname |
+| `hostname` | `""` (`comfyui.prd.butaco.net` in `prd/values.yaml`) | HTTPRoute hostname |
 | `replicaCount` | `0` | Set to `1` to start (default off to save GPU) |
 | `image.repository` | `forgejo.home.butaco.net/takanao/comfyui-docker` | Custom ROCm-enabled ComfyUI image |
 | `image.tag` | set by comfyui-docker CI | Immutable `<COMFYUI_VERSION>-<short sha>` tag |

@@ -47,18 +47,17 @@ targets:
     service: "pdm"
     kind: "vm"
     logShipping: true
-  # Validate 16 GiB sizing (ADR-0031).
   - ip: "192.168.20.21"
     name: "toolbox1"
     service: "toolbox"
     kind: "vm"
     logShipping: true
-  # PoC evaluation VMs (ADR-0063/ADR-0064).
   - ip: "192.168.20.23"
     name: "openclaw1"
     service: "openclaw"
     kind: "vm"
     logShipping: true
+  # Evaluation VM (ADR-0064).
   - ip: "192.168.20.24"
     name: "hermes1"
     service: "hermes"
@@ -92,17 +91,14 @@ targets:
     service: "forgejo-runner"
     kind: "vm"
     logShipping: true
-  # Vector log colletor.
   - ip: "192.168.10.243"
     name: "log1"
     service: "log-collector"
     kind: "lxc"
-  # Reverse Proxy.
   - ip: "192.168.10.244"
     name: "caddy1"
     service: "caddy"
     kind: "lxc"
-  # DNS routers.
   - ip: "192.168.10.231"
     name: "dist1"
     service: "dnsdist"
@@ -134,7 +130,6 @@ textfileAlerts:
 zoneSerialAlerts:
   enabled: true
 
-# Availability recording only; notifications are enabled after observation.
 ledServiceMonitor:
   enabled: true
   instances: [rpi3]

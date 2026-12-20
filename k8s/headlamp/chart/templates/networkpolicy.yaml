@@ -16,7 +16,6 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    # Namespace and pod selectors are ANDed.
     - from:
         - namespaceSelector:
             matchLabels:
