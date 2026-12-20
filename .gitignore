@@ -24,3 +24,5 @@ docs/md
 **/__pycache__/
 # Plaintext temp files left by interrupted `sops` edits.
 .decrypted~*
+# SOPS files belong in the private homelab-secrets repository.
+*.sops.*
