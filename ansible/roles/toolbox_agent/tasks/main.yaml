@@ -9,17 +9,17 @@
       - toolbox_agent_editor_password_hash != (hostvars[inventory_hostname].code_server_hashed_password | default(''))
       - toolbox_agent_git_name | trim | length > 0
       - toolbox_agent_git_email | trim | length > 0
-      - toolbox_agent_push_keys is mapping
-      - toolbox_agent_push_keys | length > 0
-      - toolbox_agent_push_keys.keys() | reject('match', '^[a-zA-Z0-9][a-zA-Z0-9_-]*$') | list | length == 0
       - toolbox_agent_iphone_public_key.split()[1] not in (admin_authorized_keys | join(' '))
-      - toolbox_agent_github_user is match('^[A-Za-z0-9-]+$')
-      - toolbox_agent_github_token is match('^github_pat_[A-Za-z0-9_]+$')
+      - toolbox_agent_github_app_id | string is match('^[0-9]+$')
+      - toolbox_agent_github_app_installation_id | string is match('^[0-9]+$')
+      - toolbox_agent_github_app_private_key is search('-----BEGIN (RSA )?PRIVATE KEY-----')
+      - toolbox_agent_github_repositories | length > 0
+      - toolbox_agent_github_repositories | reject('match', '^[A-Za-z0-9._-]+$') | list | length == 0
   no_log: true
 
 - name: Install firewall and launcher dependencies
   ansible.builtin.apt:
-    name: [acl, nftables, git, make, jq, catatonit, libnss-resolve, ca-certificates]
+    name: [acl, nftables, git, make, jq, curl, openssl, catatonit, libnss-resolve, ca-certificates]
     state: present
     update_cache: true
     cache_valid_time: 3600
@@ -147,11 +147,17 @@
         owner: root
         group: root
 
-    - name: Link GitHub CLI
-      ansible.builtin.file:
-        src: "/opt/gh_{{ toolbox_agent_gh_release_tag[1:] }}_linux_amd64/bin/gh"
-        dest: /usr/local/bin/gh
-        state: link
+    - name: Install GitHub App token helpers
+      ansible.builtin.template:
+        src: "{{ item.src }}"
+        dest: "/usr/local/bin/{{ item.dest }}"
+        owner: root
+        group: root
+        mode: '0755'
+        follow: false
+      loop:
+        - {src: github-app-token.j2, dest: github-app-token}
+        - {src: gh-wrapper.j2, dest: gh}
 
 - name: Configure the agent home as its owner
   become: true
@@ -165,7 +171,7 @@
         owner: agent
         group: agent
         mode: '0700'
-      loop: [.config, .config/containers, .config/gh, .config/herdr, .ssh, .ssh/push]
+      loop: [.config, .config/containers, .config/github-app, .config/herdr, .ssh]
 
     - name: Configure Podman and Git for agent
       ansible.builtin.template:
@@ -191,33 +197,21 @@
         - {name: version_check, value: 'false'}
         - {name: manifest_check, value: 'true'}
 
-    - name: Install per-repository push keys
+    - name: Install the GitHub App private key
       ansible.builtin.copy:
-        dest: "/home/agent/.ssh/push/{{ item.key }}"
-        content: "{{ item.value | trim }}\n"
+        dest: /home/agent/.config/github-app/private-key
+        content: "{{ toolbox_agent_github_app_private_key | trim }}\n"
         owner: agent
         group: agent
         mode: '0600'
-      loop: "{{ toolbox_agent_push_keys | dict2items }}"
       no_log: true
       diff: false
 
-    - name: Install the GitHub CLI token for pull requests
-      ansible.builtin.copy:
-        dest: /home/agent/.config/gh/hosts.yml
-        content: |
-          github.com:
-              git_protocol: ssh
-              users:
-                  {{ toolbox_agent_github_user }}:
-                      oauth_token: {{ toolbox_agent_github_token }}
-              user: {{ toolbox_agent_github_user }}
-              oauth_token: {{ toolbox_agent_github_token }}
-        owner: agent
-        group: agent
-        mode: '0600'
-      no_log: true
-      diff: false
+    # The previous deploy keys were published in git history; remove this once toolbox1 is clean.
+    - name: Remove retired per-repository push keys
+      ansible.builtin.file:
+        path: /home/agent/.ssh/push
+        state: absent
 
     - name: Set a private default umask for agent login shells
       ansible.builtin.lineinfile:

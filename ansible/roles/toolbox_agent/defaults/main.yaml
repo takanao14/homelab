@@ -10,6 +10,7 @@ toolbox_agent_iphone_public_key: ""
 toolbox_agent_editor_password_hash: ""
 toolbox_agent_git_name: ""
 toolbox_agent_git_email: ""
-toolbox_agent_push_keys: {}
-toolbox_agent_github_user: ""
-toolbox_agent_github_token: ""
+toolbox_agent_github_app_id: ""
+toolbox_agent_github_app_installation_id: ""
+toolbox_agent_github_app_private_key: ""
+toolbox_agent_github_repositories: []
