@@ -27,12 +27,13 @@ mcp_load_sops_env() {
   fi
   local secret_file="${secrets_dir}/mcp/secrets.sops.env"
 
-  # This key decrypts only the MCP credentials, unlike the operator key.
+  # This key decrypts only the MCP credentials, unlike the operator key. Unset the
+  # operator key command so starting an MCP server never asks for approval.
   local key_file="${HOME}/.config/sops/age/mcp.txt"
 
   if [ -f "${secret_file}" ] && command -v sops >/dev/null 2>&1; then
     local decrypted
-    decrypted="$(SOPS_AGE_KEY_FILE="${key_file}" sops --decrypt "${secret_file}")"
+    decrypted="$(env -u SOPS_AGE_KEY_CMD SOPS_AGE_KEY_FILE="${key_file}" sops --decrypt "${secret_file}")"
     eval "${decrypted}"
   fi
 }

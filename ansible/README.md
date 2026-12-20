@@ -146,7 +146,7 @@ sops edit $HOMELAB_SECRETS_DIR/ansible/host_vars/ns1.sops.yaml
 
 ### 3. Run Playbooks
 
-Load the repository `.envrc` with direnv, or export `HOMELAB_SECRETS_DIR`. The operator AGE key must exist at `SOPS_AGE_KEY_FILE` or `~/.config/sops/age/keys.txt`.
+Load the repository `.envrc` with direnv, or export `HOMELAB_SECRETS_DIR`. SOPS reads the operator AGE key through `SOPS_AGE_KEY_CMD` (1Password) or `SOPS_AGE_KEY_FILE`.
 
 ```bash
 ansible-playbook playbooks/services/<system>.yaml --limit <host> --check --diff
