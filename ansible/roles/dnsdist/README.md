@@ -47,14 +47,6 @@ Set backend `protocol` explicitly and use PascalCase selector types such as
 `QNameSuffix`. For accepted fields and types, follow the installed parser
 rather than examples for a different version.
 
-#### Reverting to Lua
-
-Pointing the role back at a `dnsdist.conf` template is **not** enough on its own.
-dnsdist 2.1 prefers `dnsdist.yml` and only falls back to `dnsdist.conf` when no
-YAML file exists, so a leftover `/etc/dnsdist/dnsdist.yml` would keep running
-while the `.conf` sat there looking authoritative. Any revert has to delete the
-YAML file as well.
-
 #### Rule order is load-bearing
 
 `query_rules` is a list and its order is preserved through rendering:
@@ -104,7 +96,7 @@ check built from `dnsdist_internal_check_name`; resolver backends share
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `dnsdist_server_addr` | Host primary IPv4 | IP address dnsdist binds to (frontend + web UI) |
-| `dnsdist_service_user` | `_dnsdist` | Service account the package creates. Used only to resolve the group that owns the config — see below |
+| `dnsdist_service_user` | `_dnsdist` | Service account the package creates. Used only to resolve the group that owns the config — see above |
 | `dnsdist_mgmt_acl` | `[127.0.0.1/32, 192.168.0.0/16, 10.0.0.0/8]` | ACL for web UI access. A list, not a comma-separated string — the YAML config takes a sequence |
 | `dnsdist_console_acl` | `[127.0.0.1/32]` | ACL for console access (list) |
 | `dnsdist_internal_domains` | `home.butaco.net.`, `prd.butaco.net.`, `sandbox.butaco.net.`, `168.192.in-addr.arpa.` | Forward and reverse zones routed to the `internal` pool (suffix match, so one reverse entry covers all `192.168.x.0/24`) |
