@@ -7,7 +7,6 @@ source "${script_dir}/../../lib/openbao-auth.sh"
 
 BAO_ADDR="${OPENBAO_ADDR:-https://openbao.home.butaco.net}"
 BAO_USERNAME="${BAO_USERNAME:-admin}"
-: "${SOPS_AGE_KEY_FILE:=${HOME}/.config/sops/age/keys.txt}"
 export BAO_ADDR SOPS_AGE_KEY_FILE
 openbao_authenticate
 

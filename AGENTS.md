@@ -38,8 +38,8 @@
   changes in their own repositories, never this one.
 - SOPS+AGE-encrypted files in the private `homelab-secrets` repository, located
   through `HOMELAB_SECRETS_DIR`, are the source of truth. Never commit encrypted
-  files to this public repository. OpenBao holds only kubeconfigs, `.env` files, and the AGE
-  key managed through `scripts/secrets/admin`; it does not mirror the encrypted
+  files to this public repository. OpenBao holds only kubeconfigs and `.env` files managed
+  through `scripts/secrets/admin`, never the AGE key; it does not mirror the encrypted
   files. Never hardcode, print, or commit decrypted secret values.
 - Treat plan/state files, decrypted data, environment dumps, and command output
   as potentially secret-bearing. Never dump entire objects, arrays, or parent
