@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Category:** Kubernetes platform
 - **Date:** 2026-07-08
+- **Amended by:** [ADR-0067](0067-replace-authentik-with-lldap-and-authelia.md), [ADR-0070](0070-no-staging-sandbox-validates-the-cluster-platform.md), [ADR-0074](0074-authenticate-headlamp-with-authelia.md)
 - **Related:** [`k8s/headlamp/README.md`](../../k8s/headlamp/README.md), [ADR-0012](0012-openbao-eso-cluster-rebuild-registration.md), [ADR-0014](0014-argocd-app-of-apps-shared-helm-chart.md)
 
 ## Context

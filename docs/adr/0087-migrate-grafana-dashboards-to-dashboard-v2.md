@@ -5,9 +5,6 @@
 - **Date:** 2026-11-11
 - **Last reviewed:** 2026-11-12
 - **Amended by:** [ADR-0088](0088-use-native-dashboard-v2-builders.md)
-- **Review trigger:** The first rewritten dashboard has replaced its Classic
-  version, with the same file name and UID, through the sandbox ConfigMap
-  sidecar.
 - **Related:** [ADR-0007](0007-defer-grafana-dashboard-v2-migration.md),
   [`k8s/monitoring/dashboards`](../../k8s/monitoring/dashboards/README.md)
 
