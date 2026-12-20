@@ -33,10 +33,15 @@
 
 - name: Create or update userpass users
   ansible.builtin.command:
-    cmd: >
-      {{ openbao_binary }} write auth/userpass/users/{{ item.username }}
-      password="{{ item.password }}"
-      policies="{{ item.policies }}"
+    argv:
+      - "{{ openbao_binary }}"
+      - write
+      - "auth/userpass/users/{{ item.username }}"
+      - password=-
+      - "policies={{ item.policies }}"
+    stdin: "{{ item.password }}"
+    # Must match login_admin.yaml; the default newline would become part of the password.
+    stdin_add_newline: false
   environment:
     BAO_ADDR: "{{ openbao_local_addr }}"
     BAO_TOKEN: "{{ openbao_admin_token }}"
