@@ -25,6 +25,7 @@ proxmox_metric_server_manage_hosts:
   - node2
   - node3
   - node4
+  - node5
 
 proxmox_metric_server_definitions:
   - id: alloy-otlp

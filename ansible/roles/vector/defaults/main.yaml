@@ -20,8 +20,8 @@ vector_loki_base_labels:
   host: !unsafe "{{ host }}"
   unit: !unsafe "{{ unit }}"
 
-# Standard journald-to-Loki pipeline. Hosts that receive external syslog or
-# parse a service payload replace vector_config wholesale in inventory.
+# Standard journald-to-Loki pipeline. Override vector_log_config to keep
+# vector_internal_metrics_config merged, or override vector_config wholesale.
 vector_log_config:
   sources:
     journald:

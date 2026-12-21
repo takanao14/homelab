@@ -116,9 +116,7 @@ all:
       ansible_host: 192.168.10.3
 
   children:
-    # =================================================================
     # Service groups — one per managed service.
-    # =================================================================
     # Web authentication backed by lldap on the same host (ADR-0067).
     authelia:
       hosts:
@@ -227,9 +225,7 @@ all:
         sssdtest1: null
         sssdtest2: null
 
-    # =================================================================
     # Platform — hypervisors, containers, Kubernetes clusters.
-    # =================================================================
     proxmox:
       hosts:
         pve: null
@@ -313,9 +309,7 @@ all:
       hosts:
         pve: null
 
-    # =================================================================
     # Cross-cutting agents and baseline configuration.
-    # =================================================================
     mcp_client:
       children:
         openclaw: {}
@@ -452,9 +446,7 @@ all:
       hosts:
         rpi4: null
 
-    # =================================================================
     # Operational sequencing — host order is execution order. Do not sort.
-    # =================================================================
     # Reserved for hosts whose configuration is managed outside this repo.
     power_only:
       hosts: {}
@@ -519,9 +511,6 @@ all:
         pve: null
         node2: null
 
-    # =================================================================
-    # Placeholders.
-    # =================================================================
     # VMs receiving bulk users; hosts must also exist under all.hosts.
     shared_vms:
       hosts: {}

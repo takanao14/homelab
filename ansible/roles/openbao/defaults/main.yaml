@@ -48,10 +48,7 @@ openbao_root_token: ""
 openbao_ansible_user: ansible-admin
 openbao_ansible_password: ""
 
-# prd Kubernetes auth.
 openbao_k8s_host: ""
-
-# sandbox Kubernetes auth.
 openbao_k8s_sandbox_host: ""
 
 # Cluster CAs are harvested by playbooks/ops/openbao/register_cluster.yaml.
@@ -80,11 +77,6 @@ openbao_absent_policies:
   - k8s-strata
 
 # SOPS-backed KV entries: path and data.
-# Example:
-#   openbao_secrets:
-#     - path: secret/k8s/cert-manager/cloudflare
-#       data:
-#         api-token: "xxxx"
 openbao_secrets: []
 
 # Plaintext entries whose values reference secrets defined elsewhere in the
@@ -93,16 +85,7 @@ openbao_secret_refs: []
 
 # Per-environment Argo CD bcrypt hashes; write only on change to preserve mtime.
 # env must match a configured cluster; stored under secret/k8s/argocd/<env>/admin.
-# Example:
-#   openbao_argocd_admin:
-#     - env: prd
-#       password: "$2a$10$..."
 openbao_argocd_admin: []
 
 # SOPS userpass entries: username, password, comma-separated policies.
-# Example:
-#   openbao_userpass_users:
-#     - username: alice
-#       password: "xxxx"
-#       policies: "kv-admin"
 openbao_userpass_users: []
