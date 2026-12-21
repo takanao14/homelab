@@ -105,56 +105,55 @@
     path: "{{ forgejo_runner_home }}/.runner"
   register: forgejo_runner_registration_file
 
-- name: Generate runner registration token on the Forgejo server
-  become: true
-  ansible.builtin.command:
-    argv:
-      - runuser
-      - -u
-      - "{{ forgejo_runner_server_user }}"
-      - --
-      - "{{ forgejo_runner_server_binary }}"
-      - --config
-      - "{{ forgejo_runner_server_config }}"
-      - --work-path
-      - "{{ forgejo_runner_server_work_path }}"
-      - actions
-      - generate-runner-token
-  delegate_to: "{{ forgejo_runner_server_host }}"
-  register: forgejo_runner_registration
-  changed_when: true
+- name: Register missing Forgejo runner
   no_log: true
+  vars:
+    registration_tokens: >-
+      {{ forgejo_runner_registration.stdout_lines | map('trim')
+         | select('match', '^[A-Za-z0-9_-]{32,128}$') | list }}
   when:
     - not forgejo_runner_registration_file.stat.exists
     - not ansible_check_mode
+  block:
+    - name: Generate runner registration token on the Forgejo server
+      become: true
+      ansible.builtin.command:
+        argv:
+          - runuser
+          - -u
+          - "{{ forgejo_runner_server_user }}"
+          - --
+          - "{{ forgejo_runner_server_binary }}"
+          - --config
+          - "{{ forgejo_runner_server_config }}"
+          - --work-path
+          - "{{ forgejo_runner_server_work_path }}"
+          - forgejo-cli
+          - actions
+          - generate-runner-token
+      delegate_to: "{{ forgejo_runner_server_host }}"
+      register: forgejo_runner_registration
+      changed_when: true
 
-- name: Validate runner registration token
-  ansible.builtin.assert:
-    that:
-      - forgejo_runner_registration.stdout | trim is match('^[A-Za-z0-9]+$')
-    fail_msg: The Forgejo CLI did not return a registration token.
-  no_log: true
-  when:
-    - not forgejo_runner_registration_file.stat.exists
-    - not ansible_check_mode
+    - name: Validate runner registration token
+      ansible.builtin.assert:
+        that:
+          - registration_tokens | length == 1
+        fail_msg: Expected exactly one runner registration token.
 
-- name: Register forgejo-runner
-  become: true
-  ansible.builtin.command:
-    cmd: >
-      runuser -u {{ forgejo_runner_user }} --
-      {{ forgejo_runner_binary }} register
-      --no-interactive
-      --instance {{ forgejo_runner_url }}
-      --token {{ forgejo_runner_registration.stdout | trim }}
-      --name {{ forgejo_runner_name }}
-      --labels {{ forgejo_runner_labels | join(',') }}
-      --config {{ forgejo_runner_config }}
-    creates: "{{ forgejo_runner_home }}/.runner"
-  when:
-    - not forgejo_runner_registration_file.stat.exists
-    - not ansible_check_mode
-  no_log: true
+    - name: Register forgejo-runner
+      become: true
+      ansible.builtin.command:
+        cmd: >
+          runuser -u {{ forgejo_runner_user }} --
+          {{ forgejo_runner_binary }} register
+          --no-interactive
+          --instance {{ forgejo_runner_url }}
+          --token {{ registration_tokens | first }}
+          --name {{ forgejo_runner_name }}
+          --labels {{ forgejo_runner_labels | join(',') }}
+          --config {{ forgejo_runner_config }}
+        creates: "{{ forgejo_runner_home }}/.runner"
 
 # forgejo-runner register writes the runner token world-readable.
 - name: Restrict runner registration file
