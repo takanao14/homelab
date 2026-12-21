@@ -40,6 +40,7 @@ The apply host needs bucket access, and Proxmox nodes download the published art
 ```
 .
 ├── cinit/              # Cloud-init configuration templates for Packer
+├── files/              # Staged configuration files (kitty.conf)
 ├── images/             # Generated image output directory (*.img files)
 ├── output-*/           # Packer build artifacts (temporary, gitignored)
 ├── scripts/

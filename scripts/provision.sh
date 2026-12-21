@@ -313,14 +313,12 @@ else
   echo ""
   echo "SSH is ready."
 
-  # Remove staged scripts on success or failure.
   trap 'ssh "${SSH_OPTS[@]}" -n "${USERNAME}@${IP}" "rm -rf ${REMOTE_ROOT}" 2>/dev/null || true' EXIT
 
   # Stage once; installers use bundled vendor scripts.
   stage_scripts
 fi
 
-# Wait for cloud-init when present.
 wait_cloud_init
 
 resolve_machine_profile

@@ -9,7 +9,7 @@ fi
 usage() {
     local exit_status="${1:-1}"
     cat << EOF
-Usage: $0 [OPTION]
+Usage: $0 [OPTION] <TARGET|all>
 
 Build VM images using Packer
 
@@ -38,7 +38,7 @@ TARGETS:
     help              Display this help message
 
 Debian has no tool target: the toolchain's HashiCorp step resolves an apt suite
-from VERSION_CODENAME and releases.hashicorp.com publishes no trixie suite.
+from VERSION_CODENAME and apt.releases.hashicorp.com publishes no trixie suite.
 
 EXAMPLES:
     $0 ubuntu26-base

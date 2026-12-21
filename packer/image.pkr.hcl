@@ -117,7 +117,6 @@ source "qemu" "custom" {
   ssh_agent_auth = true
   ssh_timeout    = "15m"
 
-  # Attach Cloud-Init as a seed disk
   cd_content = {
     "/user-data" = templatefile("./cinit/${var.distro}/user-data.pkrtpl.hcl", {
       ssh_username  = var.ssh_username
