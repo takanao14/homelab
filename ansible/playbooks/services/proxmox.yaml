@@ -23,6 +23,17 @@
       tags: proxmox_metric_server
 
   tasks:
+    # Before a VM claims its passthrough controller, the host sees that VM's disks;
+    # importing the TrueNAS data pool there could corrupt it. rpool is unaffected
+    # because the initramfs imports it.
+    - name: Disable automatic import of every visible ZFS pool
+      become: true
+      ansible.builtin.systemd_service:
+        name: zfs-import-scan.service
+        enabled: false
+      when: inventory_hostname == 'pve'
+      tags: zfs_import_scan
+
     # Proxmox web UI access.
     - name: Get Proxmox users
       become: true
