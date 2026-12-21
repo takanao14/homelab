@@ -1,0 +1,3 @@
+#!/bin/sh
+token=$(/usr/local/bin/github-app-token) || exit 1
+GH_TOKEN=$token exec /opt/gh_{{ toolbox_agent_gh_release_tag[1:] }}_linux_amd64/bin/gh "$@"

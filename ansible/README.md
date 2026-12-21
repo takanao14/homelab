@@ -84,11 +84,15 @@ also be run independently for fleet updates.
 
 Set `toolbox_agent_iphone_public_key`, `toolbox_agent_editor_password_hash`,
 `toolbox_agent_git_name`, `toolbox_agent_git_email`, and
-`toolbox_agent_push_keys` in `$HOMELAB_SECRETS_DIR/ansible/host_vars/toolbox1.sops.yaml`.
-Use a distinct Argon2 password and map a safe filename to one write-enabled
-deploy private key per repository. Configure each host checkout with
-`git config core.sshCommand 'ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i ~/.ssh/push/<filename>'`.
-Keep the push keys outside project mounts. Verify toolbox1 sees the vpngw
+`toolbox_agent_github_app_private_key` in
+`$HOMELAB_SECRETS_DIR/ansible/host_vars/toolbox1.sops.yaml`, and the App ID
+and installation ID in the toolbox1 host vars. The GitHub App is installed only
+on `toolbox_agent_github_repositories` with Contents and Pull requests write.
+`github-app-token` mints a one-hour installation token for `gh` and acts as the
+git credential helper, so host checkouts use HTTPS remotes. The agent cannot
+merge its own pull requests because `require-pr-main` requires one approval and
+lets only repository admins and Renovate bypass it.
+Keep the App key outside project mounts. Verify toolbox1 sees the vpngw
 address as the SSH source. Override `toolbox_agent_ssh_source` only with the
 verified VPN source address or dedicated VPN CIDR if it preserves client IPs.
 

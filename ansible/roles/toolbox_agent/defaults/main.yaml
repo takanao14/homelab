@@ -3,9 +3,14 @@ toolbox_agent_herdr_release_tag: "v0.9.5"
 toolbox_agent_herdr_sha256: "14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d"
 toolbox_agent_yq_release_tag: "v4.55.1"
 toolbox_agent_yq_sha256: "6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9"
+toolbox_agent_gh_release_tag: "v2.108.0"
+toolbox_agent_gh_sha256: "09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e"
 
 toolbox_agent_iphone_public_key: ""
 toolbox_agent_editor_password_hash: ""
 toolbox_agent_git_name: ""
 toolbox_agent_git_email: ""
-toolbox_agent_push_keys: {}
+toolbox_agent_github_app_id: ""
+toolbox_agent_github_app_installation_id: ""
+toolbox_agent_github_app_private_key: ""
+toolbox_agent_github_repositories: []
