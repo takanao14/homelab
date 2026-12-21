@@ -24,6 +24,8 @@ Import upstream cloud images into packer/images/.
 
 OPTIONS:
     -y             Force overwrite existing images without prompting
+
+TARGETS:
     freebsd151     Import FreeBSD 15.1 BASIC-CLOUDINIT UFS qcow2 image
     all            Import every upstream target listed above
     help           Display this help message

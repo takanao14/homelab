@@ -11,7 +11,8 @@ scripts/
 ├── adr-lint.py                               # ADR metadata, index, and link validation
 ├── check-image-refs.sh                       # CI: image filename map consistency check
 ├── run-guest-os-audit.sh                     # operator: collect snapshots and audit service guests
-├── audit-guest-os-recipes.sh                 # offline creation recipe / OS snapshot audit
+├── audit-guest-os-recipes.sh / .jq           # offline creation recipe / OS snapshot audit
+├── test-proxmox-modules.sh                   # local Terraform module tests
 ├── check-proxy-routes.sh                     # CI: Caddy sites <-> Homepage dashboard drift check
 ├── release-checksums.py                      # CI: verify/refresh pinned release binary SHA-256
 ├── check-openbao-secrets.sh                  # declared secret paths <-> OpenBao KV drift check (local only)
@@ -27,9 +28,10 @@ scripts/
 ├── install/                                  # CLI toolchain installers (shared with packer/)
 │   ├── packages.sh / tools.sh / terminal.sh / fonts.sh
 │   └── vendor/                               # vendored dotfiles installers
-└── secrets/                                  # OpenBao secret sync
-    ├── get-env.sh / get-kubeconfig.sh   # retrieve
-    └── admin/                                # store workstation secrets and seed MCP tokens
+├── secrets/                                  # OpenBao secret sync
+│   ├── get-env.sh / get-kubeconfig.sh        # retrieve
+│   └── admin/                                # store workstation secrets and seed MCP tokens
+└── tests/                                    # guest-OS audit script tests
 ```
 
 `install/vendor/REVISION` pins the dotfiles source SHA. Edit synchronized files
@@ -154,7 +156,7 @@ CI runs it on relevant changes; run it after adding or renaming a target.
 Checks Caddy sites and Homepage links in both directions: every UI site needs a
 tile, and every HTTPS `home.butaco.net` tile without a port needs a Caddy site.
 
-Explicit-port and plain-HTTP links bypass Caddy and are skipped. `NO_UI_HOSTS`
+Explicit-port and plain-HTTP links bypass Caddy and are skipped. `UNLISTED_HOSTS`
 lists machine-only routes. Only `home.butaco.net` is in scope; cluster domains
 use the Gateway. CI runs the check on either source file changing.
 
@@ -437,7 +439,7 @@ Do not modify Grafana or any files.
 `list_datasources` should return Prometheus and Loki.
 
 If the MCP server does not start, run `bash -n scripts/grafana-mcp.sh`, confirm
-that Docker or Podman is running, and check that `sops` can access the AGE key.
+that Docker or Podman is running, and check that `sops` can access `~/.config/sops/age/mcp.txt`.
 If model requests end at a fixed duration, inspect the Ollama HTTPRoute request
 and backend-request timeouts before changing Goose's extension timeout.
 
@@ -605,3 +607,4 @@ target names of their sources and are synced from `takanao14/dotfiles` by
 ./install/vendor/sync.sh --upstream   # advance the pin to the latest dotfiles main
 REF=<sha|tag> ./install/vendor/sync.sh   # pin to a specific ref
 ./install/vendor/sync.sh --check      # CI: compare with vendor/REVISION
+```

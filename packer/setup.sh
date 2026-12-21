@@ -3,7 +3,6 @@ set -euo pipefail
 
 # Install QEMU/KVM and libguestfs once on an Ubuntu/Debian builder.
 
-# Resolve the target user (the invoking user when run via sudo).
 TARGET_USER="${SUDO_USER:-${USER}}"
 
 echo "Updating package list..."

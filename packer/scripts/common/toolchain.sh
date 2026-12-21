@@ -10,7 +10,7 @@ set -euo pipefail
 # Environment:
 #   TOOL_MACHINE_PROFILE  desktop|server; desktop adds Freelens, kitty and the
 #                         GUI font (terminal.sh and fonts.sh no-op on server)
-#   INSTALL_TOOLCHAIN     "false" skips this step entirely (unsupported distro)
+#   INSTALL_TOOLCHAIN     "false" skips this step entirely (base images or unsupported distros)
 #   INSTALL_DIR           staged copy of scripts/install (default /tmp/install)
 #   KITTY_CONF            staged kitty defaults (default /tmp/kitty.conf)
 

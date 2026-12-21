@@ -54,7 +54,6 @@ parse_env_value() {
   fi
 }
 
-# Build key/value arrays, skipping comments and blank lines.
 kv_keys=()
 kv_vals=()
 while IFS= read -r line || [[ -n "$line" ]]; do
