@@ -46,19 +46,35 @@
     mode: '0644'
   notify: Restart blackbox_exporter
 
+- name: Create the Blackbox Exporter systemd drop-in directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/systemd/system/prometheus-blackbox-exporter.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  register: blackbox_exporter_drop_in_directory
+
+# The packaged unit retries every 100ms and hits the start limit before the
+# listen address is assigned at boot.
+- name: Slow down Blackbox Exporter restarts
+  become: true
+  ansible.builtin.copy:
+    content: |
+      [Service]
+      RestartSec=5s
+    dest: /etc/systemd/system/prometheus-blackbox-exporter.service.d/10-restart.conf
+    owner: root
+    group: root
+    mode: '0644'
+  when: not ansible_check_mode or not blackbox_exporter_drop_in_directory.changed
+  notify: Restart blackbox_exporter
+
 - name: Configure Blackbox Exporter network startup ordering
   become: true
   when: blackbox_exporter_networkd_wait_interface | length > 0
   block:
-    - name: Create the Blackbox Exporter systemd drop-in directory
-      ansible.builtin.file:
-        path: /etc/systemd/system/prometheus-blackbox-exporter.service.d
-        state: directory
-        owner: root
-        group: root
-        mode: '0755'
-      register: blackbox_exporter_drop_in_directory
-
     - name: Wait for routable IPv4 before starting Blackbox Exporter
       ansible.builtin.template:
         src: wait-for-ipv4.conf.j2
