@@ -7,7 +7,7 @@ through Argo CD's multi-source `$values` reference.
 
 - `values.yaml`: common values (Ollama/Lemonade/vLLM endpoints, persistence,
   route)
-- `<env>/values.yaml`: per-env overrides (hostnames)
+- `<env>/values.yaml`: per-env overrides (hostnames, GPU `nodeSelector` and `tolerations`)
 
 Currently deployed to `prd` only.
 

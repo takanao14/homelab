@@ -16,6 +16,7 @@ externalDNS/
     └── templates/
         ├── deployment.yaml      # Reloader annotation for Secret-driven restarts
         ├── rbac.yaml            # Includes gateway.networking.k8s.io + namespaces permissions
+        ├── service.yaml         # Metrics Service
         └── external-secret.yaml # ESO ExternalSecret for PowerDNS API key
 ```
 
@@ -25,7 +26,7 @@ externalDNS/
 |-------|--------|-------------|
 | `pdns.apiUrl` | `prd/values.yaml` | PowerDNS API endpoint |
 | `pdns.serverId` | `prd/values.yaml` | PowerDNS server ID (`localhost`) |
-| `pdns.apiKey` | OpenBao via ESO | PowerDNS API key materialized as a Kubernetes Secret |
+| `ownerId` | `prd/values.yaml` | TXT ownership ID (`prd-cluster`) |
 | `domainFilter` | `prd/values.yaml` | Target domain filter |
 | `policy` | `prd/values.yaml` | DNS record lifecycle policy |
 

@@ -11,6 +11,6 @@ gateway-helm:
           memory: 128Mi
   config:
     envoyGateway:
-      # Enables GPU Switch to reference Authelia on idp1 as a Backend.
+      # Enables SecurityPolicies (gpu-switch, headlamp) to reference Authelia on idp1 as a Backend.
       extensionApis:
         enableBackend: true

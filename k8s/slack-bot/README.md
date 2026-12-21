@@ -20,7 +20,7 @@ slack-bot/
 │   ├── values.yaml         # Image, LED address, OpenBao secret coordinates
 │   └── templates/
 ├── values.yaml             # Common resource reservations
-└── prd/values.yaml         # LED address
+└── prd/values.yaml         # LED address and display timing
 ```
 
 ## No routed traffic

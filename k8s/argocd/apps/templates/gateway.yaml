@@ -15,7 +15,6 @@ spec:
     path: k8s/gateway
     helm:
       releaseName: gateway
-      # Layer shared and environment-specific Gateway values.
       valueFiles:
         - {{ include "argocd-apps.env" . }}/values.yaml
   destination:

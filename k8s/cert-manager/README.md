@@ -18,7 +18,7 @@ cert-manager/
 │   └── values.yaml           # domain: prd.butaco.net
 ├── controller/               # Values for the upstream cert-manager chart
 │   ├── values.yaml           # Common: CRDs, DNS-01 resolvers, ServiceMonitor
-│   └── prd/values.yaml       # cluster=prd ServiceMonitor relabeling
+│   └── prd/values.yaml       # No overrides (cluster=prd injected by default scrapeClass, ADR-0016)
 └── templates/
     ├── cluster-issuer.yaml              # letsencrypt-staging + letsencrypt-production
     ├── certificate.yaml                 # Wildcard cert: *.{domain}

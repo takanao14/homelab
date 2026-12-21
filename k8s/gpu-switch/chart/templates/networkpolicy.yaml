@@ -16,7 +16,6 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    # Namespace and pod selectors are ANDed.
     - from:
         - namespaceSelector:
             matchLabels:
@@ -27,7 +26,6 @@ spec:
               gateway.envoyproxy.io/owning-gateway-name: {{ .Values.gateway.name }}
               gateway.envoyproxy.io/owning-gateway-namespace: {{ .Values.gateway.namespace }}
       ports:
-        # Named port follows upstream changes.
         - protocol: TCP
           port: http
 {{- end }}

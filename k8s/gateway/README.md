@@ -49,10 +49,8 @@ policy avoids Cilium L2 advertisement blackholes. Sandbox pins the Service to
 
 ## Notes
 
-- Cilium ingress and Gateway controllers are disabled; `GatewayClass/cilium`
-  is retired.
 - `envoy-gateway-crds` owns the CRDs matching the pinned controller version.
 - Both environments reference `shared-gateway-envoy`.
 - See
   [`ADR-0011`](../../docs/adr/0011-cilium-gateway-to-envoy-gateway-migration.md)
-  for the migration decision and rejected alternatives.
+  for the design decision and rejected alternatives.
