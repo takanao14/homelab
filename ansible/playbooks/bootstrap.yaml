@@ -21,5 +21,7 @@
   import_playbook: common/vector.yaml
 - name: Baseline - rsyslog forwarding
   import_playbook: common/rsyslog.yaml
+- name: Baseline - GRUB console
+  import_playbook: common/grub_console.yaml
 - name: Baseline - Kubernetes storage clients
   import_playbook: common/k8s-storage-client.yaml

@@ -4,6 +4,7 @@ ssh_username = "debian"
 distro       = "debian"
 provision_scripts = [
   "scripts/debian/qemu-ga.sh",
+  "scripts/debian/grub-console.sh",
   "scripts/common/timezone.sh",
 ]
 cleanup_script    = "scripts/debian/cleanup.sh"

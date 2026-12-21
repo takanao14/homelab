@@ -1,0 +1,14 @@
+---
+# With a serial port present, Debian's default "gfxterm serial" leaves the VGA at
+# 800x600 while the cloud kernel draws at 1280x800, which garbles the screen.
+- name: Keep GRUB out of graphics mode on Debian
+  become: true
+  ansible.builtin.copy:
+    content: |
+      GRUB_TERMINAL_OUTPUT="console serial"
+    dest: /etc/default/grub.d/99-console.cfg
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts['distribution'] == 'Debian'
+  notify: Update GRUB configuration
