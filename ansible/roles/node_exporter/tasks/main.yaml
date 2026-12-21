@@ -76,7 +76,6 @@
     - node_exporter_mask_openipmi
     - "'LoadState=not-found' not in node_exporter_openipmi.stdout_lines"
 
-# Clear recorded failure after masking.
 - name: Clear the recorded openipmi.service failure
   become: true
   ansible.builtin.command:
@@ -98,7 +97,6 @@
     - ansible_facts['architecture'] == "x86_64"
     - node_exporter_install_lm_sensors | bool
 
-# Explicitly remove manually-marked lm-sensors when disabled.
 - name: Remove lm-sensors where hardware sensors are unavailable
   become: true
   ansible.builtin.apt:
@@ -158,13 +156,6 @@
   when:
     - ansible_check_mode
     - node_exporter_textfile_group_status.rc != 0
-
-# Remove obsolete unscripted textfile path from the previous role layout.
-- name: Remove the superseded textfile collector directory
-  become: true
-  ansible.builtin.file:
-    path: /var/lib/node_exporter
-    state: absent
 
 - name: Install Raspberry Pi monitoring script
   become: true
