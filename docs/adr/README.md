@@ -11,11 +11,6 @@ rationale: context, chosen and rejected alternatives, and trade-offs.
 | `docs/adr/` | **Why** a decision was made | Rationale immutable; metadata maintained |
 | Plans repo (private) | **Planned changes** (steps, rollout) | Disposable once executed |
 
-In-progress plans live in a **separate private repository**, not in this public
-repo: planning and design exploration should not be published here. Only the
-durable outcomes land in this repo — folded into a `README` or distilled into an
-ADR — once a plan completes.
-
 ## Conventions
 
 - One decision per file: `NNNN-kebab-case-title.md` (zero-padded, sequential).
@@ -79,6 +74,7 @@ follow those links for the changed parts.
 | [0062](0062-compose-vm-cloud-init-snippets.md) | Compose VM initialization with optional cloud-init snippets | Accepted |
 | [0077](0077-select-guest-os-by-role.md) | Select the guest OS by role | Accepted |
 | [0083](0083-gnome-remote-desktop-for-current-desktop-images.md) | Use GNOME Remote Desktop for the current desktop images | Accepted |
+| [0086](0086-manage-vpn-gateway-host-baseline.md) | Manage the VPN gateway host baseline with Ansible | Accepted |
 
 ### Configuration & operations
 
@@ -102,7 +98,7 @@ follow those links for the changed parts.
 | [0010](0010-sandbox-argocd-uses-http-only-gitops-bootstrap.md) | Sandbox Argo CD uses HTTP-only GitOps bootstrap without cert-manager | Accepted; amended by [ADR-0067](0067-replace-authentik-with-lldap-and-authelia.md), [ADR-0070](0070-no-staging-sandbox-validates-the-cluster-platform.md) |
 | [0011](0011-cilium-gateway-to-envoy-gateway-migration.md) | Use Envoy Gateway for shared Gateway API ingress | Accepted; amended by [ADR-0072](0072-one-gateway-listener-per-environment.md) |
 | [0014](0014-argocd-app-of-apps-shared-helm-chart.md) | ArgoCD App of Apps rendered from a shared Helm chart | Accepted |
-| [0015](0015-headlamp-per-cluster-in-cluster-deployment.md) | Headlamp runs in-cluster per cluster instead of a central multi-cluster UI | Accepted |
+| [0015](0015-headlamp-per-cluster-in-cluster-deployment.md) | Headlamp runs in-cluster per cluster instead of a central multi-cluster UI | Accepted; amended by [ADR-0067](0067-replace-authentik-with-lldap-and-authelia.md), [ADR-0070](0070-no-staging-sandbox-validates-the-cluster-platform.md), [ADR-0074](0074-authenticate-headlamp-with-authelia.md) |
 | [0019](0019-merge-gpu-worker-into-prd-retire-dev-cluster.md) | Merge the GPU worker into prd and retire the dev cluster | Accepted |
 | [0021](0021-relocate-prd-control-plane-to-node4.md) | Relocate the prd control plane to node4 via k0s backup/restore | Accepted |
 | [0033](0033-sandbox-storage-openebs-localpv-and-truenas-nfs.md) | Use OpenEBS LocalPV and TrueNAS NFS for sandbox storage | Accepted |
@@ -142,7 +138,6 @@ follow those links for the changed parts.
 | [0081](0081-containerize-gpu-metrics-on-ubuntu-26.md) | Run GPU metrics in a container on Ubuntu 26.04 | Accepted |
 | [0084](0084-audit-guest-os-creation-recipes-after-migrations.md) | Audit guest OS creation recipes after migrations | Accepted |
 | [0085](0085-opt-in-service-guest-os-audits.md) | Opt in service guests to OS recipe audits | Accepted |
-| [0086](0086-manage-vpn-gateway-host-baseline.md) | Manage the VPN gateway host baseline with Ansible | Accepted |
 | [0087](0087-migrate-grafana-dashboards-to-dashboard-v2.md) | Migrate the dashboard generator to the dashboardv2 SDK API | Accepted; amended by [ADR-0088](0088-use-native-dashboard-v2-builders.md) |
 | [0088](0088-use-native-dashboard-v2-builders.md) | Use native dashboardv2 builders for dashboard structure | Accepted; amended by [ADR-0089](0089-use-dashboard-v2-query-defaults.md) |
 | [0089](0089-use-dashboard-v2-query-defaults.md) | Use dashboardv2 query defaults without legacy compatibility | Accepted |
@@ -182,7 +177,7 @@ follow those links for the changed parts.
 |-----|-------|--------|
 | [0057](0057-cluster-hosted-authenticated-mcp.md) | Host authenticated MCP servers in the prd cluster | Accepted; amended by [ADR-0060](0060-mcp-relies-on-bearer-authentication.md) |
 | [0060](0060-mcp-relies-on-bearer-authentication.md) | Rely on bearer authentication for MCP access | Accepted |
-| [0063](0063-openclaw-on-dedicated-vm-with-lemonade.md) | Run OpenClaw on a dedicated VM with Lemonade inference | Accepted |
+| [0063](0063-openclaw-on-dedicated-vm-with-lemonade.md) | Run OpenClaw on a dedicated VM with Lemonade inference | Accepted; amended by [ADR-0079](0079-minimize-container-service-privileges.md) |
 | [0064](0064-hermes-evaluation-on-dedicated-vm.md) | Evaluate Hermes Agent on a dedicated VM | Accepted; amended by [ADR-0066](0066-hermes-dashboard-through-caddy.md), [ADR-0079](0079-minimize-container-service-privileges.md) |
 | [0065](0065-agent-mcp-caller-credentials.md) | Connect VM agents to shared read-only MCP servers | Accepted |
 | [0066](0066-hermes-dashboard-through-caddy.md) | Expose Hermes Dashboard through Caddy | Accepted |
