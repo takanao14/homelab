@@ -3,6 +3,8 @@ toolbox_agent_uid: 61004
 toolbox_agent_subid_start: 2131072
 toolbox_agent_subid_count: 65536
 toolbox_agent_editor_port: 8082
+toolbox_agent_github_app_id: 6320130
+toolbox_agent_github_app_installation_id: 195450716
 toolbox_agent_github_repositories: [homelab]
 toolbox_agent_caddy_address: "{{ hostvars[groups['caddy'][0]].ansible_host }}"
 toolbox_agent_ssh_source: "{{ hostvars['vpngw'].ansible_host }}"

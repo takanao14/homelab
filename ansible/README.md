@@ -90,7 +90,7 @@ and installation ID in the toolbox1 host vars. The GitHub App is installed only
 on `toolbox_agent_github_repositories` with Contents and Pull requests write.
 `github-app-token` mints a one-hour installation token for `gh` and acts as the
 git credential helper, so host checkouts use HTTPS remotes. The agent cannot
-merge its own pull requests because `protect-main` requires one approval and
+merge its own pull requests because `require-pr-main` requires one approval and
 lets only repository admins and Renovate bypass it.
 Keep the App key outside project mounts. Verify toolbox1 sees the vpngw
 address as the SSH source. Override `toolbox_agent_ssh_source` only with the
