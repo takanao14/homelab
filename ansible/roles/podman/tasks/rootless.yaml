@@ -119,11 +119,36 @@
     argv: [loginctl, enable-linger, "{{ podman_rootless_user }}"]
     creates: "/var/lib/systemd/linger/{{ podman_rootless_user }}"
 
+- name: Create the rootless user manager drop-in directory
+  become: true
+  ansible.builtin.file:
+    path: "/etc/systemd/system/user@{{ podman_rootless_uid }}.service.d"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  register: podman_rootless_manager_drop_in_directory
+
+# Services that require the user manager are never retried once it times out,
+# and a cold boot on a busy hypervisor exceeds the default 90 seconds.
+- name: Give the rootless user manager five minutes to start
+  become: true
+  ansible.builtin.copy:
+    content: |
+      [Service]
+      TimeoutStartSec=5min
+    dest: "/etc/systemd/system/user@{{ podman_rootless_uid }}.service.d/start-timeout.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  when: not ansible_check_mode or not podman_rootless_manager_drop_in_directory.changed
+
 - name: Start rootless user manager
   become: true
   ansible.builtin.systemd:
     name: "user@{{ podman_rootless_uid }}.service"
     state: started
+    daemon_reload: true
   when: not ansible_check_mode
 
 # Podman's runtime refresh joins pause.pid without a liveness check, so a dead
