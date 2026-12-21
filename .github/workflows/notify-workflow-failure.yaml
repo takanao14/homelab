@@ -4,12 +4,14 @@ name: Notify workflow failure
 on:
   workflow_run:
     workflows:
+      - ADR Lint
       - Ansible Lint
       - Dashboard Check
       - GPU Switch Image
       - Helm Lint
       - Image Reference Check
       - Packer Lint
+      - Proxy Route Check
       - Shell Lint
       - Terraform Lint
       - Vendor Sync Check
