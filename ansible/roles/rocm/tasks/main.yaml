@@ -7,15 +7,9 @@
       - ansible_facts['architecture'] == 'x86_64'
     fail_msg: "ROCm requires an explicitly supported Ubuntu amd64 release."
 
-- name: Gather installed packages for exporter and kernel checks
+- name: Gather installed packages for kernel checks
   ansible.builtin.package_facts:
     manager: auto
-
-- name: Require a clean container exporter installation
-  ansible.builtin.assert:
-    that:
-      - "'amdgpu-exporter' not in ansible_facts.packages"
-    fail_msg: "Rebuild the guest before using the container exporter; native package migration is not supported."
 
 # AMD's installer owns files this role also manages: /etc/apt/keyrings/rocm.gpg,
 # a repo.radeon.com pin, and one-line .list conffiles that duplicate the amdgpu
