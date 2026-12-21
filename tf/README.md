@@ -67,6 +67,11 @@ VMs ignore `disk.file_id` after creation because Proxmox clears it. To rebuild
 a VM from a new image, import the image on its node, then use `-replace` for
 that VM in both the plan and apply commands.
 
+VM updates never reboot a running guest. Changes that need one stay pending
+until a full stop and start, or `qm reboot <vmid>` on its node; a reboot from
+inside the guest does not apply them. Each VM has a serial console, reachable
+with `qm terminal <vmid>`.
+
 ### DNS LXC rebuilds
 
 `lxc/images.hcl` selects every LXC guest's OS template. Change one DNS
