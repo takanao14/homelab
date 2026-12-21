@@ -31,6 +31,7 @@
       ansible.builtin.systemd_service:
         name: zfs-import-scan.service
         enabled: false
+      when: inventory_hostname == 'pve'
       tags: zfs_import_scan
 
     # Proxmox web UI access.
