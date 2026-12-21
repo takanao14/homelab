@@ -6,6 +6,9 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
   stop_on_destroy = true
 
+  # Shared by production guests, so never reboot them as a side effect of apply.
+  reboot_after_update = false
+
   agent {
     enabled = each.value.qemu_guest_agent
   }
@@ -57,6 +60,9 @@ resource "proxmox_virtual_environment_vm" "vm" {
     model  = "virtio"
     mtu    = 1 # Inherit MTU from bridge
   }
+
+  # Cloud images use ttyS0 as the console and retry its getty forever without a port.
+  serial_device {}
 
   dynamic "hostpci" {
     for_each = each.value.pci_devices
