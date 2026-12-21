@@ -6,14 +6,6 @@
       - hermes_dashboard_session_secret | length >= 32
   no_log: true
 
-- name: Reject in-place rootless state conversion
-  ansible.builtin.assert:
-    that:
-      - hermes_state_dir != '/var/lib/hermes'
-      - hermes_config_dir != '/etc/hermes'
-    fail_msg: Use separate restored state and credential directories for rootless migration.
-  when: hermes_rootless_enabled
-
 - name: Install Podman
   become: true
   ansible.builtin.apt:
@@ -71,10 +63,9 @@
 - name: Check whether the Hermes image is present
   become: true
   become_user: "{{ hermes_runtime_owner }}"
-  environment: >-
-    {{ {'XDG_RUNTIME_DIR': '/run/user/' ~ hermes_rootless_uid,
-         'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/' ~ hermes_rootless_uid ~ '/bus'}
-        if hermes_rootless_enabled else {} }}
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ hermes_rootless_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ hermes_rootless_uid }}/bus"
   ansible.builtin.command:
     argv: [podman, image, exists, "{{ hermes_image }}"]
   register: hermes_image_present
@@ -86,10 +77,9 @@
 - name: Pull the Hermes image
   become: true
   become_user: "{{ hermes_runtime_owner }}"
-  environment: >-
-    {{ {'XDG_RUNTIME_DIR': '/run/user/' ~ hermes_rootless_uid,
-         'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/' ~ hermes_rootless_uid ~ '/bus'}
-        if hermes_rootless_enabled else {} }}
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ hermes_rootless_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ hermes_rootless_uid }}/bus"
   ansible.builtin.command:
     argv: [podman, pull, "{{ hermes_image }}"]
   when:

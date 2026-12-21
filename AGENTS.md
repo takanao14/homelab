@@ -38,9 +38,10 @@
   changes in their own repositories, never this one.
 - SOPS+AGE-encrypted files in the private `homelab-secrets` repository, located
   through `HOMELAB_SECRETS_DIR`, are the source of truth. Never commit encrypted
-  files to this public repository. OpenBao holds only kubeconfigs and `.env` files managed
-  through `scripts/secrets/admin`, never the AGE key; it does not mirror the encrypted
-  files. Never hardcode, print, or commit decrypted secret values.
+  files to this public repository. OpenBao holds runtime application/Kubernetes
+  secrets (synced via ESO) along with kubeconfigs and `.env` files managed
+  through `scripts/secrets/admin`, never the AGE key; it does not mirror the
+  encrypted files. Never hardcode, print, or commit decrypted secret values.
 - The operator AGE key lives in 1Password, so every decryption outside `mcp/`
   waits for the user's approval; say so before running `sops` or a playbook that
   reads SOPS files. The `.envrc` files under `tf/` and `packer/` export decrypted
@@ -78,7 +79,7 @@
   operations yourself. Provide commands for the user and review only safely
   scoped results they supply. Keep checks pending until their results are
   confirmed; local formatting and static validation remain agent-owned.
-- Run `terraform fmt` and `terragrunt hclfmt` after HCL changes. Lint and render
+- Run `terraform fmt` and `terragrunt hcl format` after HCL changes. Lint and render
   Helmfile and Helm values changes before handoff.
 - Before rendering a wrapper chart, run `helm dependency update`, never
   `helm dependency build`. `Chart.lock` and `charts/*.tgz` are ignored local

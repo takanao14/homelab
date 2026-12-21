@@ -80,6 +80,32 @@ Network changes (`netplan`, `networkmanager`) and shared-VM user management
 (`users`) remain separate `common/` operations. Each common playbook can
 also be run independently for fleet updates.
 
+### Toolbox agent
+
+Set `toolbox_agent_iphone_public_key`, `toolbox_agent_editor_password_hash`,
+`toolbox_agent_git_name`, `toolbox_agent_git_email`, and
+`toolbox_agent_github_app_private_key` in
+`$HOMELAB_SECRETS_DIR/ansible/host_vars/toolbox1.sops.yaml`, and the App ID
+and installation ID in the toolbox1 host vars. The GitHub App is installed only
+on `toolbox_agent_github_repositories` with Contents and Pull requests write.
+`github-app-token` mints a one-hour installation token for `gh` and acts as the
+git credential helper, so host checkouts use HTTPS remotes. The agent cannot
+merge its own pull requests because `require-pr-main` requires one approval and
+lets only repository admins and Renovate bypass it.
+Keep the App key outside project mounts. Verify toolbox1 sees the vpngw
+address as the SSH source. Override `toolbox_agent_ssh_source` only with the
+verified VPN source address or dedicated VPN CIDR if it preserves client IPs.
+
+Apply `playbooks/services/toolbox_agent.yaml --limit toolbox1`. Publish
+`vscode-agent.home.butaco.net` through the separate Caddy play and its home
+DNS sync. Use the baseline admin key for Ansible because the toolbox agent
+play converges the admin account's keys and moves iPhone access to `agent`.
+
+For each Herdr update, download the pinned `herdr-linux-x86_64` release asset,
+check its SHA-256 against the PR, and run
+`gh release verify-asset <tag> herdr-linux-x86_64 --repo herdrdev/herdr`.
+Review the verified release origin and release age before merging.
+
 ## Getting Started
 
 ### 1. Install Dependencies

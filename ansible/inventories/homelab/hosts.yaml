@@ -423,7 +423,6 @@ all:
         dnsdist: {}
         forgejo: {}
         forgejo_runner: {}
-        gpuvm: {}
         hermes: {}
         imagebuilder: {}
         lldap: {}

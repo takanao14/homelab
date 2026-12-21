@@ -9,15 +9,17 @@
       - toolbox_agent_editor_password_hash != (hostvars[inventory_hostname].code_server_hashed_password | default(''))
       - toolbox_agent_git_name | trim | length > 0
       - toolbox_agent_git_email | trim | length > 0
-      - toolbox_agent_push_keys is mapping
-      - toolbox_agent_push_keys | length > 0
-      - toolbox_agent_push_keys.keys() | reject('match', '^[a-zA-Z0-9][a-zA-Z0-9_-]*$') | list | length == 0
       - toolbox_agent_iphone_public_key.split()[1] not in (admin_authorized_keys | join(' '))
+      - toolbox_agent_github_app_id | string is match('^[0-9]+$')
+      - toolbox_agent_github_app_installation_id | string is match('^[0-9]+$')
+      - toolbox_agent_github_app_private_key is search('-----BEGIN (RSA )?PRIVATE KEY-----')
+      - toolbox_agent_github_repositories | length > 0
+      - toolbox_agent_github_repositories | reject('match', '^[A-Za-z0-9._-]+$') | list | length == 0
   no_log: true
 
 - name: Install firewall and launcher dependencies
   ansible.builtin.apt:
-    name: [acl, nftables, git, make, jq, catatonit, libnss-resolve, ca-certificates]
+    name: [acl, nftables, git, make, jq, curl, openssl, catatonit, libnss-resolve, ca-certificates]
     state: present
     update_cache: true
     cache_valid_time: 3600
@@ -37,6 +39,13 @@
     line: '\1 resolve [!UNAVAIL=return]\2'
     backrefs: true
   when: "'resolve' not in toolbox_agent_nss.stdout"
+
+# Static Go binaries such as gh skip NSS, and the agent cannot reach the loopback stub.
+- name: Point resolv.conf at the upstream DNS servers
+  ansible.builtin.file:
+    src: /run/systemd/resolve/resolv.conf
+    dest: /etc/resolv.conf
+    state: link
 
 - name: Stage root-managed firewall policy
   ansible.builtin.template:
@@ -119,6 +128,44 @@
   retries: 3
   delay: 5
 
+- name: Download pinned GitHub CLI
+  ansible.builtin.get_url:
+    url: "https://github.com/cli/cli/releases/download/{{ toolbox_agent_gh_release_tag }}/gh_{{ toolbox_agent_gh_release_tag[1:] }}_linux_amd64.tar.gz"
+    checksum: "sha256:{{ toolbox_agent_gh_sha256 }}"
+    dest: "/var/cache/gh_{{ toolbox_agent_gh_release_tag[1:] }}_linux_amd64.tar.gz"
+    owner: root
+    group: root
+    mode: '0644'
+    timeout: 60
+  register: toolbox_agent_gh_archive
+  retries: 3
+  delay: 5
+
+# Check mode skips the download, so there is no archive to extract or link.
+- name: Install GitHub CLI
+  when: not (ansible_check_mode and toolbox_agent_gh_archive is changed)
+  block:
+    - name: Extract GitHub CLI
+      ansible.builtin.unarchive:
+        src: "{{ toolbox_agent_gh_archive.dest }}"
+        dest: /opt
+        remote_src: true
+        creates: "/opt/gh_{{ toolbox_agent_gh_release_tag[1:] }}_linux_amd64/bin/gh"
+        owner: root
+        group: root
+
+    - name: Install GitHub App token helpers
+      ansible.builtin.template:
+        src: "{{ item.src }}"
+        dest: "/usr/local/bin/{{ item.dest }}"
+        owner: root
+        group: root
+        mode: '0755'
+        follow: false
+      loop:
+        - {src: github-app-token.j2, dest: github-app-token}
+        - {src: gh-wrapper.j2, dest: gh}
+
 - name: Configure the agent home as its owner
   become: true
   become_user: agent
@@ -131,7 +178,7 @@
         owner: agent
         group: agent
         mode: '0700'
-      loop: [.config, .config/containers, .config/herdr, .ssh, .ssh/push]
+      loop: [.config, .config/containers, .config/github-app, .config/herdr, .ssh]
 
     - name: Configure Podman and Git for agent
       ansible.builtin.template:
@@ -157,14 +204,13 @@
         - {name: version_check, value: 'false'}
         - {name: manifest_check, value: 'true'}
 
-    - name: Install per-repository push keys
+    - name: Install the GitHub App private key
       ansible.builtin.copy:
-        dest: "/home/agent/.ssh/push/{{ item.key }}"
-        content: "{{ item.value | trim }}\n"
+        dest: /home/agent/.config/github-app/private-key
+        content: "{{ toolbox_agent_github_app_private_key | trim }}\n"
         owner: agent
         group: agent
         mode: '0600'
-      loop: "{{ toolbox_agent_push_keys | dict2items }}"
       no_log: true
       diff: false
 

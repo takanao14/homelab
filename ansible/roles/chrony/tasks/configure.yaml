@@ -32,14 +32,6 @@
     insertafter: EOF
   notify: Restart chrony
 
-- name: Remove legacy chrony managed block from main config
-  become: true
-  ansible.builtin.blockinfile:
-    path: "{{ chrony_conf_path }}"
-    marker: "# {mark} ANSIBLE MANAGED BLOCK (chrony role)"
-    state: absent
-  notify: Restart chrony
-
 - name: Configure homelab NTP sources
   become: true
   ansible.builtin.copy:

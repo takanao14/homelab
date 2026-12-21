@@ -8,7 +8,6 @@ authelia_base_dir: /opt/authelia
 authelia_data_dir: "{{ authelia_base_dir }}/data"
 authelia_container_uid: 61003
 authelia_container_gid: 61003
-authelia_migrate_legacy_state: false
 authelia_config_dir: "{{ authelia_base_dir }}/config"
 # Root-managed: one file per secret, readable only by the application group.
 authelia_secrets_dir: "{{ authelia_base_dir }}/secrets"

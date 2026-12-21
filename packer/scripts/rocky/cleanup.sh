@@ -21,5 +21,8 @@ rm -f /var/lib/systemd/random-seed
 
 truncate -s 0 /etc/machine-id
 
-sync
 userdel -r -f "${SUDO_USER:-rocky}" || true
+# userdel saves the previous files, including the build user's password hash.
+rm -f /etc/{passwd,shadow,group,gshadow,subuid,subgid}-
+
+sync

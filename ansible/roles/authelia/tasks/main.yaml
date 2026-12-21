@@ -4,7 +4,6 @@
     that:
       - authelia_container_uid | int >= 60000
       - authelia_container_gid | int >= 60000
-      - authelia_migrate_legacy_state is boolean
     quiet: true
 
 - name: Validate disjoint Authelia mounts
@@ -68,120 +67,24 @@
   changed_when: false
   check_mode: false
 
-- name: Check for the legacy Authelia database
+- name: Check for existing Authelia configuration
   become: true
   ansible.builtin.stat:
-    path: "{{ authelia_config_dir }}/db.sqlite3"
-  register: authelia_legacy_database
+    path: "{{ authelia_config_dir }}/configuration.yml"
+  register: authelia_configuration
 
-- name: Check for the separate Authelia database
+- name: Check for the Authelia database
   become: true
   ansible.builtin.stat:
     path: "{{ authelia_data_dir }}/db.sqlite3"
   register: authelia_database
 
-- name: Identify the configured Authelia storage location
-  become: true
-  ansible.builtin.command:
-    argv:
-      - python3
-      - -c
-      - |
-        import pathlib, re, stat, sys
-        try:
-            path = pathlib.Path(sys.argv[1])
-            if not path.exists() and not path.is_symlink():
-                print('absent')
-            else:
-                if not stat.S_ISREG(path.lstat().st_mode):
-                    sys.exit(1)
-                matches = re.findall(r'^    path: (/config/db\.sqlite3|/data/db\.sqlite3)\s*$', path.read_text(), re.M)
-                if len(matches) != 1:
-                    sys.exit(1)
-                print('legacy' if matches[0] == '/config/db.sqlite3' else 'separate')
-        except Exception:
-            sys.exit(1)
-      - "{{ authelia_config_dir }}/configuration.yml"
-  register: authelia_config_location
-  changed_when: false
-  check_mode: false
-
-- name: Reject ambiguous Authelia database state
+- name: Reject configuration without its database
   ansible.builtin.assert:
     that:
-      - authelia_config_location.stdout in ['absent', 'legacy', 'separate']
-      - not authelia_database.stat.exists or authelia_config_location.stdout == 'separate'
-      - authelia_config_location.stdout != 'separate' or authelia_database.stat.exists
-      - authelia_config_location.stdout != 'legacy' or authelia_legacy_database.stat.exists
-    fail_msg: Configured Authelia state is missing or ambiguous; recover it before retrying.
+      - not authelia_configuration.stat.exists or authelia_database.stat.exists
+    fail_msg: Configured Authelia database is missing; recover it or remove configuration.yml before retrying.
     quiet: true
 
-- name: Determine whether Authelia needs a state migration
-  ansible.builtin.set_fact:
-    authelia_state_migration_needed: >-
-      {{ authelia_legacy_database.stat.exists and not authelia_database.stat.exists }}
-
-- name: Require explicit migration of the existing Authelia database
-  ansible.builtin.assert:
-    that:
-      - not authelia_state_migration_needed or authelia_migrate_legacy_state
-    fail_msg: >-
-      Existing Authelia state needs a stopped migration; rerun with
-      authelia_migrate_legacy_state=true after validating recovery.
-    quiet: true
-
-- name: Migrate existing Authelia state before deploying its runtime
-  when:
-    - authelia_state_migration_needed
-    - not ansible_check_mode
-  vars:
-    authelia_state_migration_command:
-      - python3
-      - -c
-      - "{{ lookup('ansible.builtin.file', 'migrate-state.py') }}"
-    authelia_state_migration_arguments:
-      - "{{ authelia_config_dir }}"
-      - "{{ authelia_data_dir }}"
-      - "{{ authelia_secrets_dir }}"
-      - "{{ podman_quadlet_dir }}/authelia.container"
-      - "{{ authelia_migration_backup.path }}"
-      - "{{ authelia_container_uid | string }}"
-      - "{{ authelia_container_gid | string }}"
-  block:
-    - name: Allocate a protected Authelia migration backup
-      become: true
-      ansible.builtin.tempfile:
-        state: directory
-        path: /var/backups
-        prefix: homelab-authelia-nonroot-
-      register: authelia_migration_backup
-
-    - name: Report the protected Authelia migration backup location
-      ansible.builtin.debug:
-        msg: "authelia_migration_backup={{ authelia_migration_backup.path }}"
-
-    - name: Stop Authelia and copy its final state
-      become: true
-      ansible.builtin.command:
-        argv: "{{ authelia_state_migration_command + ['prepare'] + authelia_state_migration_arguments }}"
-      changed_when: true
-      no_log: true
-
-    - name: Deploy the migrated Authelia runtime
-      ansible.builtin.include_tasks: runtime.yaml
-  rescue:
-    - name: Restore the previous Authelia runtime with current state
-      become: true
-      ansible.builtin.command:
-        argv: "{{ authelia_state_migration_command + ['rollback'] + authelia_state_migration_arguments }}"
-      changed_when: true
-      no_log: true
-      when: authelia_migration_backup.path is defined
-
-    - name: Report the failed Authelia migration
-      ansible.builtin.fail:
-        msg: Authelia migration failed; inspect the protected backup and service health.
-
-- name: Deploy Authelia without a state migration
+- name: Deploy Authelia runtime
   ansible.builtin.include_tasks: runtime.yaml
-  when: not authelia_state_migration_needed or ansible_check_mode

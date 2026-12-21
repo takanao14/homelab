@@ -146,14 +146,6 @@
   when: not ansible_check_mode or dnsdist_installed.rc == 0
   notify: Restart dnsdist
 
-# Remove legacy Lua only after YAML is installed to avoid ambiguous live config.
-- name: Remove the superseded Lua configuration
-  become: true
-  ansible.builtin.file:
-    path: /etc/dnsdist/dnsdist.conf
-    state: absent
-  notify: Restart dnsdist
-
 - name: Check ifupdown service availability
   become: true
   ansible.builtin.command:
