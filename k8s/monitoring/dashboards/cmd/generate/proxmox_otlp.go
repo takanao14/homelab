@@ -7,7 +7,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	proxmoxOtlpPanelRunningVMs              = 1
 	proxmoxOtlpPanelRunningLXCs             = 2
@@ -487,7 +486,6 @@ func buildProxmoxOtlpOverview() (*dashboardv2.Dashboard, error) {
 				LegendFormat("{{name}} ({{type}})")))))
 
 	built, err := d.RowsLayout(dashboardv2.NewRowsBuilder().
-		// Summary combines running guest counts and node resources.
 		Row(dashboardv2.NewRowBuilder().Title("Running Guests").AutoGridLayout(statGrid(2).
 			WithItem(elementRunningVMs).
 			WithItem(elementRunningLXCs))).
@@ -495,7 +493,6 @@ func buildProxmoxOtlpOverview() (*dashboardv2.Dashboard, error) {
 			WithItem(elementNodeCPUUsageCurrent).
 			WithItem(elementNodeMemoryUsageCurrent).
 			WithItem(elementNodeOSDiskUsage))).
-		// Node: per-host resource trends
 		Row(dashboardv2.NewRowBuilder().Title("Storage").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementStorageUsageCurrent))).
 		Row(dashboardv2.NewRowBuilder().Title("Node CPU & Memory").AutoGridLayout(chartGrid().
@@ -510,7 +507,6 @@ func buildProxmoxOtlpOverview() (*dashboardv2.Dashboard, error) {
 		Row(dashboardv2.NewRowBuilder().Title("Node Load & ARC").AutoGridLayout(chartGrid().
 			WithItem(elementNodeLoadAveragePerCPU).
 			WithItem(elementNodeZFSARCSize))).
-		// Guest: per-VM/LXC resource trends
 		Row(dashboardv2.NewRowBuilder().Title("Guest").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementGuestUptime))).
 		Row(dashboardv2.NewRowBuilder().Title("Guest CPU & Memory").AutoGridLayout(chartGrid().

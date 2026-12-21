@@ -9,7 +9,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	uptimePanelICMPDevicesDown          = 1
 	uptimePanelDNSDevicesDown           = 2
@@ -63,7 +62,6 @@ func buildUptime() (*dashboardv2.Dashboard, error) {
 			{Value: new(float64(1)), Color: "green"},
 		})
 
-	// Availability thresholds: red below 99%, yellow 99–99.9%, green at/above 99.9%.
 	availabilityThresholds := dashboardv2.NewThresholdsConfigBuilder().
 		Mode(dashboardv2.ThresholdsModeAbsolute).
 		Steps([]dashboardv2.Threshold{
@@ -72,7 +70,6 @@ func buildUptime() (*dashboardv2.Dashboard, error) {
 			{Value: new(float64(99.9)), Color: "green"},
 		})
 
-	// downThresholds: green at 0, red once any probe is down.
 	downThresholds := issueThresholds()
 
 	probeValueMappings := []dashboardv2.ValueMapping{

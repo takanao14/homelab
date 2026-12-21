@@ -9,7 +9,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	certManagerPanelScrapeTarget           = 1
 	certManagerPanelCertsNotReady          = 2
@@ -56,8 +55,6 @@ func buildCertManagerOverview() (*dashboardv2.Dashboard, error) {
 		}},
 	}
 
-	// expiryThresholds colors the "Days Until Expiry" table column:
-	// red below 7 d (critical), orange below 21 d (renewal failing), green otherwise.
 	expiryThresholds := map[string]any{
 		"mode": "absolute",
 		"steps": []map[string]any{
@@ -66,7 +63,6 @@ func buildCertManagerOverview() (*dashboardv2.Dashboard, error) {
 			{"value": 21.0, "color": "green"},
 		},
 	}
-	// readyThresholds colors boolean-style 0/1 columns: red for 0, green for 1.
 	readyThresholds := map[string]any{
 		"mode": "absolute",
 		"steps": []map[string]any{
@@ -74,7 +70,6 @@ func buildCertManagerOverview() (*dashboardv2.Dashboard, error) {
 			{"value": 1.0, "color": "green"},
 		},
 	}
-	// readyMappings translates 0→"Not Ready", 1→"Ready" in table cells.
 	readyMappings := []map[string]any{
 		{
 			"type": "value",
