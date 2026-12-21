@@ -40,6 +40,13 @@
     backrefs: true
   when: "'resolve' not in toolbox_agent_nss.stdout"
 
+# Static Go binaries such as gh skip NSS, and the agent cannot reach the loopback stub.
+- name: Point resolv.conf at the upstream DNS servers
+  ansible.builtin.file:
+    src: /run/systemd/resolve/resolv.conf
+    dest: /etc/resolv.conf
+    state: link
+
 - name: Stage root-managed firewall policy
   ansible.builtin.template:
     src: firewall.nft.j2
@@ -206,12 +213,6 @@
         mode: '0600'
       no_log: true
       diff: false
-
-    # The previous deploy keys were published in git history; remove this once toolbox1 is clean.
-    - name: Remove retired per-repository push keys
-      ansible.builtin.file:
-        path: /home/agent/.ssh/push
-        state: absent
 
     - name: Set a private default umask for agent login shells
       ansible.builtin.lineinfile:
