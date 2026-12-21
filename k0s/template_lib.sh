@@ -16,14 +16,10 @@ export NC='\033[0m'
 # Shared SSH identity for k0sctl and direct reboot calls; caller-overridable.
 export K0S_SSH_KEY_PATH="${K0S_SSH_KEY_PATH:-$HOME/.ssh/id_ed25519}"
 
-# Logging
-
 # Keep stdout machine-readable by logging to stderr.
 log_error()   { echo -e "${RED}✗${NC} Error: $*" >&2; }
 log_info()    { echo -e "${YELLOW}→${NC} $*" >&2; }
 log_success() { echo -e "${GREEN}✓${NC} $*" >&2; }
-
-# Validation
 
 validate_file_exists() {
     local file="$1" name="${2:-File}"
@@ -42,8 +38,6 @@ validate_vars() {
         fi
     done
 }
-
-# Usage
 
 usage() {
     local script_name env_dir available_envs env_hint
@@ -70,14 +64,12 @@ Commands:
   reset       Reset cluster: k0sctl reset → reboot every node (K0S_SKIP_REBOOT=1 to skip)
   kubeconfig  Fetch kubeconfig to \$HOME/.kube/<env>.yaml
   helmfile    Apply helmfile only (requires kubeconfig to exist)
-  smoke-test  Run smoke tests: L2LB reachability + PVC read/write (requires kubeconfig to exist)
+  smoke-test  Run smoke tests: ClusterIP, L2LB, NetworkPolicy, PVC, and optional NFS RWX (requires kubeconfig)
   config      Print the bootstrap k0sctl config to stdout
   upgrade-config
               Print the upgrade k0sctl config to stdout
 EOF
 }
-
-# Preflight
 
 preflight() {
     local cmd
@@ -141,7 +133,6 @@ validate_storage_config() {
     fi
 }
 
-# Node addresses
 
 _worker_addresses() {
     validate_vars K0S_WORKER_ADDRESSES
@@ -160,7 +151,6 @@ _all_node_addresses() {
     printf '%s,%s' "$(_worker_addresses)" "${K0S_CONTROLLER_ADDRESSES// /}"
 }
 
-# K0sctl configuration
 
 _l2_segment_from_ip() {
     local addr="$1"
@@ -396,7 +386,6 @@ EOF
     log_success "Configuration generated for ${operation_mode} — controllers: ${ctrl_count}, workers: ${worker_count}, gpu-workers: ${gpu_count}"
 }
 
-# Kubeconfig
 
 generate_kubeconfig() {
     local k0sctl_file="$1"
@@ -412,7 +401,6 @@ generate_kubeconfig() {
     log_success "kubeconfig written to: $kubeconfig_out"
 }
 
-# Wait for cluster
 
 wait_for_cluster() {
     local timeout=300
@@ -443,7 +431,6 @@ wait_for_cluster() {
     log_success "Worker node registered (CNI not yet required)"
 }
 
-# Existing-cluster health checks
 
 wait_for_nodes_ready() {
     local timeout="${1:-5m}"
@@ -521,7 +508,6 @@ check_existing_cluster_health() {
     log_success "Existing cluster health checks passed"
 }
 
-# Node reboot
 
 _ssh_node() {
     local addr="$1"
@@ -613,7 +599,6 @@ reboot_nodes() {
     log_success "All nodes rebooted"
 }
 
-# Helmfile
 
 helmfile_apply() {
     local helmfile_file="$1"
@@ -637,7 +622,6 @@ helmfile_apply() {
     check_default_storage_classes "$K0S_DEFAULT_STORAGE_CLASS"
 }
 
-# Command dispatcher
 
 run_main() {
     local command="$1"

@@ -38,7 +38,7 @@ variable "containers" {
 }
 
 variable "password" {
-  description = "Password for the virtual machine"
+  description = "Password for the container"
   type        = string
   sensitive   = true
 }

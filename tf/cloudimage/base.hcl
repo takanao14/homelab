@@ -1,4 +1,3 @@
-# Shared stock-image config; node.hcl selects the Proxmox node.
 terraform {
   source = "${dirname(find_in_parent_folders("root.hcl"))}/modules/proxmox-cloudimage"
 }

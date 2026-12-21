@@ -18,7 +18,7 @@ tf/
 ├── root.hcl          # Generated provider/backend; state key follows stack path
 ├── common.hcl        # Shared network settings
 ├── provider.tf       # Provider constraints
-├── .env/             # Sample of the variables stored in homelab-secrets
+├── .env/             # Sample of per-node Proxmox credentials stored in homelab-secrets
 ├── modules/          # proxmox-vm (cloudinit-snippets child), proxmox-container, proxmox-cloudimage
 ├── cloudimage/       # Stock images: images.hcl, base.hcl, <node>/
 ├── customimage/      # Packer images: images.hcl, base.hcl, <node>/
@@ -34,13 +34,14 @@ defaults. Image stacks use `node.hcl` for host binding and image selection.
 
 | Variable | Description |
 |----------|-------------|
+| `R2_S3_ENDPOINT` | Cloudflare R2 S3 endpoint for remote Terraform state |
 | `TF_VM_PASSWORD` | Initial password for VMs / containers |
 | `TF_VM_USERNAME` | Initial username for VMs (required) |
-| `TF_VM_SSH_PUBLIC_KEY` | SSH public key to inject |
+| `TF_VM_SSH_PUBLIC_KEY` | Path to an `authorized_keys` file to inject |
 | `PROXMOX_VE_ENDPOINT` | Proxmox API endpoint |
-| `PROXMOX_VE_USERNAME` | Proxmox API username |
-| `PROXMOX_VE_PASSWORD` | Proxmox API password |
-| `PROXMOX_VE_SSH_USERNAME` | Optional snippet-upload SSH user (default `root`); uses the SSH agent |
+| `PROXMOX_VE_API_TOKEN` | Proxmox API token (`user@realm!tokenid=secret`) |
+| `PROXMOX_VE_SSH_USERNAME` | Optional snippet-upload SSH user (default `root`) |
+| `PROXMOX_VE_SSH_AGENT` | Set `true` to authenticate Proxmox SSH uploads via the SSH agent |
 
 Stacks inherit shared R2 and node-specific SOPS credentials through parent
 `.envrc` files. Cross-host k8s stacks override the node credentials in their own
