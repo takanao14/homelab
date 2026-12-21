@@ -10,7 +10,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	monitoringPanelScrapeTargetsUp                    = 1
 	monitoringPanelScrapeTargetsDown                  = 2
@@ -36,7 +35,7 @@ const (
 	monitoringPanelLokiActiveStreamsOverTime          = 22
 )
 
-// buildMonitoringOverview covers Prometheus and Loki self-monitoring.
+// buildMonitoringOverview covers Prometheus, Alertmanager, and Loki self-monitoring.
 // Discover jobs from build_info so release names remain flexible.
 func buildMonitoringOverview() (*dashboardv2.Dashboard, error) {
 	const (

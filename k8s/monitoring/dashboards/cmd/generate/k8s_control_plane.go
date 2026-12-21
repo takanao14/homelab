@@ -11,7 +11,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	k8sControlPlanePanelAPI5xx5m                         = 1
 	k8sControlPlanePanelAPI4295m                         = 2

@@ -9,7 +9,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	dnsLogsPanelQueryRate                = 1
 	dnsLogsPanelUniqueClients            = 2

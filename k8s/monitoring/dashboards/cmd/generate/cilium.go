@@ -8,7 +8,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	ciliumPanelEndpointsNotReady              = 1
 	ciliumPanelControllersFailing             = 2

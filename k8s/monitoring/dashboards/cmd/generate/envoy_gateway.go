@@ -7,7 +7,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	envoyGatewayPanelXDSDisconnectedProxies        = 1
 	envoyGatewayPanelListenerRPS                   = 2

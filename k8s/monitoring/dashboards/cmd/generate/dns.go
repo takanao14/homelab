@@ -10,7 +10,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	dnsPanelDnsdistQPS                      = 1
 	dnsPanelDnsdistAvgLatency               = 2
@@ -167,7 +166,6 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 		}},
 	}
 
-	// Match resolver alert ratios: healthy >=90%, critical <60%.
 	resolverCacheHitRateThresholds := dashboardv2.NewThresholdsConfigBuilder().
 		Mode(dashboardv2.ThresholdsModeAbsolute).
 		Steps([]dashboardv2.Threshold{

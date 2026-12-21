@@ -10,7 +10,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	k8sNodePanelCPUUsageCurrent         = 1
 	k8sNodePanelMemoryUsageCurrent      = 2

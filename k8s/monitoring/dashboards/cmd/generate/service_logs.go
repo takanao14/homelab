@@ -13,7 +13,6 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/timeseries"
 )
 
-// Panel IDs stay fixed across title and layout changes; do not reuse retired IDs.
 const (
 	serviceLogsPanelLogRate                         = 1
 	serviceLogsPanelReportingVMs24h                 = 2
