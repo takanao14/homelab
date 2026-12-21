@@ -1,0 +1,6 @@
+---
+- name: Configure the GRUB console on VMs
+  hosts: vm
+  roles:
+    - role: grub_console
+      tags: grub_console

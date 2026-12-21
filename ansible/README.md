@@ -249,6 +249,7 @@ Use the OpenBao role README for:
 | `playbooks/common/chrony.yaml` | `all:!lxc:!power_only` | cross-cutting |
 | `playbooks/common/apt_mirror.yaml` | `all:!power_only` | cross-cutting |
 | `playbooks/common/unattended_upgrades.yaml` | `all:!proxmox:!power_only` | cross-cutting |
+| `playbooks/common/grub_console.yaml` | `vm` | cross-cutting |
 | `playbooks/common/k8s-storage-client.yaml` | `prd_k8s:sandbox_k8s` | cross-cutting |
 | `playbooks/common/maintenance_user.yaml` | `lxc` | cross-cutting |
 | `playbooks/common/ssh_authorized_keys.yaml` | `lxc:vm` | cross-cutting |
