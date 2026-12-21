@@ -1,4 +1,3 @@
-# Shared custom-image config; node.hcl selects the node and image keys.
 terraform {
   source = "${dirname(find_in_parent_folders("root.hcl"))}/modules/proxmox-cloudimage"
 

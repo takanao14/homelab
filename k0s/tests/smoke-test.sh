@@ -159,7 +159,7 @@ else
 fi
 
 if [[ ",${K0S_STORAGE_PROVIDERS:-openebs}," == *",nfs,"* ]]; then
-    info "--- Test: NFS PVC (explicit non-default StorageClass) ---"
+    info "--- Test: NFS PVC (explicit StorageClass) ---"
     kubectl apply -f "$SCRIPT_DIR/nfs-pvc.yaml"
     kubectl wait pvc/smoke-nfs-pvc -n smoke-test \
         --for=jsonpath='{.status.phase}'=Bound \

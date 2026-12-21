@@ -34,8 +34,10 @@ k0s/
 ├── hook/
 │   ├── ssdsetup.sh                # Format and mount SSD on worker node
 │   └── mirror.sh                  # Configure containerd docker.io mirror
-└── scripts/
-    └── wait-cilium-crds.sh        # Helmfile presync hook: wait for Cilium CRDs
+├── scripts/
+│   └── wait-cilium-crds.sh        # Helmfile presync hook: wait for Cilium CRDs
+└── tests/
+    └── smoke-test.sh              # Cluster smoke tests (ClusterIP, L2LB, NetworkPolicy, PVC)
 ```
 
 ## Environment Variables

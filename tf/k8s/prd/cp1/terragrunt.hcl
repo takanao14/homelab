@@ -7,7 +7,6 @@ terraform {
 }
 
 locals {
-  # This stack overrides the cluster default with node4 host binding and secrets.
   env    = read_terragrunt_config("${get_terragrunt_dir()}/env.hcl")
   common = read_terragrunt_config(find_in_parent_folders("common.hcl"))
 

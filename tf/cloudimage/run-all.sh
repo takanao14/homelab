@@ -1,19 +1,5 @@
 #!/usr/bin/env bash
-#
-# Run Terragrunt across nodes with each node's direnv credentials.
 # `terragrunt run --` is required to forward Terraform flags on Terragrunt 1.0.
-#
-# Behavior:
-#   - `apply` is auto-approved (-auto-approve).
-#   - Image operations use PARALLELISM (default 1) to limit memory use.
-#   - Nodes run serially by default; set PARALLEL=1 to run them in parallel.
-#
-# Usage:
-#   ./run-all.sh plan
-#   ./run-all.sh apply
-#   PARALLELISM=2 ./run-all.sh apply
-#   PARALLEL=1 ./run-all.sh apply
-#
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
