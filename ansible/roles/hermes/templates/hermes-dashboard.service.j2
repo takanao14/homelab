@@ -18,6 +18,8 @@ Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{{ hermes_rootless_uid 
 Type=simple
 Restart=always
 RestartSec=5s
+# A timeout here leaves a stale Podman pause.pid that fails every retry; cold boots can exceed 90s.
+TimeoutStartSec=5min
 TimeoutStopSec=45s
 ExecStartPre=-/usr/bin/podman rm --force {{ hermes_container_name }}
 ExecStart=/usr/bin/podman run --rm --init --name {{ hermes_container_name }} \
