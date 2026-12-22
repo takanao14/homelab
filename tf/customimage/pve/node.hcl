@@ -10,6 +10,6 @@ locals {
     "rocky-10-tool",
     "rocky-10-desktop",
     "debian-13-base",
-    "freebsd-151-cloudinit",
+    "freebsd-152-cloudinit",
   ]
 }

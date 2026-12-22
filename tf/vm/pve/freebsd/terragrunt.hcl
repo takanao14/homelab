@@ -32,7 +32,7 @@ inputs = {
       disks = {
         scsi0 = merge(local.env.locals.disk_defaults, {
           size    = 40
-          file_id = "local:iso/freebsd-15.1-cloudinit-ufs.img"
+          file_id = "local:iso/freebsd-15.2-cloudinit-ufs.img"
         })
       }
       cloud_init = {

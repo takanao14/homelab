@@ -40,8 +40,8 @@ locals {
       file_name    = "debian-13-base.img"
       content_type = "iso"
     }
-    "freebsd-151-cloudinit" = {
-      file_name    = "freebsd-15.1-cloudinit-ufs.img"
+    "freebsd-152-cloudinit" = {
+      file_name    = "freebsd-15.2-cloudinit-ufs.img"
       content_type = "iso"
     }
   }

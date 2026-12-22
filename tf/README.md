@@ -161,7 +161,7 @@ FreeBSD images use unsupported `xz` compression, so do not add their URLs
 directly to `tf/cloudimage/images.hcl`.
 
 Use `packer/import-upstream.sh` to verify, decompress, and checksum it; publish
-with `packer/push.sh freebsd151`, then consume it through `tf/customimage`.
+with `packer/push.sh freebsd152`, then consume it through `tf/customimage`.
 
 `proxmox-vm` accepts `cloud_init.user_data` and `cloud_init.network_data` YAML
 strings, replacing generated `user_account` and `ip_config`/`dns` settings

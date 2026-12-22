@@ -36,6 +36,11 @@ for entry in 'ubuntu 26.04 26.04' 'ubuntu 24.04 24.04' 'debian 13 13.6' 'rocky 1
     observation "$os" "$actual"
     check 0 match
 done
+recipe local:iso/freebsd-15.2-cloudinit-ufs.img
+observation freebsd 15.2-RELEASE
+check 0 match
+observation freebsd 15.1-RELEASE
+check 1 mismatch
 recipe local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst
 observation debian 13.6
 check 0 match
