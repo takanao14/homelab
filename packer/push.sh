@@ -24,7 +24,7 @@ target_image() {
         rocky10-desktop) echo "rocky-10-desktop.img" ;;
         rocky9-base) echo "rocky-9-base.img" ;;
         debian13-base) echo "debian-13-base.img" ;;
-        freebsd151) echo "freebsd-15.1-cloudinit-ufs.img" ;;
+        freebsd152) echo "freebsd-15.2-cloudinit-ufs.img" ;;
         *) return 1 ;;
     esac
 }
@@ -32,7 +32,7 @@ target_image() {
 list_targets() {
     cat << EOF
     debian13-base     debian-13-base.img
-    freebsd151        freebsd-15.1-cloudinit-ufs.img
+    freebsd152        freebsd-15.2-cloudinit-ufs.img
     rocky10-base      rocky-10-base.img
     rocky10-desktop   rocky-10-desktop.img
     rocky10-tool      rocky-10-tool.img

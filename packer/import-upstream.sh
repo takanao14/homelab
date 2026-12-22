@@ -10,10 +10,10 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 IMAGES_DIR="${SCRIPT_DIR}/images"
 DOWNLOAD_DIR="${SCRIPT_DIR}/downloads"
 
-FREEBSD_151_BASE_URL="https://download.freebsd.org/releases/VM-IMAGES/15.1-RELEASE/amd64/Latest"
-FREEBSD_151_ARCHIVE="FreeBSD-15.1-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz"
-FREEBSD_151_SHA256="e4ca4db889f8559c9b9dfcacc70405c038476f4b6d41649b152d3809a2ed9e1f"
-FREEBSD_151_OUTPUT="freebsd-15.1-cloudinit-ufs.img"
+FREEBSD_152_BASE_URL="https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/amd64/Latest"
+FREEBSD_152_ARCHIVE="FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz"
+FREEBSD_152_SHA256="e07479cac65f61f44623b3251aeae53223887e0fc2347d84ed190f01e9d1425b"
+FREEBSD_152_OUTPUT="freebsd-15.2-cloudinit-ufs.img"
 
 usage() {
     local exit_status="${1:-1}"
@@ -26,12 +26,12 @@ OPTIONS:
     -y             Force overwrite existing images without prompting
 
 TARGETS:
-    freebsd151     Import FreeBSD 15.1 BASIC-CLOUDINIT UFS qcow2 image
+    freebsd152     Import FreeBSD 15.2 BASIC-CLOUDINIT UFS qcow2 image
     all            Import every upstream target listed above
     help           Display this help message
 
 EXAMPLES:
-    $0 freebsd151
+    $0 freebsd152
     $0 -y all
 EOF
     exit "$exit_status"
@@ -101,15 +101,15 @@ write_output_sha256() {
     sha256sum "$output_file" | cut -d' ' -f1 > "${output_file}.sha256"
 }
 
-import_freebsd151() {
-    local archive_file="${DOWNLOAD_DIR}/${FREEBSD_151_ARCHIVE}"
-    local output_file="${IMAGES_DIR}/${FREEBSD_151_OUTPUT}"
+import_freebsd152() {
+    local archive_file="${DOWNLOAD_DIR}/${FREEBSD_152_ARCHIVE}"
+    local output_file="${IMAGES_DIR}/${FREEBSD_152_OUTPUT}"
     local temp_output="${output_file}.part"
 
     mkdir -p "$IMAGES_DIR" "$DOWNLOAD_DIR"
     confirm_overwrite "$output_file"
-    download_archive "${FREEBSD_151_BASE_URL}/${FREEBSD_151_ARCHIVE}" "$archive_file"
-    verify_sha256 "$archive_file" "$FREEBSD_151_SHA256"
+    download_archive "${FREEBSD_152_BASE_URL}/${FREEBSD_152_ARCHIVE}" "$archive_file"
+    verify_sha256 "$archive_file" "$FREEBSD_152_SHA256"
 
     echo "Decompressing ${archive_file} -> ${output_file}"
     xz -dc "$archive_file" > "$temp_output"
@@ -119,8 +119,8 @@ import_freebsd151() {
 
 import_target() {
     case "$1" in
-        freebsd151)
-            import_freebsd151
+        freebsd152)
+            import_freebsd152
             ;;
         *)
             echo "Error: Unknown import target '$1'" >&2
@@ -129,7 +129,7 @@ import_target() {
     esac
 }
 
-ALL_TARGETS=(freebsd151)
+ALL_TARGETS=(freebsd152)
 
 FORCE_OVERWRITE=false
 while [[ $# -gt 0 ]]; do

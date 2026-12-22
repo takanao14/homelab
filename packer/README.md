@@ -211,17 +211,17 @@ FreeBSD publishes `.qcow2.xz`, which `proxmox_download_file` cannot decompress.
 Import it into the standard image/checksum contract:
 
 ```bash
-./import-upstream.sh freebsd151
+./import-upstream.sh freebsd152
 ```
 
 The import verifies the pinned upstream archive checksum, decompresses it to
-`images/freebsd-15.1-cloudinit-ufs.img`, and writes a `.sha256` sidecar for the
+`images/freebsd-15.2-cloudinit-ufs.img`, and writes a `.sha256` sidecar for the
 decompressed artifact that Proxmox downloads.
 
 Then publish it like any other custom image:
 
 ```bash
-./push.sh freebsd151
+./push.sh freebsd152
 ```
 
 ## Build Script
