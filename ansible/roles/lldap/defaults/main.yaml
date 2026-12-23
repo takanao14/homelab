@@ -33,8 +33,7 @@ lldap_cert_validity_days: 365
 lldap_cert_rotate: false
 lldap_cert_sssd_path: "{{ role_path }}/../sssd/files/lldap-server.pem"
 
-# The only definition of the lab group names. Users reference groups by name
-# and the role rejects a name that is neither here nor an LLDAP built-in.
+# User groups must be declared here or built into LLDAP.
 lldap_groups:
   platform_admins: {name: lab-platform-admins, gid: 20001}
   linux_users: {name: "{{ identity_linux_login_group }}", gid: 20002}

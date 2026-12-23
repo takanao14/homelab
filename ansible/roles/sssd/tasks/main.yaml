@@ -33,7 +33,6 @@
     mode: '0440'
     validate: /usr/sbin/visudo -cf %s
 
-# An empty list leaves existing keys unchanged.
 - name: Authorise SSH keys for the break-glass account
   ansible.builtin.include_role:
     name: ssh_authorized_keys
@@ -111,10 +110,8 @@
     mode: "{{ sssd_config_access[sssd_config_user].mode }}"
   notify:
     - Restart sssd
-    # Apply a changed cache timeout to existing entries.
     - Invalidate the sssd cache
 
-# Enable pam_mkhomedir through Ubuntu's PAM manager; report only real changes.
 - name: Check whether pam_mkhomedir is already enabled on Ubuntu
   become: true
   ansible.builtin.command:
