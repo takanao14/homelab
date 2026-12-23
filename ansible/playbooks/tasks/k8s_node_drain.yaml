@@ -1,5 +1,5 @@
 ---
-# Drain before disruption for graceful pod termination.
+# Drain pods gracefully before disruption. OpenEBS LocalPV data stays on the node.
 
 - name: Check current cordon state
   ansible.builtin.command:
