@@ -127,9 +127,9 @@ terragrunt run --all -- apply
 
 ### Distributing images to all nodes
 
-`cloudimage/` downloads stock images and `customimage/` downloads Packer images
-from SeaweedFS directly to each node. Use `run-all.sh` to load each node's
-credentials; cross-node `terragrunt run --all` shares one environment.
+`cloudimage/` downloads stock images. `customimage/` downloads Packer builds and
+normalized upstream images from SeaweedFS. Use `run-all.sh` to load each node's
+credentials. Cross-node `terragrunt run --all` shares one environment.
 
 ```bash
 cd tf/cloudimage     # or tf/customimage (symlinked to the same script)
@@ -196,7 +196,8 @@ user configuration.
 
 VM and LXC modules expose `guest_os_recipes`, a non-secret projection of creation
 image inputs for guests with `os_recipe_audit = true` (default false). Empty
-target sets return null, omitting the root output from state after apply. VM disks use their resource's sorted map order. This is a recipe
-snapshot, not a running-OS baseline; `disk[0].file_id` remains ignored on existing VMs.
+target sets return null, omitting the root output from state after apply.
+VM disks use their resource's sorted map order. The snapshot describes creation
+inputs only. Existing VMs ignore changes to `disk[0].file_id`.
 After migration acceptance, follow the [offline audit procedure](../scripts/README.md#guest-os-recipe-audit).
 The operator must plan/apply output additions before exporting the named output.

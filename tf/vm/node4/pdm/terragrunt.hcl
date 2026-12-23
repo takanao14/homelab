@@ -18,7 +18,6 @@ locals {
 
 inputs = {
   vms = {
-    # Sized to the PDM recommended requirements.
     "pdm1" = merge(local.base_vars, {
       os_recipe_audit = true
       cores           = 2

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-#
 # Refresh all provider locks using each stack's direnv credentials.
-#
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

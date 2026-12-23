@@ -21,7 +21,7 @@ inputs = {
   vms = {
     "k0s-worker2" = merge(local.base_vars, {
       os_recipe_audit = true
-      # Leave the node5 host with ~2 threads and ~3 GiB of memory.
+      # Reserve about two CPU threads and 3 GiB of RAM for the host.
       cores      = 10
       memory     = 28672
       bridge     = local.common.locals.node5.net70.bridge
