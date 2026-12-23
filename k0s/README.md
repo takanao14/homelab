@@ -82,7 +82,7 @@ K0S_SSH_USER=ubuntu ./create_cluster.sh prd config
 |---------|-------------|
 | `bootstrap` | Create a cluster: k0sctl apply without CNI wait → kubeconfig → Helmfile |
 | `upgrade` | Upgrade an existing cluster with node, Cilium, and storage health checks before and after k0sctl apply |
-| `apply` | Disabled legacy command; select `bootstrap` or `upgrade` |
+| `apply` | Rejected. Use `bootstrap` or `upgrade`. |
 | `reset` | Reset the cluster: k0sctl reset, then reboot every node and wait for it to return |
 | `kubeconfig` | Write kubeconfig to `~/.kube/<env>.yaml` |
 | `helmfile` | Apply Helmfile only (requires kubeconfig to exist) |
@@ -132,7 +132,7 @@ removes the retained PV object but leaves its TrueNAS directory for inspection.
 ### Reset
 
 `k0sctl reset` leaves Cilium interfaces, nftables rules and kubelet bind mounts.
-`reset` reboots every node so the next `bootstrap` starts cleanly.
+`reset` reboots every node by default so the next `bootstrap` starts cleanly.
 
 Reboots start on all workers, then controllers, and complete in parallel. A new
 `boot_id` confirms reboot; SSH alone cannot distinguish a pre-reboot daemon.
