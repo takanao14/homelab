@@ -31,9 +31,8 @@ jobs:
       - name: Check formatting
         run: packer fmt -check -recursive packer/
 
-      # Validate all vars against build.sh's shared template and the QEMU schema.
-      # Retry once because checksum URL lookups can fail transiently; stub the SSH
-      # key to avoid reading the runner's default key file.
+      # Retry transient checksum lookups once.
+      # Use a stub SSH key to avoid reading the runner's default key.
       - name: Validate templates
         working-directory: packer
         run: |

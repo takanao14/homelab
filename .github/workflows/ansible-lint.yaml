@@ -6,8 +6,7 @@ on:
       - ".github/workflows/ansible-lint.yaml"
       - "ansible/**"
       - "scripts/release-checksums.py"
-  # PRs can only restore caches saved on the base branch, so refresh the
-  # collections cache on main whenever its key changes.
+  # Refresh the base branch cache so pull requests can reuse it.
   push:
     branches:
       - main
@@ -48,8 +47,7 @@ jobs:
           ANSIBLE_LINT_VERSION: "26.11.1"
         run: uv pip install --system "ansible-lint==${ANSIBLE_LINT_VERSION}"
 
-      # requirements.yaml pins exact versions, so its hash fully identifies the
-      # installed set.
+      # Exact collection pins make the requirements hash a stable cache key.
       - uses: actions/cache@v6
         with:
           path: ansible/collections
