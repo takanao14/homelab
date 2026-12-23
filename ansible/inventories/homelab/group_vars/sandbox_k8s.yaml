@@ -1,8 +1,8 @@
 ---
-# Control-node kubeconfig; see prd_k8s.yaml.
+# The control-node kubeconfig keeps cordon and drain independent of target nodes.
 k8s_kubeconfig: "~/.kube/sandbox.yaml"
 
-# Keep aligned with K0S_STORAGE_PROVIDERS in k0s/env/sandbox.sh.
+# Keep aligned with K0S_STORAGE_PROVIDERS in k0s/env/<environment>.sh.
 k8s_storage_providers:
   - openebs
   - nfs

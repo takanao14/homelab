@@ -1,5 +1,4 @@
 ---
-# loki_endpoint is defined in all.yaml without DNS dependency.
 
 vector_internal_metrics_enabled: true
 

@@ -1,4 +1,3 @@
 ---
-# Vector reads LXC journals directly.
 journald_forward_to_syslog: false
 journald_disable_rsyslog: true

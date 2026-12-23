@@ -1,14 +1,6 @@
-# Inventory ordering rules — keep them when adding a host or a group.
-#   all.hosts  grouped by role under a heading comment, IP ascending inside each
-#              block (k0s blocks run controller first to mirror prd_k8s /
-#              sandbox_k8s). The third octet is the Proxmox SDN vnet: 10 = LAN,
-#              20 = pve, 30 = node1, 40 = node2, 50 = node3, 60 = node4,
-#              70 = node5 (tf/common.hcl).
-#   children   split into sections: service groups, platform, cross-cutting
-#              agents, operational sequencing, placeholders. Member lists are
-#              alphabetical unless a play walks them serially.
-#   Do not reorder anything under "Operational sequencing", the dns children,
-#   or the k8s worker groups — those lists are execution order.
+# Group hosts by role and sort by IP, with k0s controllers first.
+# Sort other group members alphabetically unless execution order matters.
+# Preserve DNS child order, k0s worker order and power sequencing.
 all:
   hosts:
     # Hypervisors.
@@ -93,7 +85,7 @@ all:
     sssdtest2:
       ansible_host: 192.168.10.182
 
-    # k0s prd; one node per SDN vnet, gpuvm1 is the GPU worker (ADR-0019).
+    # k0s prd (ADR-0019).
     k0s-cp1:
       ansible_host: 192.168.60.11
     k0s-worker1:
@@ -111,13 +103,13 @@ all:
     sandbox-k0s-worker2:
       ansible_host: 192.168.20.33
 
-    # VPN application configuration remains externally managed.
+    # VPN application and network settings are managed externally (ADR-0086).
     vpngw:
       ansible_host: 192.168.10.3
 
   children:
-    # Service groups — one per managed service.
-    # Web authentication backed by lldap on the same host (ADR-0067).
+    # Service groups
+    # Authelia shares a host with LLDAP (ADR-0067).
     authelia:
       hosts:
         idp1: null
@@ -126,7 +118,6 @@ all:
       hosts:
         caddy1: null
 
-    # Browser editor for toolbox1 (ADR-0031).
     code_server:
       hosts:
         toolbox1: null
@@ -184,7 +175,6 @@ all:
       hosts:
         vpngw: null
 
-    # Directory for SSSD and web authentication (ADR-0067).
     lldap:
       hosts:
         idp1: null
@@ -209,23 +199,21 @@ all:
       hosts:
         openbao1: null
 
-    # Proxmox Datacenter Manager (ADR-0082).
     pdm:
       hosts:
         pdm1: null
 
-    # Object storage for Terraform state backups and Packer images.
     seaweedfs:
       hosts:
         seaweedfs1: null
 
-    # Disposable SSSD/LDAP PoC VM; excluded from monitoring.
+    # SSSD test hosts are excluded from monitoring.
     sssd:
       hosts:
         sssdtest1: null
         sssdtest2: null
 
-    # Platform — hypervisors, containers, Kubernetes clusters.
+    # Platform
     proxmox:
       hosts:
         pve: null
@@ -249,7 +237,7 @@ all:
         resolver2: null
         seaweedfs1: null
 
-    # Terraform-built VMs; PoC guests stay out.
+    # Exclude PoC guests from the VM baseline.
     vm:
       hosts:
         hermes1: null
@@ -276,7 +264,7 @@ all:
           hosts:
             k0s-worker1: null
             k0s-worker2: null
-            # GPU worker topology; GPU roles come from gpuvm (ADR-0019).
+            # GPU roles target the gpuvm group.
             gpuvm1: null
     sandbox_k8s:
       children:
@@ -309,7 +297,7 @@ all:
       hosts:
         pve: null
 
-    # Cross-cutting agents and baseline configuration.
+    # Monitoring and baseline configuration
     mcp_client:
       children:
         openclaw: {}
@@ -390,7 +378,6 @@ all:
         pdm: {}
         vpn_gateway: {}
 
-    # All Vector agents; targeted by playbooks/common/vector.yaml.
     vector:
       children:
         dhcp: {}
@@ -398,21 +385,19 @@ all:
         vector_lxc: {}
         vector_vm: {}
 
-    # Journald-managed hosts; the stock configuration stands everywhere else.
     journald:
       children:
         vector_lxc: {}
       hosts:
         rpi3: null
 
-    # Rsyslog forwarders targeted by playbooks/common/rsyslog.yaml.
     rsyslog:
       children:
         proxmox: {}
       hosts:
         rpi3: null
 
-    # Timezone-managed hosts; explicit scope avoids k0s nodes and toolboxes.
+    # Exclude k0s nodes and toolboxes from timezone management.
     timezone:
       children:
         caddy: {}
@@ -446,13 +431,13 @@ all:
       hosts:
         rpi4: null
 
-    # Operational sequencing — host order is execution order. Do not sort.
-    # Reserved for hosts whose configuration is managed outside this repo.
+    # Operational sequencing — do not sort.
+    # Hosts managed here only for power sequencing.
     power_only:
       hosts: {}
 
-    # Planned shutdown order: least-dependent first, logging and DNS last.
-    # k0s nodes stop earlier in their own play.
+    # Stop k0s first, then guests in dependency order, with logging and DNS last.
+    # Shared guests start in reverse shutdown order.
     guest_shutdown_order:
       hosts:
         imagebuilder1: null
@@ -501,7 +486,7 @@ all:
         ns2: null
         ns3: null
 
-    # Hypervisor shutdown order; dependency-heavy node2 and pve stop last.
+    # Stop pve and node2 last to keep shared services available.
     proxmox_shutdown_order:
       hosts:
         node1: null
@@ -511,7 +496,5 @@ all:
         pve: null
         node2: null
 
-    # VMs receiving bulk users; hosts must also exist under all.hosts.
     shared_vms:
       hosts: {}
-        # devvm01: null
