@@ -114,8 +114,9 @@ Helmfile installs the custom CNI after k0s starts. `bootstrap` therefore sets
 `spec.options.wait.enabled: false`; waiting for Ready before Cilium would deadlock.
 
 Before bootstrap, confirm that `/dev/sdb` on every worker is a dedicated storage
-disk. `hook/ssdsetup.sh` keeps an existing ext4 filesystem, formats a blank disk,
-and stops without changes on anything else.
+disk. `hook/ssdsetup.sh` keeps an existing ext4 filesystem, formats a disk
+that reads as zero throughout (about five minutes for 300 GiB), and stops without
+changes on anything else.
 
 `upgrade` requires an existing kubeconfig and checks nodes, Cilium, and enabled
 storage providers before and after the update. It waits for each worker to

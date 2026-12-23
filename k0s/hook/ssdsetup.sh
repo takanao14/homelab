@@ -14,7 +14,7 @@ preflight_checks() {
         exit 1
     fi
 
-    for cmd in blkid blockdev cmp findmnt mkfs.ext4 mountpoint; do
+    for cmd in blkid blockdev cmp dd findmnt mkfs.ext4 mountpoint; do
         if ! command -v "$cmd" &> /dev/null; then
             echo -e "${RED}✗${NC} Error: Required command '$cmd' not found"
             exit 1
@@ -33,16 +33,13 @@ device_exists() {
 }
 
 # blkid and wipefs report nothing both for a blank disk and after a read error,
-# so require zeros at both ends, where filesystem, partition, LVM and RAID
-# signatures live. cmp succeeds only if it read every byte.
+# and unrecognized data can be anywhere, so require the whole device to read as zero.
 is_blank() {
     local device=$1
-    local span=$((16 * 1024 * 1024))
     local size
 
     size=$(sudo blockdev --getsize64 "$device") || return 1
-    sudo cmp -n "$span" "$device" /dev/zero || return 1
-    sudo cmp -n "$span" -i "$((size - span)):0" "$device" /dev/zero
+    sudo dd if="$device" bs=4M iflag=direct status=none | cmp -n "$size" - /dev/zero
 }
 
 format_device() {
@@ -66,7 +63,11 @@ format_device() {
 
     if [ "$fstype" = "ext4" ]; then
         echo -e "${GREEN}✓${NC} $device is already formatted with ext4."
-    elif is_blank "$device"; then
+        return
+    fi
+
+    echo -e "${YELLOW}→${NC} Checking that all of $device is blank; this can take several minutes..."
+    if is_blank "$device"; then
         echo -e "${YELLOW}→${NC} Formatting $device with ext4..."
         sudo mkfs.ext4 "$device"
         echo -e "${GREEN}✓${NC} $device formatted successfully"
