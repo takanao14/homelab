@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# mise-config-sha256: 84d010554874289f72cb113977905a59dbe0d31f32a95d329d71b746cb2fe6d2
-# mise-lock-sha256: 2fd2802e4426178082202e00c021233192f27c940e8411d5df1462e0ae505be9
+# mise-config-sha256: 2c63c19c18fc33d829705888ac79f430199a4191885c47a7341e22df12aba452
+# mise-lock-sha256: c506a9ca02d91f0c56ce4ebce2d68d5daced5c62357dbd6e93be5cd733213948
 
 [[ "$(uname -s)" == "Linux" ]] || exit 0
 
