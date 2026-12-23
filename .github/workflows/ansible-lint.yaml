@@ -47,6 +47,22 @@ jobs:
           ANSIBLE_LINT_VERSION: "26.11.1"
         run: uv pip install --system "ansible-lint==${ANSIBLE_LINT_VERSION}"
 
+      # Running from the repository root skips ansible/ansible.cfg, which needs SOPS and homelab-secrets.
+      - name: Validate inventory
+        env:
+          ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED: "true"
+        run: |
+          set -euo pipefail
+          # ansible-inventory skips vars files that match no host or group; check syntax only, without style rules.
+          yamllint -d '{rules: {}}' ansible/inventories/homelab
+          errors="$RUNNER_TEMP/inventory-errors"
+          # Ansible errors quote source lines, so log only messages and locations.
+          if ! ansible-inventory -i ansible/inventories/homelab/hosts.yaml --list 2>"$errors" |
+            jq -e '._meta.hostvars | length > 0' >/dev/null; then
+            grep -E '^(\[ERROR\]|Origin:)' "$errors" || echo 'Inventory contains no hosts.'
+            exit 1
+          fi
+
       # Exact collection pins make the requirements hash a stable cache key.
       - uses: actions/cache@v6
         with:
