@@ -40,70 +40,52 @@
     update_cache: true
     cache_valid_time: 3600
 
-- name: Configure SeaweedFS firewall
-  vars:
-    seaweedfs_firewall_active_exprs: >-
-      {{ (seaweedfs_firewall_active.stdout | default('{}', true) | from_json).nftables | default([])
-         | selectattr('rule', 'defined') | map(attribute='rule.expr') | flatten }}
-    seaweedfs_firewall_active_ports: >-
-      {{ seaweedfs_firewall_active_exprs
-         | selectattr('match', 'defined') | map(attribute='match.right')
-         | select('mapping') | map(attribute='set') | flatten }}
-    seaweedfs_firewall_in_sync: >-
-      {{ 'drop' in (seaweedfs_firewall_active_exprs | map('list') | flatten)
-         and seaweedfs_firewall_active_ports | map('int') | sort
-             == seaweedfs_firewall_tcp_ports | map('int') | sort }}
-  block:
-    - name: Deploy SeaweedFS firewall rules
-      become: true
-      ansible.builtin.template:
-        src: firewall.nft.j2
-        dest: "{{ seaweedfs_config_dir }}/firewall.nft"
-        owner: root
-        group: root
-        mode: '0600'
-        validate: /usr/sbin/nft -c -f %s
-      notify: Reload nftables
+- name: Deploy SeaweedFS firewall rules
+  become: true
+  ansible.builtin.template:
+    src: firewall.nft.j2
+    dest: "{{ seaweedfs_config_dir }}/firewall.nft"
+    owner: root
+    group: root
+    mode: '0600'
+    validate: /usr/sbin/nft -c -f %s
 
-    # The stock unit flushes all tables on restart, so it must also load these rules.
-    - name: Include SeaweedFS rules in the nftables configuration
-      become: true
-      ansible.builtin.lineinfile:
-        path: /etc/nftables.conf
-        line: 'include "{{ seaweedfs_config_dir }}/firewall.nft"'
-        create: true
-        owner: root
-        group: root
-        mode: '0755'
-        validate: /usr/sbin/nft -c -f %s
-      notify: Reload nftables
+# The stock unit flushes all tables on restart, so it must also load these rules.
+- name: Include SeaweedFS rules in the nftables configuration
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/nftables.conf
+    line: 'include "{{ seaweedfs_config_dir }}/firewall.nft"'
+    create: true
+    owner: root
+    group: root
+    mode: '0755'
+    validate: /usr/sbin/nft -c -f %s
 
-    - name: Enable nftables at boot
-      become: true
-      ansible.builtin.systemd:
-        name: nftables
-        enabled: true
-      when: not ansible_check_mode
+- name: Read firewall rules before reload
+  become: true
+  ansible.builtin.command: /usr/sbin/nft -s list table inet seaweedfs
+  register: seaweedfs_firewall_before
+  changed_when: false
+  failed_when: false
+  when: not ansible_check_mode
 
-    - name: Compare active firewall rules
-      become: true
-      ansible.builtin.command: /usr/sbin/nft -j list chain inet seaweedfs input
-      register: seaweedfs_firewall_active
-      check_mode: false
-      changed_when: not (seaweedfs_firewall_in_sync | bool)
-      failed_when: false
-      notify: Reload nftables
+# Reload on every run: unchanged files do not prove that the active rules are intact.
+- name: Enable nftables and reload its rules
+  become: true
+  ansible.builtin.systemd:
+    name: nftables
+    state: reloaded
+    enabled: true
+  changed_when: false
+  when: not ansible_check_mode
 
-    - name: Apply firewall changes before exposing the service
-      ansible.builtin.meta: flush_handlers
-
-    - name: Verify active firewall rules
-      become: true
-      ansible.builtin.command: /usr/sbin/nft -j list chain inet seaweedfs input
-      register: seaweedfs_firewall_active
-      changed_when: false
-      failed_when: not (seaweedfs_firewall_in_sync | bool)
-      when: not ansible_check_mode
+- name: Report firewall rules changed by the reload
+  become: true
+  ansible.builtin.command: /usr/sbin/nft -s list table inet seaweedfs
+  register: seaweedfs_firewall_after
+  changed_when: seaweedfs_firewall_after.stdout != seaweedfs_firewall_before.stdout
+  when: not ansible_check_mode
 
 - name: Download SeaweedFS archive
   become: true
