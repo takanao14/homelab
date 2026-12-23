@@ -5,8 +5,7 @@
     name: systemd-journald
     state: restarted
 
-# A restarted journald keeps writing to /run until it is told to flush, so
-# without this the switch to persistent storage waits for the next boot.
+# Flush after restart so persistent storage takes effect before the next boot.
 - name: Flush the journal to persistent storage
   become: true
   ansible.builtin.command: journalctl --flush

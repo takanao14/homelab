@@ -2,14 +2,7 @@
 # Cluster-scoped metric definitions; only representative hosts manage them.
 proxmox_metric_server_manage_hosts: []
 
-# External metric servers using Proxmox API option names:
-# - id: alloy-otlp
-#   type: opentelemetry
-#   server: alloy-otlp.prd.butaco.net
-#   port: 4318
-#   otel-protocol: http
-#   otel-path: /v1/metrics
-#   state: present
+# Use Proxmox API option names directly.
 proxmox_metric_server_definitions: []
 
 proxmox_metric_server_option_keys:
