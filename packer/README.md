@@ -31,8 +31,8 @@ The apply host needs bucket access, and Proxmox nodes download the published art
 ### Upload (push to S3)
 
 - `rclone`
-- SeaweedFS S3 credentials with write access to the `cloud-images` bucket,
-  exported as `SEAWEEDFS_S3_ENDPOINT` / `SEAWEEDFS_S3_ACCESS_KEY` /
+- A pre-created `cloud-images` bucket and a [non-admin upload identity](../ansible/roles/seaweedfs/README.md)
+  with Read, Write and List permissions. Export credentials as `SEAWEEDFS_S3_ENDPOINT` / `SEAWEEDFS_S3_ACCESS_KEY` /
   `SEAWEEDFS_S3_SECRET_KEY` (inject via `.envrc` / sops — never hardcode).
 
 ## Directory Structure
@@ -304,5 +304,5 @@ map `s3.home.butaco.net` to Caddy (`192.168.10.244`) in that node's `/etc/hosts`
 
 ### Download Stalls or the Image Server Restarts Mid-Transfer
 Multi-GB transfers charge page cache to the SeaweedFS LXC cgroup and can OOM
-`weed`. Keep sufficient RAM/swap (currently 8 GB + 4 GB) and run
-`tf/customimage` with `-parallelism=1`.
+`weed`. Check the [container memory and swap limits](../tf/lxc/node3/seaweedfs/terragrunt.hcl)
+and use the [serial download defaults](../tf/README.md#distributing-images-to-all-nodes).

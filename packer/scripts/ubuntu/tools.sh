@@ -5,7 +5,6 @@ echo "Installing desktop and development tools..."
 
 apt-get update
 
-# Install Firefox ESR as a Mozilla .deb, avoiding Ubuntu's snap transition.
 # https://support.mozilla.org/en-US/kb/install-firefox-linux
 apt-get install -y wget
 install -d -m 0755 /etc/apt/keyrings

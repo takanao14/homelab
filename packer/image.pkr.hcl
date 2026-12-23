@@ -1,4 +1,3 @@
-# Shared template; build.sh supplies target vars and output settings.
 packer {
   required_plugins {
     qemu = {
@@ -9,7 +8,7 @@ packer {
   }
 }
 
-# --- Output configuration (injected by build.sh) ---
+# Output settings from build.sh
 
 variable "output_directory" {
   type        = string
@@ -39,7 +38,7 @@ variable "ssh_pubkey" {
   description = "SSH public key for the default user (empty = read ~/.ssh/id_ed25519.pub)"
 }
 
-# --- Distro configuration (vars/<target>.pkrvars.hcl) ---
+# Target settings from vars/<target>.pkrvars.hcl
 
 variable "iso_url" {
   type        = string
@@ -133,8 +132,7 @@ source "qemu" "custom" {
 build {
   sources = ["source.qemu.custom"]
 
-  # Persist the image role first: the installers below and provision.sh on the
-  # running VM both read it, and cleanup later removes the build user.
+  # Both image installers and provision.sh on the deployed VM read this role.
   provisioner "shell" {
     inline = [
       "sudo install -d -m 0755 /etc/provisioning",
@@ -149,28 +147,22 @@ build {
     execute_command  = "chmod +x {{ .Path }}; sudo -n bash -c '{{ .Vars }} {{ .Path }}'"
   }
 
-  # Upload the install wrappers with their vendored installers; the staged
-  # VENDOR_DIR prevents runtime GitHub fetches.
+  # Stage vendored installers to avoid fetching them from GitHub during provisioning.
   provisioner "file" {
     source      = "../scripts/install"
     destination = "/tmp"
   }
 
-  # Stage the shared kitty defaults. toolchain.sh installs them under /etc/xdg
-  # only when the desktop profile also installs kitty.
   provisioner "file" {
     source      = "files/kitty.conf"
     destination = "/tmp/kitty.conf"
   }
 
-  # Install the shared toolchain into /usr/local so it survives the build user's
-  # removal; the profile decides whether the desktop extras are included.
   provisioner "shell" {
     script          = "scripts/common/toolchain.sh"
     execute_command = "TOOL_MACHINE_PROFILE=${var.machine_profile} INSTALL_TOOLCHAIN=${var.install_toolchain} bash '{{ .Path }}'"
   }
 
-  # Clean up last: purges caches, cloud-init data and the build user.
   provisioner "shell" {
     script           = var.cleanup_script
     environment_vars = ["DEBIAN_FRONTEND=noninteractive"]

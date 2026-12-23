@@ -121,11 +121,9 @@ build_image() {
     sha256sum "${image_file}" | cut -d' ' -f1 > "${image_file}.sha256"
 }
 
-# Every target shares one template; vars/<target>.pkrvars.hcl carries the
-# distro, machine profile and provisioner list.
 readonly PACKER_TEMPLATE="image.pkr.hcl"
 
-# Map a target to var file/output; CI checks parity with push.sh and tf/customimage.
+# CI checks output names against tf/customimage/images.hcl.
 build_target() {
     case "$1" in
         ubuntu24-base)
@@ -189,8 +187,7 @@ build_target() {
     esac
 }
 
-# Default targets, in build order: the cheap base images first, so an interrupted
-# `all` still leaves the quickest-to-rebuild targets done.
+# Build the faster base images first so interrupted builds leave usable artifacts.
 ALL_TARGETS=(
     ubuntu24-base rocky10-base rocky9-base debian13-base ubuntu26-base
     rocky10-tool ubuntu26-tool

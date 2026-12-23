@@ -10,9 +10,8 @@ if command -v firewall-offline-cmd > /dev/null 2>&1; then
     firewall-offline-cmd --add-service=rdp
 fi
 
-# Every VM cloned from the image needs its own TLS key, so it is generated on
-# first boot instead of at build time. The RDP credentials are a secret and are
-# set per host after provisioning (see packer/README.md).
+# Generate a unique TLS key on each VM at first boot.
+# Set RDP credentials after provisioning to keep them out of the image.
 install -d -m 0755 /usr/local/libexec
 cat >/usr/local/libexec/grd-system-init << 'EOF'
 #!/bin/bash
