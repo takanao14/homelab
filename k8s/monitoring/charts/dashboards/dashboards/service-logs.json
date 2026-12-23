@@ -601,12 +601,32 @@
                         "name": "$datasource"
                       },
                       "spec": {
+                        "expr": "sum(count_over_time({host=\"imagebuilder1\", unit=~\".+\"}[24h])) or vector(0)",
+                        "legendFormat": "imagebuilder1",
+                        "instant": true
+                      }
+                    },
+                    "refId": "query-2",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
                         "expr": "sum(count_over_time({host=\"netbox1\", unit=~\".+\"}[24h])) or vector(0)",
                         "legendFormat": "netbox1",
                         "instant": true
                       }
                     },
-                    "refId": "query-2",
+                    "refId": "query-3",
                     "hidden": false
                   }
                 },
@@ -626,7 +646,7 @@
                         "instant": true
                       }
                     },
-                    "refId": "query-3",
+                    "refId": "query-4",
                     "hidden": false
                   }
                 },
@@ -646,7 +666,7 @@
                         "instant": true
                       }
                     },
-                    "refId": "query-4",
+                    "refId": "query-5",
                     "hidden": false
                   }
                 },
@@ -666,7 +686,7 @@
                         "instant": true
                       }
                     },
-                    "refId": "query-5",
+                    "refId": "query-6",
                     "hidden": false
                   }
                 },
@@ -686,7 +706,7 @@
                         "instant": true
                       }
                     },
-                    "refId": "query-6",
+                    "refId": "query-7",
                     "hidden": false
                   }
                 },
@@ -706,7 +726,7 @@
                         "instant": true
                       }
                     },
-                    "refId": "query-7",
+                    "refId": "query-8",
                     "hidden": false
                   }
                 },
@@ -726,7 +746,7 @@
                         "instant": true
                       }
                     },
-                    "refId": "query-8",
+                    "refId": "query-9",
                     "hidden": false
                   }
                 }
@@ -960,7 +980,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "((sum(count_over_time({host=\"hermes1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"idp1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"netbox1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"openbao1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"openclaw1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"pdm1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"runner1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"toolbox1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"vpngw\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0)",
+                        "expr": "((sum(count_over_time({host=\"hermes1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"idp1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"imagebuilder1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"netbox1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"openbao1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"openclaw1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"pdm1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"runner1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"toolbox1\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0) + ((sum(count_over_time({host=\"vpngw\", unit=~\".+\"}[24h])) or vector(0)) \u003e bool 0)",
                         "legendFormat": "reporting",
                         "instant": true
                       }
@@ -996,7 +1016,7 @@
                 "defaults": {
                   "unit": "short",
                   "min": 0,
-                  "max": 9,
+                  "max": 10,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -1005,11 +1025,11 @@
                         "color": "red"
                       },
                       {
-                        "value": 8,
+                        "value": 9,
                         "color": "yellow"
                       },
                       {
-                        "value": 9,
+                        "value": 10,
                         "color": "green"
                       }
                     ]
@@ -1217,7 +1237,7 @@
                 "defaults": {
                   "unit": "short",
                   "min": 0,
-                  "max": 9,
+                  "max": 10,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -1226,11 +1246,11 @@
                         "color": "red"
                       },
                       {
-                        "value": 8,
+                        "value": 9,
                         "color": "yellow"
                       },
                       {
-                        "value": 9,
+                        "value": 10,
                         "color": "green"
                       }
                     ]
@@ -1302,11 +1322,30 @@
                         "name": "$datasource"
                       },
                       "spec": {
+                        "expr": "((sum(count_over_time({host=\"imagebuilder1\", unit=~\".+\"}[15m])) or vector(0)) \u003e bool 0)",
+                        "legendFormat": "imagebuilder1"
+                      }
+                    },
+                    "refId": "query-2",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
                         "expr": "((sum(count_over_time({host=\"netbox1\", unit=~\".+\"}[15m])) or vector(0)) \u003e bool 0)",
                         "legendFormat": "netbox1"
                       }
                     },
-                    "refId": "query-2",
+                    "refId": "query-3",
                     "hidden": false
                   }
                 },
@@ -1325,7 +1364,7 @@
                         "legendFormat": "openbao1"
                       }
                     },
-                    "refId": "query-3",
+                    "refId": "query-4",
                     "hidden": false
                   }
                 },
@@ -1344,7 +1383,7 @@
                         "legendFormat": "openclaw1"
                       }
                     },
-                    "refId": "query-4",
+                    "refId": "query-5",
                     "hidden": false
                   }
                 },
@@ -1363,7 +1402,7 @@
                         "legendFormat": "pdm1"
                       }
                     },
-                    "refId": "query-5",
+                    "refId": "query-6",
                     "hidden": false
                   }
                 },
@@ -1382,7 +1421,7 @@
                         "legendFormat": "runner1"
                       }
                     },
-                    "refId": "query-6",
+                    "refId": "query-7",
                     "hidden": false
                   }
                 },
@@ -1401,7 +1440,7 @@
                         "legendFormat": "toolbox1"
                       }
                     },
-                    "refId": "query-7",
+                    "refId": "query-8",
                     "hidden": false
                   }
                 },
@@ -1420,7 +1459,7 @@
                         "legendFormat": "vpngw"
                       }
                     },
-                    "refId": "query-8",
+                    "refId": "query-9",
                     "hidden": false
                   }
                 }

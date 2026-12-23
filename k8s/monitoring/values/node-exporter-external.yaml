@@ -63,6 +63,11 @@ targets:
     service: "hermes"
     kind: "vm"
     logShipping: true
+  - ip: "192.168.20.25"
+    name: "imagebuilder1"
+    service: "imagebuilder"
+    kind: "vm"
+    logShipping: true
   # Authoritative DNS filesystems and textfile-exported zone serials.
   - ip: "192.168.10.233"
     name: "ns1"

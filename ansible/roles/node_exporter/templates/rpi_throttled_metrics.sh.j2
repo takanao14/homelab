@@ -2,7 +2,14 @@
 # Ansible managed: rpi_throttled_metrics.sh.j2
 # Export Raspberry Pi throttling status to Node Exporter textfile collector
 
-STATUS=$(vcgencmd get_throttled | cut -d= -f2)
+# On failure, print no metrics and exit non-zero so the cron job keeps the old
+# file and RPiThrottledMetricsStale fires instead of a false 0 being exported.
+OUTPUT=$(vcgencmd get_throttled) || exit 1
+if [[ ! $OUTPUT =~ ^throttled=(0x[0-9a-fA-F]+)$ ]]; then
+  echo "unexpected vcgencmd output: $OUTPUT" >&2
+  exit 1
+fi
+STATUS=${BASH_REMATCH[1]}
 
 # Bit 0: Under-voltage detected
 # Bit 1: Arm frequency capped
