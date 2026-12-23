@@ -14,8 +14,7 @@ startup_sandbox_guests:
   - sandbox-k0s-worker1
   - sandbox-k0s-worker2
 
-# Stopped via ACPI after managed guests. Test VMs may be absent; TrueNAS serves
-# storage, so it stops last.
+# Test VMs may be absent.
 shutdown_unmanaged_guests:
   - debian13
   - freebsd
@@ -23,4 +22,6 @@ shutdown_unmanaged_guests:
   - rocky10
   - ubuntu24
   - ubuntu26
+
+shutdown_storage_guests:
   - truenas
