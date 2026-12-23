@@ -44,7 +44,7 @@ for a single-node homelab backend.
 | `seaweedfs_version` | [defaults/main.yaml](defaults/main.yaml) | SeaweedFS release tag (managed by Renovate) |
 | `seaweedfs_sha256` | [defaults/main.yaml](defaults/main.yaml) | SHA-256 of the release archive; update together with the version |
 | `seaweedfs_user` / `seaweedfs_group` | `seaweedfs` | System user/group |
-| `seaweedfs_binary` | `/usr/local/bin/weed` | Binary path |
+| `seaweedfs_binary` | `/usr/local/bin/weed` | Binary path; the file name must be `weed` and a custom directory must already exist |
 | `seaweedfs_download_dir` | `/opt/seaweedfs` | Release archive cache directory |
 | `seaweedfs_data_dir` | `/var/lib/seaweedfs` | Data directory (master/volume/filer state) |
 | `seaweedfs_config_dir` | `/etc/seaweedfs` | Config directory |

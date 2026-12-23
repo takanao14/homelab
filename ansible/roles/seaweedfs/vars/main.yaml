@@ -1,0 +1,3 @@
+---
+# `weed version` prints a size-limit label before the version: "version 30GB 4.59 ...".
+seaweedfs_version_line_pattern: '^version\s+\S+\s+{{ seaweedfs_version | regex_escape }}(\s|$)'

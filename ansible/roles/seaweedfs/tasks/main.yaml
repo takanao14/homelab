@@ -93,6 +93,30 @@
   changed_when: seaweedfs_firewall_after.stdout != seaweedfs_firewall_before.stdout
   when: not ansible_check_mode
 
+- name: Read installed SeaweedFS version
+  become: true
+  ansible.builtin.command:
+    argv: ["{{ seaweedfs_binary }}", version]
+  register: seaweedfs_installed_version
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Determine whether SeaweedFS needs installation
+  ansible.builtin.set_fact:
+    seaweedfs_install_required: >-
+      {{ seaweedfs_installed_version.rc | default(1) != 0
+         or seaweedfs_installed_version.stdout_lines | default([])
+            | select('match', seaweedfs_version_line_pattern) | length == 0 }}
+
+# A failed installation must not leave a marker that the version audit trusts.
+- name: Remove outdated SeaweedFS version marker
+  become: true
+  ansible.builtin.file:
+    path: /usr/local/share/homelab-versions/seaweedfs.version
+    state: absent
+  when: seaweedfs_install_required | bool
+
 - name: Download SeaweedFS archive
   become: true
   ansible.builtin.get_url:
@@ -103,26 +127,36 @@
     group: root
     mode: '0644'
     timeout: 60
-  register: seaweedfs_download
+  when: seaweedfs_install_required | bool
   retries: 3
   delay: 5
 
-- name: Check whether weed binary is installed
-  ansible.builtin.stat:
-    path: "{{ seaweedfs_binary }}"
-  register: seaweedfs_installed_binary
+- name: Install and verify SeaweedFS
+  when:
+    - seaweedfs_install_required | bool
+    - not ansible_check_mode
+  block:
+    - name: Install weed binary
+      become: true
+      ansible.builtin.unarchive:
+        src: "{{ seaweedfs_download_dir }}/seaweedfs-{{ seaweedfs_version }}.tar.gz"
+        dest: "{{ seaweedfs_binary | dirname }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: '0755'
+      notify: Restart seaweedfs
 
-- name: Install weed binary  # noqa no-handler
-  become: true
-  ansible.builtin.unarchive:
-    src: "{{ seaweedfs_download_dir }}/seaweedfs-{{ seaweedfs_version }}.tar.gz"
-    dest: /usr/local/bin
-    remote_src: true
-    owner: root
-    group: root
-    mode: '0755'
-  when: seaweedfs_download.changed or not seaweedfs_installed_binary.stat.exists
-  notify: Restart seaweedfs
+    - name: Verify installed SeaweedFS version
+      become: true
+      ansible.builtin.command:
+        argv: ["{{ seaweedfs_binary }}", version]
+      register: seaweedfs_verified_version
+      changed_when: false
+      failed_when: >-
+        seaweedfs_verified_version.rc != 0 or
+        seaweedfs_verified_version.stdout_lines | default([])
+        | select('match', seaweedfs_version_line_pattern) | length == 0
 
 - name: Ensure homelab version marker directory exists
   become: true
