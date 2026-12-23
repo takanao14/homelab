@@ -122,7 +122,6 @@ else
 fi
 
 SSH_OPTS=(-o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 -o BatchMode=yes)
-# Remote scripts share one disposable staging directory.
 REMOTE_ROOT="/tmp/homelab-provision"
 CLOUD_INIT_WAIT_TIMEOUT="${CLOUD_INIT_WAIT_TIMEOUT:-600}"
 
@@ -296,7 +295,6 @@ run_openbao_target() {
 if $LOCAL_MODE; then
   echo "Provisioning this machine locally as ${USERNAME}..."
 else
-  # Wait up to five minutes for SSH.
   echo "Waiting for SSH on ${IP}..."
   max_attempts=60
   attempts=0
@@ -315,7 +313,6 @@ else
 
   trap 'ssh "${SSH_OPTS[@]}" -n "${USERNAME}@${IP}" "rm -rf ${REMOTE_ROOT}" 2>/dev/null || true' EXIT
 
-  # Stage once; installers use bundled vendor scripts.
   stage_scripts
 fi
 

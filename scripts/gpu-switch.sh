@@ -39,7 +39,6 @@ if [[ "$current_context" != "$EXPECTED_CONTEXT" ]]; then
   exit 1
 fi
 
-# Snapshot tab-separated namespace/name, desired, and ready replica counts.
 gpu_workloads=$(kubectl get deployment -A -l "$LABEL_SELECTOR" \
   -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{.spec.replicas}{"\t"}{.status.readyReplicas}{"\n"}{end}')
 

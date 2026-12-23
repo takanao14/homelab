@@ -76,7 +76,6 @@ for value_name in CORES MEMORY DISK; do
   fi
 done
 
-# CI verifies these filenames against the Terraform image definitions.
 case "$IMAGE" in
   ubuntu26-base) FILE_ID="local:iso/ubuntu-26.04-base.img" ;;
   ubuntu26-tool) FILE_ID="local:iso/ubuntu-26.04-tool.img" ;;

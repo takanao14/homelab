@@ -1,13 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install CLI prerequisites and select the version-cache scope:
-#
-#   local  (default)  per-user    -> $HOME/.local/share/tool-versions
-#   global            system-wide -> /usr/local/share/tool-versions (via sudo)
-#
-# TOOL_SKIP_SYSTEM_PACKAGES=1 performs a no-sudo prerequisite check.
-#
+# Scope selects the cache location. Set TOOL_SKIP_SYSTEM_PACKAGES=1 for a no-sudo check.
 # Usage: packages.sh [local|global]
 
 MODE="${1:-local}"
@@ -39,7 +33,6 @@ done
 
 RUNNER=("${PRIV[@]}" "${ENVS[@]}" bash)
 
-# Use the vendored installer; refresh it with vendor/sync.sh.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Packer can override the separately staged vendor directory.
 VENDOR_DIR="${VENDOR_DIR:-${SCRIPT_DIR}/vendor}"
