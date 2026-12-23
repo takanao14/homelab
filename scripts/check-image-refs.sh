@@ -2,14 +2,6 @@
 set -euo pipefail
 
 # Validate image filename maps against the Terraform image definitions.
-#
-# Checks:
-#   1. create-vm.sh FILE_IDs        exist in customimage or cloudimage images.hcl
-#   2. build.sh and import-upstream.sh output image names exist in customimage images.hcl
-#   3. push.sh target image names   match customimage images.hcl exactly
-#      (both directions: every pushable image is defined, every defined image
-#      is pushable)
-#
 # Compatible with macOS' Bash 3.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

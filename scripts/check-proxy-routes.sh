@@ -2,13 +2,6 @@
 set -euo pipefail
 
 # Cross-check Caddy sites and Homepage links.
-#
-# Checks, in both directions:
-#   1. every caddy_upstreams / caddy_redirects hostname has a Homepage entry,
-#      except the endpoints listed in UNLISTED_HOSTS
-#   2. every Homepage `https://<host>.home.butaco.net` link (no port, no plain
-#      http) is a Caddy site
-#
 # Explicit ports and plain HTTP links bypass Caddy and are excluded by URL shape.
 # Compatible with macOS' Bash 3.
 
