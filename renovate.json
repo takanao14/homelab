@@ -28,18 +28,12 @@
   },
   "packageRules": [
     {
-      "description": "Wait for Herdr releases and review their GitHub attestations.",
+      "description": "Wait two days for Herdr releases (ADR-0091).",
       "matchPackageNames": [
         "herdrdev/herdr"
       ],
       "minimumReleaseAge": "2 days",
-      "internalChecksFilter": "strict",
-      "automerge": false,
-      "labels": [
-        "dependencies",
-        "renovate",
-        "manual-review"
-      ]
+      "internalChecksFilter": "strict"
     },
     {
       "description": "Track dotfiles main as a commit digest; GitHub Actions refreshes vendor files on the same PR branch.",
@@ -77,17 +71,27 @@
       "labels": ["dependencies", "renovate", "auto-merge-candidate"]
     },
     {
-      "description": "Review externally built binary version and checksum updates manually (ADR-0090).",
+      "description": "Review externally built binary version and checksum updates manually (ADR-0090, ADR-0091).",
       "matchPackageNames": [
         "dmachard/DNS-collector",
         "seaweedfs/seaweedfs",
         "forgejo/forgejo",
         "forgejo/runner",
         "coder/code-server",
-        "takanao14/dhcp-lease-observer"
+        "takanao14/dhcp-lease-observer",
+        "herdrdev/herdr"
       ],
       "automerge": false,
       "labels": ["dependencies", "renovate", "manual-review"]
+    },
+    {
+      "description": "The exporter image and its upstream configuration are updated together.",
+      "matchPackageNames": ["docker.io/rocm/device-metrics-exporter"],
+      "automerge": false,
+      "labels": ["dependencies", "renovate", "manual-review"],
+      "prBodyNotes": [
+        "Update `rocm_device_metrics_exporter_config_url` and `rocm_device_metrics_exporter_config_sha256` to the matching upstream commit before merging."
+      ]
     },
     {
       "description": "Terraform provider updates must refresh committed .terraform.lock.hcl files across all Terragrunt stacks.",
@@ -106,7 +110,9 @@
         "kube-prometheus-stack",
         "loki",
         "victoria-metrics-single",
-        "external-secrets"
+        "external-secrets",
+        "docker.io/envoyproxy/gateway-crds-helm",
+        "docker.io/envoyproxy/gateway-helm"
       ],
       "matchUpdateTypes": ["patch", "minor", "major"],
       "automerge": false,
@@ -156,6 +162,15 @@
     {
       "matchPackageNames": ["ghcr.io/gethomepage/homepage"],
       "groupName": "homepage updates"
+    },
+    {
+      "description": "Keep the Envoy Gateway CRDs and controller on the same version; a lone update waits on the Dependency Dashboard.",
+      "matchPackageNames": [
+        "docker.io/envoyproxy/gateway-crds-helm",
+        "docker.io/envoyproxy/gateway-helm"
+      ],
+      "groupName": "envoy gateway",
+      "minimumGroupSize": 2
     },
     {
       "description": "AMD GPU driver repo versions; keep to the 31.x line so a new driver generation is never proposed automatically.",
@@ -294,7 +309,7 @@
         "/(^|/)ansible/.+\\.ya?ml$/"
       ],
       "matchStrings": [
-        "image:\\s*\"?(?<depName>[^\"\\s]+):(?<currentValue>[^\"\\s]+)\"?"
+        "image:\\s*\"?(?<depName>[^\"\\s@]+):(?<currentValue>[^\"\\s@]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\"?"
       ],
       "datasourceTemplate": "docker"
     },

@@ -36,7 +36,7 @@ removes Kubernetes pod labels and non-GPU agents, matching standalone packaging.
 | `rocm_amdgpu_package_state` | `present` | Desired state of `amdgpu-dkms`; use `latest` only for an explicit driver upgrade |
 | `rocm_amdgpu_minimum_boot_free_mb` | `300` | Minimum `/boot` free space required for an explicit driver upgrade |
 | `rocm_udev_rules` | From OS release map | GPU access udev rules package matching the OS and driver release |
-| `rocm_device_metrics_exporter_image` | v1.5.3, digest pinned | Official amd64 exporter image for 26.04 |
+| `rocm_device_metrics_exporter_image` | Tag and digest pinned | Official amd64 exporter image for 26.04 |
 | `rocm_device_metrics_exporter_config_url` / `rocm_device_metrics_exporter_config_sha256` | Fixed upstream commit and SHA-256 | Standalone configuration source for the container |
 
 The default upgrade path keeps the installed AMD GPU driver version unchanged.
