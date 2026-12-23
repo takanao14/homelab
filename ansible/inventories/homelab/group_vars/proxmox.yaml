@@ -8,10 +8,8 @@ startup_sandbox_guests: []
 # Unmanaged guests stopped via ACPI after managed guests.
 shutdown_unmanaged_guests: []
 
-# Unmanaged guest ACPI shutdown timeout.
 shutdown_unmanaged_timeout: 300
 
-# Proxmox kernel tuning (`sysctl` role).
 sysctl_settings:
   # Avoid swapping VM pages before genuine memory pressure.
   vm.swappiness: 10
@@ -43,7 +41,6 @@ proxmox_simplezone_routes_map:
     segment: 192.168.70.0/24
     via: "{{ hostvars['node5']['ansible_host'] }}"
 
-# Forward host logs to Vector; destination is defined in all.yaml.
 rsyslog_forward_port: 514
 rsyslog_forward_protocol: tcp
 rsyslog_journal_input: true

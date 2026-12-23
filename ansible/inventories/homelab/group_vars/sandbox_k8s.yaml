@@ -1,5 +1,5 @@
 ---
-# Control-node kubeconfig; see prd_k8s.yaml.
+# Use the control-node kubeconfig so draining works independently of target nodes.
 k8s_kubeconfig: "~/.kube/sandbox.yaml"
 
 # Keep aligned with K0S_STORAGE_PROVIDERS in k0s/env/sandbox.sh.

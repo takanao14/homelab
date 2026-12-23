@@ -1,13 +1,12 @@
 ---
-# USB-SSD boot took about 19 minutes; extend the post-reboot wait.
+# Allow for slow USB SSD boot.
 package_upgrade_reboot_timeout: 1800
 
 # Reuse the journal-only forwarder to avoid duplicate imuxsock forwarding.
 rsyslog_forward_protocol: tcp
 rsyslog_journal_input: true
 
-# Use a static IP because NetworkManager did not recover from DHCP renewal
-# failures (ADR-0052). Keep the IX2106 reservation.
+# Keep the IX2106 reservation alongside the static IP (ADR-0052).
 networkmanager_connections:
   - conn_name: netplan-eth0
     type: ethernet
@@ -23,9 +22,8 @@ networkmanager_connections:
       - home.butaco.net
     method6: auto
 
-# Raspberry Pi OS forces Storage=volatile to spare SD cards; rpi3 boots from a
-# USB SSD, and a volatile journal loses the previous boot exactly when an
-# incident needs it. Local syslog stays the rsyslog input, so keep forwarding on.
+# Persist journals on the USB SSD for post-reboot diagnosis.
+# Keep syslog forwarding enabled for rsyslog.
 journald_forward_to_syslog: true
 journald_storage: persistent
 journald_system_max_use: 512M

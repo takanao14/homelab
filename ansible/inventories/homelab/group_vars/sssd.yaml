@@ -1,4 +1,4 @@
 ---
-# Break-glass public keys (roles/sssd)
+# Break-glass public keys.
 sssd_breakglass_authorized_keys:
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAC3V/tQIKA+06f/+2wMHWEhJMeciTFlvqcb9MwTLy9Y takanao@toolbox1"

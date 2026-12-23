@@ -1,34 +1,28 @@
 ---
 ansible_python_interpreter: /usr/bin/python3
 
-# Admin keys on the controller; Terraform seeds the same file at creation (TF_VM_SSH_PUBLIC_KEY).
+# Use the same authorized_keys file as Terraform (TF_VM_SSH_PUBLIC_KEY).
 admin_authorized_keys_file: "~/.config/homelab/authorized_keys"
 admin_authorized_keys: >-
   {{ lookup('ansible.builtin.file', admin_authorized_keys_file | expanduser).splitlines()
      | map('trim') | reject('match', '^(#|$)') | list }}
 
-# Cilium LB-IPAM addresses; keep aligned with k8s/monitoring/values. Avoid DNS dependency.
+# Use Cilium LB-IPAM addresses from k8s/monitoring/values to avoid DNS dependencies.
 loki_endpoint: "http://192.168.30.250:3100"
 alloy_otlp_server: "192.168.30.251"
 
-# Vector syslog relay.
 rsyslog_forward_host: "{{ hostvars['log1']['ansible_host'] }}"
 
-# Reboot wait; override for slower physical hosts.
 package_upgrade_reboot_timeout: 300
 
-# SSH-down timeout; expiry aborts shutdown before the next tier.
+# Timeout aborts shutdown before the next tier.
 host_poweroff_timeout: 300
 
-# SSH-up timeout, including hypervisor firmware checks and guest startup.
+# Allow for hypervisor firmware checks and guest startup.
 host_startup_timeout: 900
 
-# LDAP contract between LLDAP and its clients (SSSD, Authelia). Every role
-# derives from these; defining either side separately silently breaks login.
-# Each client has its own lookup account so each credential rotates on its own.
-# Passwords live in $HOMELAB_SECRETS_DIR/ansible/group_vars/all.sops.yaml as
-# identity_ldap_bind_password and identity_ldap_authelia_password. The group
-# names are `lldap_groups` entries of roles/lldap.
+# LLDAP, SSSD and Authelia share these settings. Separate lookup accounts
+# allow independent password rotation in all.sops.yaml.
 identity_ldap_host: ldap.home.butaco.net
 identity_ldaps_port: 636
 identity_ldap_base_dn: dc=ldap,dc=home,dc=butaco,dc=net

@@ -2,7 +2,7 @@
 # Control-node kubeconfig keeps cordon/drain independent of target nodes.
 k8s_kubeconfig: "~/.kube/prd.yaml"
 
-# OpenEBS LocalPV is node-local; drain provides graceful stop, not rescheduling.
+# Draining stops LocalPV workloads gracefully but cannot move their data.
 k8s_storage_providers:
   - openebs
 
