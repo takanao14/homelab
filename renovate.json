@@ -106,7 +106,9 @@
         "kube-prometheus-stack",
         "loki",
         "victoria-metrics-single",
-        "external-secrets"
+        "external-secrets",
+        "docker.io/envoyproxy/gateway-crds-helm",
+        "docker.io/envoyproxy/gateway-helm"
       ],
       "matchUpdateTypes": ["patch", "minor", "major"],
       "automerge": false,
@@ -156,6 +158,14 @@
     {
       "matchPackageNames": ["ghcr.io/gethomepage/homepage"],
       "groupName": "homepage updates"
+    },
+    {
+      "description": "Keep the Envoy Gateway CRDs and controller on the same version.",
+      "matchPackageNames": [
+        "docker.io/envoyproxy/gateway-crds-helm",
+        "docker.io/envoyproxy/gateway-helm"
+      ],
+      "groupName": "envoy gateway"
     },
     {
       "description": "AMD GPU driver repo versions; keep to the 31.x line so a new driver generation is never proposed automatically.",
