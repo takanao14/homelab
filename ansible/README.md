@@ -168,9 +168,10 @@ enabled, a probe Pod on that worker successfully mounts the export. The
 Shutdown phase tags are `workloads`, `k8s`, `guests`, and `hypervisors`, in that
 order. Startup uses the same tags to wait for hypervisors, start guests, check
 cluster readiness, and restore workloads.
-Startup defaults to prd recovery. It starts the prd cluster and selected
-shared guests, waits for managed shared guests over SSH, and restores
-workloads through Argo CD. Use `--tags sandbox` to restore sandbox. NFS-enabled
+Both the default startup and `--tags prd` start the prd cluster and selected
+shared guests, wait for managed shared guests over SSH, and restore workloads
+through Argo CD. The default run also waits for all hypervisors before
+starting guests. Use `--tags sandbox` to restore sandbox. NFS-enabled
 clusters must pass a kubelet-backed mount probe before GitOps resumes.
 Environment tags cover cluster recovery without requiring `--limit`.
 
@@ -185,7 +186,7 @@ ansible-playbook playbooks/ops/shutdown.yaml --tags workloads
 # Recover after power is restored.
 ansible-playbook playbooks/ops/startup.yaml
 
-# Stop and restore one cluster.
+# Select a cluster. Starting prd also starts selected shared guests.
 ansible-playbook playbooks/ops/shutdown.yaml --tags sandbox
 ansible-playbook playbooks/ops/startup.yaml --tags sandbox
 ansible-playbook playbooks/ops/shutdown.yaml --tags prd
