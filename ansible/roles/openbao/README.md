@@ -82,10 +82,11 @@ ansible-playbook playbooks/ops/version_audit.yaml --limit openbao
 The upgrade playbook runs one OpenBao host at a time, requires an initialized
 and unsealed server, confirms that the reviewed release exists in the apt
 repository, prevents downgrades, and saves a Raft snapshot before changing the
-package. It restores the apt hold even when the package task fails, then checks
-the local API and installed package version. Snapshot files remain under
-`openbao_backup_dir`; remove them manually according to the backup retention
-policy.
+package. If an interrupted upgrade left the old process running, a rerun saves a
+snapshot and restarts OpenBao. The playbook restores the apt hold even when the
+package task fails, then checks the local API and the running and installed
+versions. Snapshot files remain under `openbao_backup_dir`; remove them manually
+according to the backup retention policy.
 
 ## Rotating the seal key
 

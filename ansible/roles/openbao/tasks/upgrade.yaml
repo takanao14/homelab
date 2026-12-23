@@ -87,14 +87,30 @@
       - not ((openbao_upgrade_status_before.stdout | from_json).sealed | bool)
     fail_msg: "OpenBao must be initialized and unsealed before it can be upgraded."
 
+# An interrupted upgrade leaves the reviewed package installed but not running.
+- name: Find OpenBao running a replaced binary
+  ansible.builtin.include_role:
+    name: stale_services
+  vars:
+    stale_services_pattern: openbao.service
+
+- name: Save a Raft snapshot before upgrading
+  ansible.builtin.include_tasks: snapshot.yaml
+  vars:
+    openbao_snapshot_label: "{{ (openbao_upgrade_status_before.stdout | from_json).version }}"
+  when: openbao_upgrade_installed_version != openbao_package_version or stale_services_units | length > 0
+
+# Notify only after the snapshot, so that a failed snapshot cannot lead to a restart.
+- name: Request a restart onto the installed OpenBao binary
+  ansible.builtin.debug:
+    msg: OpenBao is still running a replaced binary.
+  changed_when: true
+  when: stale_services_units | length > 0
+  notify: Restart openbao
+
 - name: Upgrade OpenBao when the reviewed version is not installed
   when: openbao_upgrade_installed_version != openbao_package_version
   block:
-    - name: Save a Raft snapshot before upgrading
-      ansible.builtin.include_tasks: snapshot.yaml
-      vars:
-        openbao_snapshot_label: "{{ openbao_upgrade_installed_version }}"
-
     - name: Remove OpenBao package hold
       become: true
       ansible.builtin.dpkg_selections:
@@ -154,6 +170,15 @@
       - (openbao_upgrade_status_after.stdout | from_json).initialized | bool
       - not ((openbao_upgrade_status_after.stdout | from_json).sealed | bool)
     fail_msg: "OpenBao did not return to an initialized and unsealed state after upgrade."
+  when: not ansible_check_mode
+
+- name: Require the reviewed OpenBao version to be running
+  ansible.builtin.assert:
+    that:
+      - >-
+        (openbao_upgrade_status_after.stdout | from_json).version
+        is match('v?' ~ (openbao_version | regex_escape) ~ '([+~.-].*)?$')
+    fail_msg: "The running OpenBao version does not match the reviewed version."
   when: not ansible_check_mode
 
 - name: Verify installed OpenBao package version
