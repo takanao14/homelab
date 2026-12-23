@@ -101,17 +101,21 @@
       check_mode: false
       changed_when: false
 
-    - name: Find unpushed commits not made by this playbook  # noqa command-instead-of-module
+    - name: List all unpushed commits  # noqa command-instead-of-module
       ansible.builtin.command:
-        argv: "{{ ['git', 'log', '--format=%h %s', '@{upstream}..HEAD'] + item }}"
+        argv: [git, log, "--format=%h %s", "@{upstream}..HEAD"]
         chdir: "{{ homelab_dns_path }}"
-      loop:
-        - ["--invert-grep", "--grep=^{{ caddy_dns_commit_subject }}$"]
-        - ["--", ".", ":(exclude)dns-record/home-zone.js"]
-      register: caddy_dns_foreign_commits
+      register: caddy_dns_unpushed
       check_mode: false
       changed_when: false
-      when: caddy_dns_push_pending
+
+    - name: List unpushed commits that touch other files  # noqa command-instead-of-module
+      ansible.builtin.command:
+        argv: [git, log, "--format=%h %s", "@{upstream}..HEAD", --, ".", ":(exclude)dns-record/home-zone.js"]
+        chdir: "{{ homelab_dns_path }}"
+      register: caddy_dns_unpushed_other_files
+      check_mode: false
+      changed_when: false
 
     # A push publishes every unpushed commit and applies DNS with no approval step.
     - name: Refuse to publish unrelated commits
@@ -123,7 +127,10 @@
           {{ caddy_dns_foreign | join('; ') }}. Push or remove them, then rerun.
         quiet: true
       vars:
-        caddy_dns_foreign: "{{ caddy_dns_foreign_commits.results | map(attribute='stdout_lines') | flatten | unique }}"
+        caddy_dns_foreign: >-
+          {{ (caddy_dns_unpushed.stdout_lines
+              | reject('match', '^[0-9a-f]+ ' ~ (caddy_dns_commit_subject | regex_escape) ~ '$')
+              + caddy_dns_unpushed_other_files.stdout_lines) | unique }}
       when: caddy_dns_push_pending
 
     - name: Report the pending DNS push
@@ -178,9 +185,7 @@
 
     - name: Push dnsconfig.js changes  # noqa command-instead-of-module
       ansible.builtin.command:
-        argv:
-          - git
-          - push
+        argv: [git, push, origin, "HEAD:refs/heads/main"]
         chdir: "{{ homelab_dns_path }}"
       when: caddy_dns_push_pending
       changed_when: true
