@@ -129,8 +129,7 @@
     mode: '0755'
   register: podman_rootless_manager_drop_in_directory
 
-# Services that require the user manager are never retried once it times out,
-# and a cold boot on a busy hypervisor exceeds the default 90 seconds.
+# A cold boot can exceed 90 seconds. Dependent services never retry after a user manager timeout.
 - name: Give the rootless user manager five minutes to start
   become: true
   ansible.builtin.copy:
@@ -151,9 +150,8 @@
     daemon_reload: true
   when: not ansible_check_mode
 
-# Podman's runtime refresh joins pause.pid without a liveness check, so a dead
-# PID fails every rootless command with "cannot re-exec process to join the
-# existing user namespace". Podman itself discards such files on other paths.
+# Podman joins the namespace in pause.pid without checking that the process is alive.
+# A stale PID prevents all rootless commands from running.
 - name: Remove a stale rootless Podman pause PID file
   become: true
   ansible.builtin.command:

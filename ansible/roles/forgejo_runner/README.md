@@ -31,7 +31,7 @@ first `forgejo` host), so that host must be reachable by Ansible.
 | `forgejo_runner_config` | `/etc/forgejo-runner/config.yml` | Config file path |
 | `forgejo_runner_service_name` | `forgejo-runner` | systemd unit and restart handler identity |
 | `forgejo_runner_build_cache_keep_storage` | `20GB` | BuildKit cache storage target |
-| `forgejo_runner_container_network` | `host` | Job network; retain until bridge networking is validated |
+| `forgejo_runner_container_network` | `host` | Job containers share the host network by default |
 | `forgejo_runner_mount_docker_socket` | `true` | Automatically mount Docker socket into jobs; set `false` for a runner dedicated to socket-free jobs |
 | `forgejo_runner_url` | `https://forgejo.home.butaco.net` | Forgejo instance URL |
 | `forgejo_runner_server_host` | First `forgejo` host | Host that generates registration tokens |
@@ -69,7 +69,5 @@ Run [playbooks/services/forgejo_runner.yaml](../../playbooks/services/forgejo_ru
   registration and labels when separating jobs by socket policy.
   Instances on one host also need distinct service names, users, homes, and
   configuration paths; changing labels alone does not separate their credentials.
-- Docker remains rootful; rootless adoption requires validation of deployed
-  Forgejo workflows.
 - BuildKit garbage collection bounds future cache growth. It does not replace
   a one-time prune when an existing cache already fills the disk.
