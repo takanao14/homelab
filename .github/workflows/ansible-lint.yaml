@@ -53,6 +53,8 @@ jobs:
           ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED: "true"
         run: |
           set -euo pipefail
+          # ansible-inventory skips vars files that match no host or group; check syntax only, without style rules.
+          yamllint -d '{rules: {}}' ansible/inventories/homelab
           errors="$RUNNER_TEMP/inventory-errors"
           # Ansible errors quote source lines, so log only messages and locations.
           if ! ansible-inventory -i ansible/inventories/homelab/hosts.yaml --list 2>"$errors" |
