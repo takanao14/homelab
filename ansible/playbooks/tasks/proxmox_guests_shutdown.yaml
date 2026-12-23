@@ -9,11 +9,12 @@
         echo absent
         exit 0
       fi
-      if [ "$(qm status "$vmid" | awk '{print $2}')" != "running" ]; then
-        echo already-stopped
-        exit 0
-      fi
-      qm shutdown "$vmid" --timeout {{ shutdown_unmanaged_timeout }} >/dev/null && echo stopped
+      status=$(qm status "$vmid") || exit 1
+      case "$status" in
+        "status: stopped") echo already-stopped ;;
+        "status: running") qm shutdown "$vmid" --timeout {{ shutdown_unmanaged_timeout }} >/dev/null && echo stopped ;;
+        *) echo "unexpected status of {{ item }} (VMID $vmid): $status" >&2; exit 1 ;;
+      esac
   loop: "{{ proxmox_guests_to_stop }}"
   register: proxmox_guests_shutdown
   changed_when: proxmox_guests_shutdown.stdout == "stopped"
