@@ -1,10 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# Normalize upstream images into the build.sh artifact contract:
-#   images/<name>.img
-#   images/<name>.img.sha256
-# Requires: curl, xz, sha256sum.
+# Use the same image and checksum naming convention as build.sh.
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 IMAGES_DIR="${SCRIPT_DIR}/images"

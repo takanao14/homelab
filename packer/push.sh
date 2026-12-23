@@ -1,18 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-# Upload images and digests to SeaweedFS for tf/customimage downloads.
-# Inject authentication through .envrc/SOPS:
-#   SEAWEEDFS_S3_ENDPOINT     e.g. https://s3.home.butaco.net
-#   SEAWEEDFS_S3_ACCESS_KEY   identity with non-Admin Read/Write/List actions
-#   SEAWEEDFS_S3_SECRET_KEY
-# Requires: rclone.
-
 BUCKET="${SEAWEEDFS_CLOUD_IMAGES_BUCKET:-cloud-images}"
 IMAGES_DIR="$(cd "$(dirname "$0")" && pwd)/images"
 
-# Map targets to image basenames; CI checks parity with producers and tf/customimage.
-# A case statement supports macOS' older Bash.
+# Use case for compatibility with Bash 3 on macOS.
 target_image() {
     case "$1" in
         ubuntu24-base) echo "ubuntu-24.04-base.img" ;;

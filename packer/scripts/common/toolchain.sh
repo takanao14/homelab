@@ -1,19 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install the shared homelab toolchain into an image, system-wide.
-#
-# Run by image.pkr.hcl after the distro-specific provisioners. The install
-# wrappers and their vendored installers are staged by a file provisioner, so
-# the build never fetches them from GitHub.
-#
-# Environment:
-#   TOOL_MACHINE_PROFILE  desktop|server; desktop adds Freelens, kitty and the
-#                         GUI font (terminal.sh and fonts.sh no-op on server)
-#   INSTALL_TOOLCHAIN     "false" skips this step entirely (base images or unsupported distros)
-#   INSTALL_DIR           staged copy of scripts/install (default /tmp/install)
-#   KITTY_CONF            staged kitty defaults (default /tmp/kitty.conf)
-
 INSTALL_DIR="${INSTALL_DIR:-/tmp/install}"
 KITTY_CONF="${KITTY_CONF:-/tmp/kitty.conf}"
 
@@ -28,7 +15,7 @@ export VENDOR_DIR="${INSTALL_DIR}/vendor"
 
 echo "Installing the ${TOOL_MACHINE_PROFILE} toolchain system-wide..."
 
-# Install system-wide to survive build-user removal; packages precede mise prerequisites.
+# Install system-wide so tools survive removal of the build user.
 bash "${INSTALL_DIR}/packages.sh" global
 bash "${INSTALL_DIR}/tools.sh" global
 bash "${INSTALL_DIR}/terminal.sh" global
