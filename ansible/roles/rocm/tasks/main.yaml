@@ -11,12 +11,9 @@
   ansible.builtin.package_facts:
     manager: auto
 
-# AMD's installer owns files this role also manages: /etc/apt/keyrings/rocm.gpg,
-# a repo.radeon.com pin, and one-line .list conffiles that duplicate the amdgpu
-# source and add unmanaged Radeon Software graphics repos which the pin then
-# elevates to priority 600. Purge, not remove, or the conffiles survive.
-# Must precede the keyring tasks below: they skip when the keyring already
-# exists, so purging afterwards would delete the key they decided not to write.
+# Purge the installer before checking for an existing keyring. A later purge
+# would remove the key after the installation task skipped it. Removal alone
+# leaves duplicate sources and a priority-600 pin for unmanaged graphics packages.
 - name: Purge amdgpu-install and the apt sources and key it ships
   become: true
   ansible.builtin.apt:
@@ -111,7 +108,7 @@
     update_cache: true
   when: not ansible_check_mode
 
-# ROCm 7.14+ repo uses a separate key from amdgpu/device-metrics.
+# The ROCm repository uses a different key from amdgpu and device metrics.
 - name: Download ROCm 7.14+ apt repository GPG key
   become: true
   ansible.builtin.get_url:

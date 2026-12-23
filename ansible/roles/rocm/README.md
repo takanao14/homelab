@@ -68,9 +68,7 @@ and `udev_rules_sha256` together for every OS entry in `rocm_ubuntu_releases`.
 Calculate the SHA-256 from the matching package in AMD's repository.
 
 `rocm_version`, `rocm_previous_version`, and `rocm_gpu_target` are not tracked
-by renovate. The rolling repo publishes no version-numbered index to scrape,
-and the `ROCm/ROCm` GitHub releases stop at 7.14.0, so neither is a usable
-datasource for 10.0 and later. Bump `rocm_version` manually after checking the
+by Renovate. Update `rocm_version` manually after checking the
 [ROCm release notes](https://rocm.docs.amd.com/en/latest/about/release-notes.html),
 and set `rocm_previous_version` to the release being replaced.
 

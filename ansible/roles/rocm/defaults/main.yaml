@@ -1,15 +1,12 @@
 ---
-# ROCm 7.14+ uses a rolling stable repo; update manually until Renovate supports it.
+# Update the rolling ROCm release manually.
 rocm_version: "10.0.0"
 rocm_package_state: latest
-# Major.minor of the release to remove after installing rocm_version. ROCm 7.13+
-# installs into versioned /opt/rocm/core-<major.minor> directories and declares no
-# Conflicts, so a previous release otherwise stays installed alongside the new one.
-# Set during a ROCm upgrade and clear once all hosts are updated.
+# Versioned installations coexist. Set the previous major.minor for cleanup
+# during upgrades and clear it once all hosts have been updated.
 rocm_previous_version: ""
 # GPU package suffix (for example gfx1200); see ROCm install docs.
 rocm_gpu_target: gfx1200
-# ROCm apt package name for this host, e.g. amdrocm10.0-gfx1200.
 rocm_package_name: "amdrocm{{ rocm_version.split('.')[:2] | join('.') }}-{{ rocm_gpu_target }}"
 # Keep release-specific packages together for the supported GPU worker OS.
 rocm_ubuntu_releases:
@@ -28,7 +25,7 @@ rocm_ubuntu_release: "{{ rocm_ubuntu_releases[ansible_facts['distribution_versio
 rocm_ubuntu_codename: "{{ rocm_ubuntu_release.codename }}"
 # Pin a reviewed ABI within AMD's supported kernel series; reboot before DKMS.
 rocm_hwe_kernel: "{{ rocm_ubuntu_release.kernel }}"
-# AMD pairs 31.50 with ROCm 10.0; keep this in step with rocm_version.
+# Select the AMD driver release paired with rocm_version.
 # renovate: datasource=custom.amdgpu depName=amdgpu
 rocm_amdgpu_version: "31.50"
 rocm_amdgpu_package_state: present
