@@ -6,12 +6,12 @@
     openbao_seal_setting_errors: >-
       {{
         ([] if openbao_seal_key | trim is match(openbao_seal_key_pattern)
-         else ['openbao_seal_key must be 32 bytes in standard base64'])
+         else ['openbao_seal_key must be 32 bytes in canonical base64'])
         + ([] if openbao_seal_key_id | length > 0
            else ['openbao_seal_key_id must be set'])
         + ([] if openbao_seal_previous_key | length == 0
                  or openbao_seal_previous_key | trim is match(openbao_seal_key_pattern)
-           else ['openbao_seal_previous_key must be empty or 32 bytes in standard base64'])
+           else ['openbao_seal_previous_key must be empty or 32 bytes in canonical base64'])
         + ([] if openbao_seal_previous_key | length == 0 or openbao_seal_previous_key_id | length > 0
            else ['openbao_seal_previous_key needs openbao_seal_previous_key_id'])
         + ([] if openbao_seal_previous_key_id != openbao_seal_key_id
@@ -21,8 +21,9 @@
            else ['openbao_seal_previous_key must differ from openbao_seal_key'])
       }}
   vars:
-    # 32 bytes always encode to 43 characters and one pad.
-    openbao_seal_key_pattern: '[A-Za-z0-9+/]{43}=\Z'
+    # 32 bytes always encode to 43 characters and one pad. The last character carries two
+    # unused bits; requiring them to be zero makes equal keys always equal strings.
+    openbao_seal_key_pattern: '[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=\Z'
 
 - name: Require valid seal settings
   ansible.builtin.assert:
