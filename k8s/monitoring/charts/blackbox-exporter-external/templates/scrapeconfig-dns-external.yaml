@@ -6,13 +6,11 @@ metadata:
   labels:
     release: prometheus
 spec:
-  # External probe targets: opt out of the default cluster-prd scrape class.
   scrapeClass: external
   metricsPath: /probe
   params:
     module: [dns_external]
   staticConfigs:
-    # Probe shared frontends with the external DNS module.
     {{- range .Values.dnsFrontends }}
     - targets: [{{ .ip | quote }}]
       labels:
