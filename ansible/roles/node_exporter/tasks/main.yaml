@@ -1,6 +1,5 @@
 ---
-# Bootstrap enables unattended-upgrades first; on a fresh VM its initial run
-# can hold the dpkg lock for several minutes.
+# The initial unattended-upgrades run can hold the dpkg lock for several minutes.
 - name: Install prometheus-node-exporter
   become: true
   ansible.builtin.apt:

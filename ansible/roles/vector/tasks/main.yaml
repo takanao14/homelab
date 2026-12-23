@@ -11,8 +11,7 @@
   failed_when: false
   check_mode: false
 
-# Skipped when present: a stale Vector key would fail the cache update before
-# the repository task below can replace it.
+# Refreshing APT before replacing a stale Vector key would fail.
 - name: Install deb822 repository prerequisites
   become: true
   ansible.builtin.apt:
@@ -21,7 +20,6 @@
     update_cache: true
   when: vector_python_debian.rc != 0
 
-# Declarative replacement for the unpinned installer script, using its repository/key.
 - name: Add Vector apt repository
   become: true
   ansible.builtin.deb822_repository:

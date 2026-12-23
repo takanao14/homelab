@@ -27,8 +27,7 @@ vector_log_config:
     journald:
       type: journald
       include_units: "{{ vector_journald_units }}"
-      # Loki rejects entries older than its chunk window, so a first run must
-      # not replay the journal. Later restarts resume from the checkpoint.
+      # Start at the journal tail to avoid Loki's age limit. Restarts resume from the checkpoint.
       since_now: true
   transforms:
     parse_journald:
