@@ -50,12 +50,11 @@ spec:
             - name: OLLAMA_CONTEXT_LENGTH
               value: {{ .Values.numCtx | quote }}
             {{- if .Values.flashAttention }}
-            # Required for KV-cache quantization.
             - name: OLLAMA_FLASH_ATTENTION
               value: "true"
             {{- end }}
             {{- if .Values.kvCacheType }}
-            # Quantize the KV cache for large contexts; requires flash attention.
+            # KV-cache quantization requires flash attention.
             - name: OLLAMA_KV_CACHE_TYPE
               value: {{ .Values.kvCacheType | quote }}
             {{- end }}

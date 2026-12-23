@@ -63,9 +63,7 @@ spec:
             - --host
             - 0.0.0.0
           env:
-            # Lemonade allows only loopback browser origins by default, so the
-            # built-in web UI served over the Gateway hostname gets 403 on
-            # mutating endpoints such as /api/v1/pull.
+            # Lemonade rejects mutating requests from the Gateway UI unless its origin is allowed.
             - name: LEMONADE_ALLOWED_ORIGINS
               value: {{ printf "https://%s" .Values.hostname | quote }}
           ports:

@@ -73,6 +73,5 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 2
             failureThreshold: 3
-      # Shutdown drains in-flight LED sends, so this must exceed
-      # SLACK_BOT_LED_OPERATION_TIMEOUT_SECONDS (image default 30).
+      # The shutdown grace period must exceed SLACK_BOT_LED_OPERATION_TIMEOUT_SECONDS to drain sends.
       terminationGracePeriodSeconds: 60
