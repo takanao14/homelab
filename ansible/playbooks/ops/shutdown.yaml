@@ -1,15 +1,10 @@
 ---
-# Planned outage shutdown, run from the external control node.
-#   --tags workloads    scale Kubernetes applications to zero
-#   --tags k8s          stop k0s on workers, then controllers
-#   --tags guests       power off VMs and LXC guests in dependency order
-#   --tags hypervisors  power off the Proxmox nodes
-#   --tags prd          stop only the prd cluster
-#   --tags sandbox      stop only the sandbox cluster
+# Run from the external control node. Shut down sandbox before prd.
+# The k8s phase powers off workers before controllers.
+# Scale workloads to zero because no eviction target remains during cluster shutdown.
 # rpi3/rpi4 stay up for DHCP/probes and are powered off manually.
-# Startup differs; see playbooks/ops/startup.yaml. Clusters stop serially: sandbox, then prd.
 
-# Phase 1 — sandbox. Scale to zero because no eviction target remains.
+# Phase 1 — sandbox
 - name: Stop application workloads on sandbox
   hosts: sandbox_k8s_controller
   gather_facts: false
@@ -33,7 +28,7 @@
       ansible.builtin.import_tasks: ../tasks/k8s_nfs_mounts_released.yaml
       when: "'nfs' in k8s_storage_providers"
 
-# Stop workers before the API controller; nodes within each role stop in parallel.
+# Nodes within each role stop in parallel.
 - name: Stop and power off sandbox k0s workers
   hosts: sandbox_k8s_worker
   any_errors_fatal: true
@@ -67,7 +62,7 @@
     - name: Power off the controller
       ansible.builtin.import_tasks: ../tasks/host_poweroff.yaml
 
-# Phase 2 — prd, after sandbox; differences live in group_vars.
+# Phase 2 — prd
 - name: Stop application workloads on prd
   hosts: prd_k8s_controller
   gather_facts: false
@@ -123,7 +118,7 @@
     - name: Power off the controller
       ansible.builtin.import_tasks: ../tasks/host_poweroff.yaml
 
-# Phase 3 — shared guests in dependency order, confirmed down one at a time.
+# Phase 3 — shared guests in dependency order, one at a time
 - name: Power off VMs and LXC guests
   hosts: guest_shutdown_order
   serial: 1
@@ -133,7 +128,7 @@
     - name: Power off the guest
       ansible.builtin.import_tasks: ../tasks/host_poweroff.yaml
 
-# Phase 4 — hypervisors in declared shutdown order.
+# Phase 4 — hypervisors in shutdown order
 - name: Power off the Proxmox nodes
   hosts: proxmox_shutdown_order
   serial: 1

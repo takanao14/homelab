@@ -34,7 +34,6 @@
       when: inventory_hostname == 'pve'
       tags: zfs_import_scan
 
-    # Proxmox web UI access.
     - name: Get Proxmox users
       become: true
       ansible.builtin.command:

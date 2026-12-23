@@ -1,8 +1,5 @@
 ---
-# Upgrade redundant DNS hosts one at a time. Tagged phases are independent:
-#   --tags dns     the redundant DNS pool, one host at a time
-#   --tags k8s     k0s workers (drained) then controllers
-#   --tags others  everything else, in parallel
+# Upgrade phases can be resumed independently.
 - name: Upgrade OS packages on DNS hosts serially
   hosts: dns
   serial: 1
@@ -40,7 +37,6 @@
     - name: Run package upgrade tasks
       ansible.builtin.import_tasks: ../tasks/package_upgrade.yaml
 
-# Upgrade independent single-service hosts in parallel.
 - name: Upgrade OS packages on remaining hosts
   hosts: all:!proxmox:!dns:!power_only:!prd_k8s:!sandbox_k8s
   any_errors_fatal: false

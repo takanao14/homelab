@@ -1,5 +1,4 @@
 ---
-# Power off asynchronously, treating disconnect as expected, then confirm it.
 
 - name: Request power off
   ansible.builtin.command:

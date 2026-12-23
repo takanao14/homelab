@@ -1,6 +1,5 @@
 ---
-# Baseline a new host before deploying its service:
-#   ansible-playbook playbooks/bootstrap.yaml --limit <newhost>
+# Use --limit to target the new host.
 - name: Baseline - apt mirror
   import_playbook: common/apt_mirror.yaml
 - name: Baseline - LXC maintenance access

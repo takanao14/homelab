@@ -1,14 +1,9 @@
 ---
-# Planned-outage recovery: restore prd and selected shared services by default.
-#   --tags hypervisors  wait for the Proxmox nodes to answer
-#   --tags guests       ensure cluster guests run, wait in dependency order
-#   --tags k8s          wait for the clusters to report every node Ready
-#   --tags workloads    resume GitOps and wait for it to self-heal replicas
-#   --tags prd          restore only the prd cluster and its guests
-#   --tags sandbox      explicitly restore the sandbox cluster and its guests
+# Both the default run and --tags prd start selected shared guests alongside prd.
+# Sandbox recovery requires --tags sandbox.
 # Hypervisor power-on is external: BIOS AC recovery, or AMT for node1-node4.
 
-# Phase 1 — wait for hypervisors.
+# Phase 1 — hypervisors
 - name: Wait for the Proxmox nodes to come back
   hosts: proxmox
   gather_facts: false
@@ -23,7 +18,7 @@
       delegate_to: localhost
       become: false
 
-# Phase 2a — start shared services and cluster guests.
+# Phase 2a — guest startup
 - name: Start selected shared guests
   hosts: proxmox
   gather_facts: false
@@ -68,7 +63,7 @@
       vars:
         startup_guests: "{{ startup_sandbox_guests }}"
 
-# Phase 2b — wait for guests in reverse shutdown order, DNS first.
+# Phase 2b — shared guest readiness in reverse shutdown order
 - name: Wait for selected shared guests in dependency order
   hosts: "guest_shutdown_order:&shared_startup_guests"
   serial: 1
@@ -87,7 +82,7 @@
       delegate_to: localhost
       become: false
 
-# Phase 3 — restore prd fully before sandbox.
+# Phase 3 — prd
 - name: Wait for the prd cluster to be ready
   hosts: prd_k8s_controller
   gather_facts: false
@@ -112,7 +107,7 @@
     - name: Resume GitOps and wait for it to self-heal
       ansible.builtin.import_tasks: ../tasks/k8s_workload_start.yaml
 
-# Phase 4 — sandbox.
+# Phase 4 — sandbox
 - name: Wait for the sandbox cluster to be ready
   hosts: sandbox_k8s_controller
   gather_facts: false
