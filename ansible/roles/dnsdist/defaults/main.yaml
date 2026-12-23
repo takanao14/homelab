@@ -1,14 +1,12 @@
 ---
-# Frontend/web bind address; override per host if needed.
+# The frontend and web server share this bind address.
 dnsdist_server_addr: "{{ ansible_facts['default_ipv4'].address | default(ansible_host) }}"
 
 dnsdist_repo_base_url: "http://repo.powerdns.com/{{ ansible_facts['distribution'] | lower }}"
 dnsdist_repo_release: "{{ ansible_facts['distribution_release'] }}"
-# Release train; advance deliberately when support status changes.
 dnsdist_repo_channel: "dnsdist-21"
 dnsdist_repo_key_url: "https://repo.powerdns.com/FD380FBB-pub.asc"
-# APT trust-anchor checksum, verified 2026-07-31; also avoids repeat downloads.
-# Re-armouring requires a checksum update; key rotation changes the URL.
+# Shared with pdns_auth. Re-armouring changes the checksum and rotation changes the URL.
 dnsdist_repo_key_sha256: "efeb5b1451c76de1dac8eefaddba5af5549e8fd93484728744ea7b4923decae8"
 # Shared across release trains; the pin matches origin, not suite.
 dnsdist_repo_key_path: "/etc/apt/keyrings/powerdns-pub.asc"
@@ -17,7 +15,7 @@ dnsdist_repo_pin_path: "/etc/apt/preferences.d/powerdns"
 # Package account used to read config; resolve its primary group at runtime.
 dnsdist_service_user: "_dnsdist"
 
-# YAML ACL sequences; web ACL must include the Prometheus source.
+# The web ACL must include the Prometheus source.
 dnsdist_mgmt_acl:
   - "127.0.0.1/32"
   - "192.168.0.0/16"
@@ -36,7 +34,6 @@ dnsdist_internal_check_name: "ns1.home.butaco.net."
 # Per-host secret from host_vars/<hostname>.sops.yaml
 dnsdist_console_key: "{{ DNSDIST_CONSOLE_KEY }}"
 
-# Internal backends derived from secondary_auth_servers.
 dnsdist_internal_backends: >-
   {{ secondary_auth_servers
      | map('combine', {
@@ -75,7 +72,7 @@ dnsdist_standby_backends: >-
 
 dnsdist_default_backends: "{{ [dnsdist_preferred_backend] + dnsdist_standby_backends }}"
 
-# Data rendered directly by dnsdist.yml.j2. Enum types use PascalCase without suffixes.
+# Use PascalCase enum names without suffixes.
 # Query rule order is required: DnstapLog, SetNoRecurse, then terminal Pool.
 dnsdist_config:
   # Omit top-level ACL to retain upstream private-network defaults.
