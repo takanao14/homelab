@@ -1,5 +1,4 @@
-# Exists only so that Prometheus has a scrape endpoint; nothing routes traffic
-# to the bot.
+# Only Prometheus scrapes the bot. It receives no inbound Slack traffic.
 apiVersion: v1
 kind: Service
 metadata:

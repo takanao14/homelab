@@ -9,8 +9,7 @@ spec:
   groups:
     - name: slack-bot
       rules:
-        # The only signal that separates a disconnected bot from a working one:
-        # the process stays healthy and Ready either way.
+        # A disconnected bot can still pass readiness checks.
         - alert: SlackBotSocketDisconnected
           expr: slack_bot_socket_connected == 0
           for: {{ .Values.alerts.socketDisconnectedFor }}
