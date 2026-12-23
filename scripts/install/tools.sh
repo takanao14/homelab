@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install the homelab CLI toolchain in the selected scope:
-#
-#   local  (default)  per-user    -> $HOME/.local/share/mise     (no sudo)
-#   global            system-wide -> /usr/local/share/mise       (via sudo)
-#
 # Usage: tools.sh [local|global]
 
 MODE="${1:-local}"

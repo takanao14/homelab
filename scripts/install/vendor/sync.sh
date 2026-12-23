@@ -2,13 +2,6 @@
 set -euo pipefail
 
 # Sync dotfiles installers, the mise config and lockfile, and kitty defaults.
-#
-# Usage:
-#   sync.sh                     Sync vendored copies from their recorded SHA.
-#   sync.sh --check             Check vendored copies against their recorded revision.
-#   sync.sh --check --upstream  Check vendored copies against the latest main.
-#   sync.sh --upstream          Advance the pin to the latest main.
-#   REF=<sha|tag> sync.sh        Pin to a specific ref.
 
 REPO_PROVIDED="${REPO+x}"
 REPO="${REPO:-takanao14/dotfiles}"

@@ -1,14 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install kitty in the selected scope:
-#
-#   local  (default)  per-user    -> $HOME/.local/kitty.app      (no sudo)
-#   global            system-wide -> /usr/local/kitty.app         (via sudo)
-#
-# TOOL_MACHINE_PROFILE=desktop|server selects desktop components explicitly.
-# TOOL_FORCE_GUI_INSTALL=1 remains as a deprecated compatibility override.
-#
+# TOOL_MACHINE_PROFILE selects desktop components. TOOL_FORCE_GUI_INSTALL is deprecated.
 # Usage: terminal.sh [local|global]
 
 MODE="${1:-local}"
@@ -39,13 +32,11 @@ case "$MODE" in
     ;;
 esac
 
-# Forward the machine profile and legacy GUI-check bypass.
 [[ -v TOOL_MACHINE_PROFILE ]] && ENVS+=("TOOL_MACHINE_PROFILE=${TOOL_MACHINE_PROFILE}")
 [[ "${TOOL_FORCE_GUI_INSTALL:-}" == "1" ]] && ENVS+=("TOOL_FORCE_GUI_INSTALL=1")
 
 RUNNER=("${PRIV[@]}" "${ENVS[@]}" bash)
 
-# Use the vendored installer; refresh it with vendor/sync.sh.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Packer can override the separately staged vendor directory.
 VENDOR_DIR="${VENDOR_DIR:-${SCRIPT_DIR}/vendor}"
