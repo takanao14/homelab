@@ -1,7 +1,6 @@
 ---
-# Rotate the self-signed LDAPS certificate and redeploy it to every client that
-# pins it. Each client rejects LDAPS from the lldap restart until its own play
-# runs, so keep these in one run. Commit roles/sssd/files/lldap-server.pem after.
+# Rotate and redeploy in one run. Clients reject LDAPS until they receive the new certificate.
+# Commit roles/sssd/files/lldap-server.pem afterward.
 - name: Rotate the LLDAP certificate
   import_playbook: ../services/lldap.yaml
   vars:

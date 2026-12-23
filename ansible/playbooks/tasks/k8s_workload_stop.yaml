@@ -1,5 +1,4 @@
 ---
-# Scale applications to zero for graceful shutdown.
 - name: List namespaces that carry scalable workloads
   ansible.builtin.command:
     argv:
@@ -58,8 +57,7 @@
       {{ k8s_shutdown_workloads.results | map(attribute='stdout_lines')
          | flatten | reject('equalto', '') | list }}
 
-# Restore relies on Argo CD self-heal (ADR-0036), not a recorded replica
-# count, so stopping GitOps needs no snapshot step first.
+# Argo CD self-heal restores replica counts from Git (ADR-0036).
 - name: Get current GitOps controller replica count
   ansible.builtin.command:
     argv:

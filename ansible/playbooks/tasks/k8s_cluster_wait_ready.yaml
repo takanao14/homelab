@@ -1,5 +1,4 @@
 ---
-# Wait until every node is registered and Ready; API startup failures are retried.
 
 - name: Wait for every node to report Ready
   ansible.builtin.command:
