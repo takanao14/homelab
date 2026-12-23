@@ -2,8 +2,7 @@
 #
 # HTTP MCP headers helper for .mcp.json and .codex/config.toml.
 #
-# Credentials:
-#   - The token is emitted only through the printf builtin, never argv.
+# Emit the token with the printf builtin to keep it out of process arguments.
 #
 set -euo pipefail
 

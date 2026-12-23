@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-#
-# NetBox MCP stdio launcher. Shared setup lives in lib/mcp-launcher.sh.
-#
-# Credentials (NETBOX_URL, NETBOX_TOKEN):
-#   - Use exported values, otherwise load the SOPS-encrypted environment.
-#
-# Image reference:
-#   - Pinned with upstream uv.lock and tracked by Renovate.
-#   - Fully qualified for Podman short-name compatibility.
-#
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,6 +21,7 @@ runtime="$(mcp_resolve_container_runtime "${NETBOX_MCP_RUNTIME:-}")" || exit $?
 
 export NETBOX_URL NETBOX_TOKEN VERIFY_SSL ENABLE_PLUGIN_DISCOVERY
 
+# Fully qualified image names avoid Podman registry selection prompts.
 # renovate: datasource=docker depName=netboxlabs/netbox-mcp-server
 netbox_mcp_version="${NETBOX_MCP_VERSION:-1.6.0}"
 

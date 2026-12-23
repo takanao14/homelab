@@ -3,8 +3,7 @@
 # stdio bridge to cluster-hosted HTTP MCP for clients that cannot run the
 # .mcp.json header helper. Requires mcp-proxy (brew install mcp-proxy).
 #
-# Credentials:
-#   - The caller token reaches mcp-proxy only as API_ACCESS_TOKEN, never argv.
+# Pass the caller token through API_ACCESS_TOKEN to keep it out of process arguments.
 #
 set -euo pipefail
 
