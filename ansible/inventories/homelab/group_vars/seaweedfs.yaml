@@ -5,6 +5,9 @@ seaweedfs_public_buckets:
   - firmware
   - cloud-images
 
+seaweedfs_firewall_extra_tcp_ports:
+  - 9100  # node_exporter
+
 seaweedfs_s3_extra_identities:
   - name: imagebuilder
     access_key: "{{ seaweedfs_imagebuilder_access_key }}"

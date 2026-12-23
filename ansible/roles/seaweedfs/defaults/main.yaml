@@ -17,6 +17,13 @@ seaweedfs_bind_ip: "0.0.0.0"
 seaweedfs_master_port: 9333
 seaweedfs_s3_port: 8333
 
+# Inbound TCP allowlist; all other ports are reachable only from the host itself.
+seaweedfs_firewall_extra_tcp_ports: []
+seaweedfs_firewall_tcp_ports: >-
+  {{ [ansible_port | default(22), seaweedfs_s3_port]
+     + ([seaweedfs_admin_port] if seaweedfs_admin_enabled | bool else [])
+     + seaweedfs_firewall_extra_tcp_ports }}
+
 # Small volumes fit multiple bucket collections; max=0 sizes count to free space.
 seaweedfs_volume_size_limit_mb: 1024
 seaweedfs_volume_max: 0
