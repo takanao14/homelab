@@ -54,7 +54,6 @@ sssd_sudoers_file: /etc/sudoers.d/60-lab-linux-admins
 sssd_offline_credentials_expiration: 2
 
 # Limit how long stale group membership can affect sudo authorization.
-# The role clears existing entries when the SSSD configuration changes.
 sssd_entry_cache_timeout: 600
 sssd_home_dir_template: /home/%u
 sssd_default_shell: /bin/bash

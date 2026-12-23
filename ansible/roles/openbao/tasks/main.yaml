@@ -1,6 +1,5 @@
 ---
 - name: Download repository configuration
-  # see https://openbao.org/downloads/
   become: true
   ansible.builtin.copy:
     src: openbao.sources
@@ -14,8 +13,7 @@
     manager: auto
   check_mode: false
 
-# Only a fresh install picks the version here; upgrade.yaml owns every later change,
-# because it snapshots Raft first.
+# Use upgrade.yaml for subsequent version changes so Raft is snapshotted first.
 - name: Install the reviewed OpenBao version on a fresh host
   when: "'openbao' not in ansible_facts.packages"
   block:

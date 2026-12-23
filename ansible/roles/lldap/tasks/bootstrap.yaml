@@ -22,8 +22,7 @@
   register: lldap_existing_users
   no_log: true
 
-# bootstrap.sh only inserts attributes, so emptying ssh_public_keys would leave
-# the old keys in LLDAP and SSH login working.
+# bootstrap.sh only inserts attributes. Empty ssh_public_keys would leave old keys valid.
 - name: Remove SSH keys that are no longer declared
   ansible.builtin.uri:
     url: "http://127.0.0.1:{{ lldap_http_port }}/api/graphql"
@@ -73,9 +72,8 @@
     mode: '0700'
   loop: [user-schemas, group-schemas, group-configs, user-configs]
 
-# Passwords are rendered only for users that do not exist yet, so a password
-# changed in the LLDAP UI is never reset. The service accounts are the
-# exception: SSSD and Authelia hold the same values, so SOPS stays authoritative.
+# Set user passwords only on creation to preserve changes made in LLDAP.
+# SOPS controls the shared SSSD and Authelia service account passwords.
 - name: Render bootstrap configs
   become: true
   no_log: true
