@@ -4,6 +4,14 @@
   ansible.builtin.systemd:
     daemon_reload: true
 
+- name: Apply SeaweedFS firewall
+  become: true
+  ansible.builtin.systemd:
+    name: seaweedfs-firewall
+    state: reloaded
+    daemon_reload: true
+  when: not ansible_check_mode
+
 - name: Restart seaweedfs
   become: true
   ansible.builtin.service:

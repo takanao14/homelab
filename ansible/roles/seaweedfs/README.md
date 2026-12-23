@@ -16,6 +16,9 @@ for a single-node homelab backend.
 - Downloads the pinned `weed` binary from GitHub releases.
 - Deploys the S3 identity config (`/etc/seaweedfs/s3.json`) and a systemd unit.
 - Creates configured public download buckets.
+- Restricts inbound TCP to SSH, S3, the admin UI, and configured extra ports.
+  The filer, master, and volume ports bypass S3 bucket permissions without
+  authentication, so they are reachable only from the host itself.
 
 ## Variables
 
@@ -48,6 +51,7 @@ for a single-node homelab backend.
 | `seaweedfs_bind_ip` | `0.0.0.0` | Interface the services bind to |
 | `seaweedfs_master_port` | `9333` | Master port (used by the admin UI) |
 | `seaweedfs_s3_port` | `8333` | S3 gateway port |
+| `seaweedfs_firewall_extra_tcp_ports` | `[]` | Inbound TCP ports allowed besides SSH, S3, and the admin UI |
 | `seaweedfs_volume_size_limit_mb` | `1024` | Per-volume size limit (small so volumes fit a small disk) |
 | `seaweedfs_volume_max` | `0` | Max volumes per server (`0` = auto from free disk) |
 | `seaweedfs_s3_identity_name` | `terraform` | Name of the default (Admin) S3 identity in `s3.json` |
@@ -156,8 +160,8 @@ not disk loss. Preserve any download objects that cannot be rebuilt elsewhere.
   The role passes the password through `WEED_ADMIN_PASSWORD` in the environment
   file to keep it out of process arguments. **If `seaweedfs_admin_password` is empty,
   the admin UI runs without authentication** — always set it.
-- **Status pages:** master UI on `:9333` (topology/volumes), filer file browser on
-  `:8888`.
+- **Status pages:** master UI on `:9333` (topology/volumes) and filer file browser
+  on `:8888`, through an SSH tunnel to the host's loopback address.
 - **CLI admin:** `weed shell` for advanced volume/maintenance operations.
 
 ## Usage
