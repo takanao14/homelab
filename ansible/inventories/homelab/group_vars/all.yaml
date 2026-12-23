@@ -18,7 +18,7 @@ package_upgrade_reboot_timeout: 300
 # Timeout aborts shutdown before the next tier.
 host_poweroff_timeout: 300
 
-# Allow for hypervisor firmware checks and guest startup.
+# Hypervisor firmware checks and guest startup can delay SSH availability.
 host_startup_timeout: 900
 
 # LLDAP, SSSD and Authelia share these settings. Separate lookup accounts
