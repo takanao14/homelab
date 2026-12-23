@@ -31,8 +31,8 @@ argocd/
 
 ## Initial Deployment
 
-Helmfile bootstraps Argo CD; App of Apps then takes ownership. Do not rerun
-`helmfile apply` after applying `root-apps.yaml`.
+Use Helmfile only for bootstrap. Once `root-apps.yaml` takes effect, Argo CD
+manages resources through server-side apply without Helm ownership metadata.
 
 ```bash
 # prd environment
@@ -75,9 +75,8 @@ kubectl -n argocd patch secret argocd-secret --type=json -p '[{"op":"remove","pa
 
 ### Changing values
 
-After bootstrap, commit and push values changes for `selfHeal` to apply.
-SSA-managed resources lack Helm ownership metadata, so do not rerun
-`helmfile apply`. The bootstrap Helm release version may lag behind Git.
+Commit and push values changes for Argo CD to reconcile. The bootstrap Helm
+release version may lag behind Git.
 
 ## Secrets Management
 
@@ -190,15 +189,14 @@ helm template k8s/argocd/apps -f k8s/argocd/<env>/apps-values.yaml
 
 ### Sync waves
 
-Keep sync waves in `apps/values.yaml` so every environment uses the same
-dependency order:
+`apps/values.yaml` defines the sync order for both environments.
 
 | Wave | Applications | Rationale |
 |------|--------------|-----------|
 | -2 | envoy-gateway-crds | Gateway API CRDs (sole owner) |
 | -1 | envoy-gateway | Controller after its CRDs |
 | 0 | cert-manager, eso, gateway | Foundation: CRDs, ClusterSecretStore, shared Gateway |
-| 1 | everything else | Consumers of wave 0 (ExternalSecrets, HTTPRoutes, issuers) |
+| 1 | cert-manager-config, Argo CD, monitoring and other consumers | ExternalSecrets, HTTPRoutes and issuers depend on wave 0 |
 | 2 | reloader | Watches ConfigMaps and Secrets created in wave 1 |
 
 The custom Application health check gates waves. Explicit retries handle failed
