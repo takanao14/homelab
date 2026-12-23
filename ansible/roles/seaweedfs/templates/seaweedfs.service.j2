@@ -2,8 +2,8 @@
 Description=SeaweedFS (all-in-one server with S3 gateway)
 Documentation=https://github.com/seaweedfs/seaweedfs/wiki
 Wants=network-online.target
-Requires=seaweedfs-firewall.service
-After=network-online.target seaweedfs-firewall.service
+Requires=nftables.service
+After=network-online.target nftables.service
 AssertFileIsExecutable={{ seaweedfs_binary }}
 
 [Service]

@@ -3,8 +3,7 @@ flush table inet seaweedfs
 table inet seaweedfs {
   chain input {
     type filter hook input priority filter; policy accept;
-    iifname "lo" accept
     # Allowlist new connections: SeaweedFS opens unauthenticated ports by default.
-    tcp flags & (syn | ack) == syn tcp dport != { {{ seaweedfs_firewall_tcp_ports | join(', ') }} } counter drop
+    iifname != "lo" tcp flags & (syn | ack) == syn tcp dport != { {{ seaweedfs_firewall_tcp_ports | join(', ') }} } counter drop
   }
 }

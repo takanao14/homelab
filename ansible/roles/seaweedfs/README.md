@@ -16,9 +16,11 @@ for a single-node homelab backend.
 - Downloads the pinned `weed` binary from GitHub releases.
 - Deploys the S3 identity config (`/etc/seaweedfs/s3.json`) and a systemd unit.
 - Creates configured public download buckets.
-- Restricts inbound TCP to SSH, S3, the admin UI, and configured extra ports.
-  The filer, master, and volume ports bypass S3 bucket permissions without
-  authentication, so they are reachable only from the host itself.
+- Restricts inbound TCP to SSH, S3, the admin UI (when enabled), and configured
+  extra ports. The filer, master, and volume ports bypass S3 bucket permissions
+  without authentication, so they are reachable only from the host itself.
+  `/etc/nftables.conf` includes the rules; stopping or restarting
+  `nftables.service` also stops or restarts `seaweedfs`.
 
 ## Variables
 
@@ -51,7 +53,7 @@ for a single-node homelab backend.
 | `seaweedfs_bind_ip` | `0.0.0.0` | Interface the services bind to |
 | `seaweedfs_master_port` | `9333` | Master port (used by the admin UI) |
 | `seaweedfs_s3_port` | `8333` | S3 gateway port |
-| `seaweedfs_firewall_extra_tcp_ports` | `[]` | Inbound TCP ports allowed besides SSH, S3, and the admin UI |
+| `seaweedfs_firewall_extra_tcp_ports` | `[]` | Inbound TCP ports allowed besides SSH, S3, and the enabled admin UI |
 | `seaweedfs_volume_size_limit_mb` | `1024` | Per-volume size limit (small so volumes fit a small disk) |
 | `seaweedfs_volume_max` | `0` | Max volumes per server (`0` = auto from free disk) |
 | `seaweedfs_s3_identity_name` | `terraform` | Name of the default (Admin) S3 identity in `s3.json` |
