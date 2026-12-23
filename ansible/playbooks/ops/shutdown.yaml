@@ -6,7 +6,8 @@
 # any_errors_fatal alone lets later plays run after a host becomes unreachable;
 # max_fail_percentage ends the whole run.
 
-- name: Record guest states
+# Phase 0 — read-only; `--tags preflight` runs nothing else
+- name: Check the Proxmox nodes before stopping anything
   hosts: proxmox_shutdown_order
   gather_facts: false
   any_errors_fatal: true
@@ -19,6 +20,51 @@
       ignore_unreachable: true
       any_errors_fatal: false
       tags: always
+
+    # Tags limit the expected guests to the phases selected for this run.
+    - name: Expect sandbox guests
+      ansible.builtin.set_fact:
+        shutdown_expected_guests: "{{ groups['sandbox_k8s'] }}"
+      tags: [preflight, k8s, sandbox]
+
+    - name: Expect prd guests
+      ansible.builtin.set_fact:
+        shutdown_expected_guests: "{{ shutdown_expected_guests | default([]) + groups['prd_k8s'] }}"
+      tags: [preflight, k8s, prd]
+
+    - name: Expect shared guests
+      ansible.builtin.set_fact:
+        shutdown_expected_guests: "{{ shutdown_expected_guests | default([]) + groups['guest_shutdown_order'] }}"
+      tags: [preflight, guests]
+
+    - name: Fail if a node is neither reachable nor confirmed off
+      ansible.builtin.assert:
+        that: >-
+          proxmox_guests is defined
+          or inventory_hostname in shutdown_confirmed_off | split(',')
+        fail_msg: >-
+          Cannot list the guests on {{ inventory_hostname }}. Restore access, or,
+          after confirming that the node is powered off, re-run with
+          -e shutdown_confirmed_off={{ inventory_hostname }} (comma-separated for
+          several hosts)
+        success_msg: Guests listed or node confirmed off
+      tags: [preflight, hypervisors]
+
+    - name: Fail if a running guest is not stopped by this run
+      ansible.builtin.assert:
+        that: shutdown_unexpected_guests | length == 0
+        fail_msg: >-
+          Running guests on {{ inventory_hostname }} that this run does not stop:
+          {{ shutdown_unexpected_guests | map('join', ' ') | join(', ') }}. Stop
+          them, include their phase, or add them to guest_shutdown_order or
+          shutdown_unmanaged_guests
+        success_msg: Every running guest is stopped by this run
+      vars:
+        shutdown_unexpected_guests: >-
+          {{ proxmox_guests | default([]) | rejectattr(2, 'equalto', 'stopped')
+             | rejectattr(1, 'in', shutdown_expected_guests | default([]) + shutdown_unmanaged_guests)
+             | list }}
+      tags: [preflight, hypervisors]
 
 # Phase 1 — sandbox
 - name: Stop application workloads on sandbox
@@ -219,10 +265,10 @@
       ansible.builtin.shell:
         cmd: |
           set -o pipefail
-          vmid=$(qm list | awk -v n="{{ item }}" '$2 == n {print $1}')
+          vmid=$(qm list | awk -v n="{{ item }}" '$2 == n {print $1}') || exit 1
           if [ -z "$vmid" ]; then
-            echo "no such guest: {{ item }}" >&2
-            exit 1
+            echo absent
+            exit 0
           fi
           if [ "$(qm status "$vmid" | awk '{print $2}')" != "running" ]; then
             echo already-stopped
@@ -234,22 +280,18 @@
       changed_when: shutdown_unmanaged.stdout == "stopped"
 
     # Reject guests missed by earlier phases before Proxmox chooses its own order.
-    - name: Check for running guests
-      become: true
-      ansible.builtin.shell:
-        cmd: |
-          set -o pipefail
-          { qm list; pct list; } 2>/dev/null | awk '$3 == "running" || $2 == "running"'
-      register: shutdown_running_guests
-      changed_when: false
+    - name: Refresh guest states
+      ansible.builtin.import_tasks: ../tasks/proxmox_guests_list.yaml
 
     - name: Fail if guests are still running
       ansible.builtin.assert:
-        that: shutdown_running_guests.stdout | trim | length == 0
+        that: shutdown_running_guests | length == 0
         fail_msg: >-
           Guests are still running on {{ inventory_hostname }}:
-          {{ shutdown_running_guests.stdout }}
+          {{ shutdown_running_guests | map('join', ' ') | join(', ') }}
         success_msg: No guests running
+      vars:
+        shutdown_running_guests: "{{ proxmox_guests | rejectattr(2, 'equalto', 'stopped') | list }}"
 
     - name: Power off the hypervisor
       ansible.builtin.import_tasks: ../tasks/host_poweroff.yaml
