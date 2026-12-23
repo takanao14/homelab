@@ -83,7 +83,6 @@ func buildSyslog() (*dashboardv2.Dashboard, error) {
 		DatasourceVariable(lokiDatasourceVariable()).
 		QueryVariable(dashboardv2.NewQueryVariableBuilder("host").
 			Label("Host").
-			// Scope host options to streams carrying severity.
 			Query(lokiVariableQuery(`label_values({severity=~".+"}, host)`)).
 			Refresh(dashboardv2.VariableRefreshOnTimeRangeChanged).
 			Sort(dashboardv2.VariableSortAlphabeticalAsc).
@@ -205,7 +204,6 @@ func buildSyslog() (*dashboardv2.Dashboard, error) {
 			FillOpacity(10).
 			SpanNulls(common.BoolOrFloat64{Bool: new(true)}).
 			Stacking(common.NewStackingConfigBuilder().Mode(common.StackingModeNormal)).
-			// Semantic coloring; covers both numeric and text severity values.
 			Override(dashboardv2.MatcherConfig{Id: "byRegexp", Options: "/^(emerg|alert|crit|err|error|[0-3])$/"}, []dashboardv2.DynamicConfigValue{
 				{Id: "color", Value: map[string]any{"mode": "fixed", "fixedColor": "red"}},
 			}).

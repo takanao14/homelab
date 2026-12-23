@@ -23,7 +23,6 @@ const (
 	dnsLogsPanelDNSQueryLogs             = 11
 )
 
-// buildDnsLogs covers dnscollector/dnsdist JSON logs in Loki.
 // Use $__auto with a one-minute floor for zoom-dependent windows. Add zero
 // baselines from unfiltered selectors because quiet LogQL series disappear.
 // Fixed windows remain only where the panel explicitly reports that period.
@@ -227,8 +226,7 @@ func buildDnsLogs() (*dashboardv2.Dashboard, error) {
 				Limit(10))).
 		Data(dashboardv2.NewQueryGroupBuilder().
 			Target(dashboardv2.NewTargetBuilder().Query(lokiQuery().
-				// Keep rankings unfiltered: hardcoded noise lists hid real suffix errors
-				// while missing newer benign categories. Drop only empty qnames.
+				// Exclude only empty qnames so noise filters cannot hide suffix errors.
 				Expr(`sort_desc(topk(10, sum by (dns_qname) (count_over_time(`+nxdomainJSON+` | dns_qname != "" [$__range]))))`).
 				Instant(true).
 				Range(false).

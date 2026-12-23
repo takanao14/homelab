@@ -21,9 +21,7 @@ const (
 	openbaoPanelTokensIdentityEntities           = 11
 )
 
-// buildOpenbaoOverview covers external OpenBao health, requests, Raft, leases,
-// and tokens. Vault-compatible metrics retain the vault_* prefix and use their
-// own Raft cluster label, so panels filter only by scrape job. Latency is ms.
+// OpenBao uses vault_* metrics and a Raft-specific cluster label. Filter by scrape job.
 func buildOpenbaoOverview() (*dashboardv2.Dashboard, error) {
 	const (
 		elementScrapeTarget                     = "scrape-target"
@@ -54,7 +52,6 @@ func buildOpenbaoOverview() (*dashboardv2.Dashboard, error) {
 	// for real summary samples. Longer quiet periods remain visible.
 	spanMillis := float64(15 * 60 * 1000)
 
-	// downThresholds colors boolean up/unsealed/active stats: red for 0, green for 1.
 	downThresholds := dashboardv2.NewThresholdsConfigBuilder().
 		Mode(dashboardv2.ThresholdsModeAbsolute).
 		Steps([]dashboardv2.Threshold{

@@ -24,8 +24,6 @@ const (
 	argocdPanelGitRequestDurationP95  = 12
 )
 
-// buildArgocdOverview covers application health, sync activity, reconciliation,
-// and repo-server performance from per-component ServiceMonitors.
 func buildArgocdOverview() (*dashboardv2.Dashboard, error) {
 	const (
 		elementAppsNotHealthy         = "apps-not-healthy"
@@ -103,7 +101,6 @@ func buildArgocdOverview() (*dashboardv2.Dashboard, error) {
 				Expr(`ceil(sum(increase(argocd_app_sync_total{`+clusterFilter+`,phase=~"Error|Failed"}[1h]))) or vector(0)`).
 				LegendFormat("Failures")))))
 
-	// Second line covers Argo CD dependency reachability.
 	d.Panel(elementClusterConnectionsDown, dashboardv2.NewPanelBuilder().
 		Id(argocdPanelClusterConnectionsDown).
 		Title("Cluster Connections Down").
@@ -219,7 +216,6 @@ func buildArgocdOverview() (*dashboardv2.Dashboard, error) {
 		Visualization(timeseries.NewVisualizationV2Builder().
 			Unit("short").
 			DrawStyle(common.GraphDrawStyleBars).
-			// Fill bars solid rather than applying line-area opacity.
 			FillOpacity(100).
 			GradientMode(common.GraphGradientModeHue).
 			Stacking(common.NewStackingConfigBuilder().Mode(common.StackingModeNormal)).

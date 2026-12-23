@@ -20,8 +20,6 @@ const (
 	certManagerPanelDaysUntilExpiry        = 8
 )
 
-// buildCertManagerOverview covers certificate and issuer health; expiry jumps
-// upward after successful renewal.
 func buildCertManagerOverview() (*dashboardv2.Dashboard, error) {
 	const (
 		elementScrapeTarget           = "scrape-target"
@@ -309,7 +307,6 @@ func buildCertManagerOverview() (*dashboardv2.Dashboard, error) {
 		Row(dashboardv2.NewRowBuilder().Title("Errors").AutoGridLayout(statGrid(2).
 			WithItem(elementSyncErrors1h).
 			WithItem(elementACMEErrors))).
-		// Keep certificate and issuer tables adjacent with room for dense columns.
 		Row(dashboardv2.NewRowBuilder().Title("Certificates & Issuers").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementCertificateStatus).
 			WithItem(elementClusterIssuerStatus))).

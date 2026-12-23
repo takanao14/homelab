@@ -56,8 +56,7 @@ const (
 	dnsPanelExternalDnsRecords              = 43
 )
 
-// buildDnsOverview covers DNS infrastructure. Scrape configs relabel
-// dnsdist and pdns-auth instances to hostnames.
+// Scrape configs relabel dnsdist and pdns-auth instances to hostnames.
 func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 	const (
 		elementDnsdistQPS                      = "dnsdist-qps"
@@ -118,7 +117,6 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 	tooltipAll := defaultTooltip()
 	legend := defaultLegend()
 
-	// zeroLine draws a solid reference line at y=0 for bidirectional rate panels.
 	zeroLineThresholds := zeroLineThresholds()
 	zeroLineStyle := zeroLineStyle()
 
@@ -254,7 +252,6 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 			Legend(legend).
 			FillOpacity(10).
 			Stacking(common.NewStackingConfigBuilder().Mode(common.StackingModeNormal)).
-			// Semantic coloring: OK=Green, Warning=Yellow, Error=Red, Refused=Orange
 			Override(dashboardv2.MatcherConfig{Id: "byName", Options: "NOERROR"}, []dashboardv2.DynamicConfigValue{
 				{Id: "color", Value: map[string]any{"mode": "fixed", "fixedColor": "green"}},
 			}).
@@ -289,7 +286,6 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 			Tooltip(tooltipAll).
 			Legend(legend).
 			Thresholds(latencyThresholds).
-			// Visual differentiation: emphasize avg100 (short-term) and de-emphasize avg1000 (long-term trend).
 			Override(dashboardv2.MatcherConfig{
 				Id:      "byRegexp",
 				Options: ".*avg1000.*",
@@ -470,7 +466,6 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 				Expr(`histogram_quantile(0.99, sum by (instance, le) (rate(resolver_response_latency_bucket{`+resolver+`}[$__rate_interval])))`).
 				LegendFormat("{{instance}} p99")))))
 
-	// Place cache occupancy beside memory because both show resource exhaustion.
 	d.Panel(elementResolverCacheUsage, dashboardv2.NewPanelBuilder().
 		Id(dnsPanelResolverCacheUsage).
 		Title("Resolver Cache Usage").
@@ -648,7 +643,6 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 			Legend(legend).
 			FillOpacity(10).
 			Stacking(common.NewStackingConfigBuilder().Mode(common.StackingModeNormal)).
-			// Semantic coloring: OK=Green, Warning=Yellow, Error=Red, Refused=Orange
 			Override(dashboardv2.MatcherConfig{Id: "byName", Options: "NOERROR"}, []dashboardv2.DynamicConfigValue{
 				{Id: "color", Value: map[string]any{"mode": "fixed", "fixedColor": "green"}},
 			}).

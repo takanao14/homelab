@@ -3,7 +3,6 @@ CHART_DASHBOARDS_DIR := ../charts/dashboards/dashboards
 # Prefer real Docker Compose, then podman-compose. Exclude the podman-docker shim
 # and delegated `podman compose` providers; set COMPOSE to use one explicitly.
 # Recursive expansion limits probing to Compose targets.
-# Override with: make dev COMPOSE=podman-compose
 COMPOSE ?= $(shell \
 	if command -v docker >/dev/null 2>&1 \
 		&& ! docker --version 2>/dev/null | grep -qi podman \

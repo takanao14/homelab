@@ -25,7 +25,6 @@ const (
 	uptimePanelDNSResponseTime          = 13
 )
 
-// buildUptime covers blackbox ICMP and DNS probe success.
 // ScrapeConfig jobs use scrapeConfig/<namespace>/<name>.
 func buildUptime() (*dashboardv2.Dashboard, error) {
 	const (
@@ -131,7 +130,6 @@ func buildUptime() (*dashboardv2.Dashboard, error) {
 				Expr(`avg(avg_over_time(probe_success{`+icmpJob+`}[$__range])) * 100`).
 				LegendFormat("availability")))))
 
-	// Give ICMP and DNS symmetric range availability and current-down tiles.
 	d.Panel(elementDNSAvailabilityRange, dashboardv2.NewPanelBuilder().
 		Id(uptimePanelDNSAvailabilityRange).
 		Title("DNS Availability (range)").

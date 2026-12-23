@@ -55,8 +55,7 @@ const (
 	k8sControlPlanePanelPodsUsedVsAllocatable            = 41
 )
 
-// buildK8sControlPlaneOverview complements workload views with control-plane
-// and DNS health. Trends use $__rate_interval; named 5m/1h KPIs stay fixed.
+// Trend panels use $__rate_interval. Five-minute and hourly KPIs use fixed windows.
 func buildK8sControlPlaneOverview() (*dashboardv2.Dashboard, error) {
 	const (
 		elementAPI5xx5m                         = "api-5xx-5m"
@@ -772,7 +771,6 @@ func buildK8sControlPlaneOverview() (*dashboardv2.Dashboard, error) {
 				LegendFormat("{{cluster}}")))))
 
 	built, err := d.RowsLayout(dashboardv2.NewRowsBuilder().
-		// Nine zero-is-healthy counters form three concern-based rows of three.
 		Row(dashboardv2.NewRowBuilder().Title("Summary").AutoGridLayout(statGrid(4).
 			WithItem(elementAPI5xx5m).
 			WithItem(elementAPI4295m).
@@ -829,8 +827,6 @@ func buildK8sControlPlaneOverview() (*dashboardv2.Dashboard, error) {
 			WithItem(elementWorkqueueWorkDurationP99))).
 		Row(dashboardv2.NewRowBuilder().Title("Workqueue Retries").AutoGridLayout(chartGrid().
 			WithItem(elementWorkqueueRetries))).
-		// Use radial gauges for single bounded cluster percentages; bar gauges are
-		// reserved for ranked multi-item panels.
 		Row(dashboardv2.NewRowBuilder().Title("Capacity").AutoGridLayout(chartGrid().
 			WithItem(elementCPURequestedVsAllocatable).
 			WithItem(elementMemoryRequestedVsAllocatable))).

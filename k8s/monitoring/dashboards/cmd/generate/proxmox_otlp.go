@@ -31,8 +31,7 @@ const (
 	proxmoxOtlpPanelGuestIOPressurePSISome  = 21
 )
 
-// buildProxmoxOtlpOverview covers PVE 9 native OTLP node, guest, and storage
-// metrics. OTLP emits running guests only and already carries usable labels.
+// Proxmox OTLP reports only running guests.
 func buildProxmoxOtlpOverview() (*dashboardv2.Dashboard, error) {
 	const (
 		elementRunningVMs              = "running-vms"
@@ -70,7 +69,6 @@ func buildProxmoxOtlpOverview() (*dashboardv2.Dashboard, error) {
 	tooltipSingle := common.NewVizTooltipOptionsBuilder().Mode(common.TooltipDisplayModeSingle)
 	legend := defaultLegend()
 
-	// zeroLine draws a solid reference line at y=0 for bidirectional I/O panels.
 	zeroLineThresholds := zeroLineThresholds()
 	zeroLineStyle := zeroLineStyle()
 
@@ -319,7 +317,6 @@ func buildProxmoxOtlpOverview() (*dashboardv2.Dashboard, error) {
 		Title("Node Load Average per CPU").
 		Description("Run-queue length divided by the node's CPU count, so 100% is a saturated node whatever its size. The hosts here run from 6 to 16 CPUs, which is why the raw averages are not comparable between them.").
 		Visualization(timeseries.NewVisualizationV2Builder().
-			// Match normalized load percentage across node dashboards.
 			Unit("percentunit").
 			Min(0).
 			Tooltip(tooltipSingle).

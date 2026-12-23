@@ -26,8 +26,7 @@ const (
 	ciliumPanelHubbleFlowsByType              = 15
 )
 
-// buildCiliumOverview covers Cilium health, drops, policy, BPF maps, endpoints,
-// and Hubble. Trends use $__rate_interval; named five-minute KPIs stay fixed.
+// Trend panels use $__rate_interval. Five-minute KPIs use fixed windows.
 func buildCiliumOverview() (*dashboardv2.Dashboard, error) {
 	const (
 		elementEndpointsNotReady              = "endpoints-not-ready"
@@ -49,8 +48,7 @@ func buildCiliumOverview() (*dashboardv2.Dashboard, error) {
 
 	const clusterFilter = `cluster=~"$cluster"`
 
-	// Render dominant benign unsupported-L3 drops grey and policy denials red
-	// so operationally relevant drops stand out.
+	// Grey out frequent unsupported-L3 drops so policy denials stand out in red.
 	const benignDropColor = "#808080"
 
 	tooltipAll := defaultTooltip()
