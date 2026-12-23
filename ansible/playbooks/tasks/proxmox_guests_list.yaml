@@ -1,0 +1,18 @@
+---
+- name: List guests and their states
+  become: true
+  ansible.builtin.shell:
+    cmd: |
+      set -o pipefail
+      vms=$(qm list) || exit 1
+      containers=$(pct list) || exit 1
+      echo "$vms" | awk 'NR > 1 {print $1, $2, $(NF-3)}'
+      echo "$containers" | awk 'NR > 1 {print $1, $NF, $2}'
+  register: proxmox_guests_listed
+  changed_when: false
+
+# Each entry is [vmid, name, status].
+- name: Record guest states
+  ansible.builtin.set_fact:
+    proxmox_guests: "{{ proxmox_guests_listed.stdout_lines | map('split') | list }}"
+  when: proxmox_guests_listed is not unreachable
