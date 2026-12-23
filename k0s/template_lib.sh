@@ -13,7 +13,7 @@ export GREEN='\033[0;32m'
 export YELLOW='\033[1;33m'
 export NC='\033[0m'
 
-# Shared SSH identity for k0sctl and direct reboot calls; caller-overridable.
+# Use the same SSH key for k0sctl and post-reset reboots.
 export K0S_SSH_KEY_PATH="${K0S_SSH_KEY_PATH:-$HOME/.ssh/id_ed25519}"
 
 # Keep stdout machine-readable by logging to stderr.
@@ -550,8 +550,7 @@ wait_for_reboot() {
     done
 }
 
-# Reboot all nodes after reset to clear Cilium, nftables and kubelet residue.
-# Trigger all first for parallel boot; the cluster no longer exists (ADR-0032).
+# After reset, nodes can reboot in parallel to clear residual network and mount state (ADR-0032).
 reboot_nodes() {
     local timeout="${1:-600}"
     local addr boot_id i failed=""
@@ -577,12 +576,11 @@ reboot_nodes() {
             "sudo systemd-run --on-active=3 --timer-property=AccuracySec=100ms systemctl reboot"; then
             log_error "Failed to trigger a reboot on $addr"
             failed+="${failed:+ }$addr"
-            # Skip wait when reboot dispatch failed and cleared the boot ID.
+            # An empty boot ID excludes this node from the wait loop.
             boot_ids[i]=""
         fi
     done
 
-    # Collect all wait failures instead of stopping at the first.
     for i in "${!addr_list[@]}"; do
         [[ -n "${boot_ids[i]}" ]] || continue
         addr="${addr_list[i]}"

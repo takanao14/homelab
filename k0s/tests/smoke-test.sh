@@ -61,7 +61,6 @@ get_job_log() {
 
 info "=== Smoke Test ==="
 
-# Apply jobs only after their base resources are ready.
 kubectl apply -f "$SCRIPT_DIR/l2lb.yaml"
 kubectl apply -f "$SCRIPT_DIR/pvc.yaml"
 kubectl apply -f "$SCRIPT_DIR/netpol.yaml"
@@ -113,7 +112,7 @@ else
     fail "NetworkPolicy: allowed client could not reach server"
 fi
 
-# backoffLimit: 0 ensures the Job fails immediately when the pod times out.
+# With backoffLimit: 0 the denied connection times out without another pod attempt.
 if wait_job_failed "smoke-netpol-denied" "smoke-test" 30; then
     pass "NetworkPolicy: denied client (role=client-denied) was blocked"
 else

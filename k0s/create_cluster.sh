@@ -1,9 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-# k0s cluster management entry point.
-# Usage: ./create_cluster.sh <prd|sandbox> <command>
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck source=/dev/null
@@ -23,7 +20,6 @@ _ENV_HELMFILE="$SCRIPT_DIR/helmfile.$ENV_TARGET.yaml.gotmpl"
 HELMFILE_FILE="$( [[ -f "$_ENV_HELMFILE" ]] && echo "$_ENV_HELMFILE" || echo "$SCRIPT_DIR/helmfile.yaml.gotmpl" )"
 KUBECONFIG_OUT="$HOME/.kube/$ENV_TARGET.yaml"
 
-# Environments are discovered from env/<name>.sh.
 if [[ ! -f "$ENV_FILE" ]]; then
     log_error "Unknown environment: '$ENV_TARGET' (env file not found: $ENV_FILE)"
     usage
