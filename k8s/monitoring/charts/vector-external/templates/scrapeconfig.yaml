@@ -15,7 +15,6 @@ metadata:
   labels:
     release: prometheus
 spec:
-  # Service VMs are LAN targets and do not inherit the prd cluster label.
   scrapeClass: external
   staticConfigs:
     {{- range $targets }}

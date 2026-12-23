@@ -6,7 +6,6 @@ metadata:
   labels:
     release: prometheus
 spec:
-  # Keep external probes outside the prd cluster label.
   scrapeClass: external
   metricsPath: /probe
   params:

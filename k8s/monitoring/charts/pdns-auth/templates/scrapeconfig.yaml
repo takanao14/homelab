@@ -6,7 +6,6 @@ metadata:
   labels:
     release: prometheus
 spec:
-  # Keep external hosts outside the prd cluster label.
   scrapeClass: external
   staticConfigs:
     {{- range .Values.targets }}
@@ -15,7 +14,6 @@ spec:
         __tmp_name: {{ .name | quote }}
     {{- end }}
   relabelings:
-    # Name IP-based scrapes.
     - action: replace
       sourceLabels: [__tmp_name]
       targetLabel: instance

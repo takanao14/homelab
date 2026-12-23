@@ -7,7 +7,6 @@ metadata:
   labels:
     release: prometheus
 spec:
-  # External probe targets: opt out of the default cluster-prd scrape class.
   scrapeClass: external
   metricsPath: /probe
   staticConfigs:
