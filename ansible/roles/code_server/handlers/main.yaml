@@ -9,3 +9,12 @@
   ansible.builtin.service:
     name: "code-server@{{ code_server_user }}"
     state: restarted
+  # The next handler restarts this instance when it is outdated.
+  when: ('code-server@' ~ code_server_user ~ '.service') not in code_server_stale_units
+
+- name: Restart outdated code-server instances
+  become: true
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: restarted
+  loop: "{{ code_server_stale_units }}"

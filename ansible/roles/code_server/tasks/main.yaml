@@ -35,6 +35,19 @@
     state: present
   notify: Restart code-server
 
+# Instances share the package, and an earlier run may have stopped before its restart.
+- name: Find code-server instances running a replaced executable
+  ansible.builtin.include_role:
+    name: stale_services
+  vars:
+    stale_services_pattern: "code-server@*.service"
+
+- name: Request restarts of the outdated code-server instances
+  ansible.builtin.set_fact:
+    code_server_stale_units: "{{ stale_services_units }}"
+  changed_when: stale_services_units | length > 0
+  notify: Restart outdated code-server instances
+
 - name: Ensure homelab version marker directory exists
   become: true
   ansible.builtin.file:
