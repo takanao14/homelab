@@ -37,3 +37,6 @@ database service. The database and repositories live under `forgejo_home`.
 ## Usage
 
 Run [playbooks/services/forgejo.yaml](../../playbooks/services/forgejo.yaml).
+
+Self-registration is disabled. Administrators add users in Site Administration;
+on a new instance, create the first one with `forgejo admin user create --admin`.
