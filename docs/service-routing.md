@@ -1,23 +1,20 @@
 # Service Routing
 
-How a browser request reaches each homelab service. There are three ingress
-paths and they do not overlap: the zone in the hostname tells you which one is
-in play.
+The hostname, protocol and port determine how a request reaches a service.
 
 | Zone | Ingress | TLS |
 |---|---|---|
-| `*.home.butaco.net` | Caddy on `caddy1` (LXC, node2) | Let's Encrypt, ACME DNS-01 via Cloudflare |
+| `*.home.butaco.net` on HTTPS port 443 | Caddy on `caddy1` (LXC, node2) | Let's Encrypt, ACME DNS-01 via Cloudflare |
 | `*.prd.butaco.net` | Envoy Gateway (`shared-gateway-envoy`, prd cluster) | cert-manager wildcard certificate |
 | `*.sandbox.butaco.net` | Envoy Gateway (sandbox cluster) | none — HTTP only (ADR-0010) |
 | everything else | direct to the device | device-local certificate, or plain HTTP |
 
-Caddy has no web UI: its configuration is generated from
+Ansible generates the Caddy configuration from
 `caddy_upstreams` / `caddy_redirects` in
 [`group_vars/caddy.yaml`](../ansible/inventories/homelab/group_vars/caddy.yaml)
-through [`Caddyfile.j2`](../ansible/roles/caddy/templates/Caddyfile.j2). This
-document and [`scripts/check-proxy-routes.sh`](../scripts/check-proxy-routes.sh)
-are the substitute for one — the script fails CI when a Caddy site and its
-Homepage tile drift apart.
+through [`Caddyfile.j2`](../ansible/roles/caddy/templates/Caddyfile.j2). CI runs
+[`check-proxy-routes.sh`](../scripts/check-proxy-routes.sh) to compare Caddy
+sites with Homepage tiles, except for sites listed in `UNLISTED_HOSTS`.
 
 ## Ingress paths
 
@@ -44,9 +41,7 @@ flowchart LR
 
 ## Caddy sites
 
-Backends are written as inventory host names; the addresses come from
-[`hosts.yaml`](../ansible/inventories/homelab/hosts.yaml) and are not repeated
-here.
+Managed backends use inventory names from [`hosts.yaml`](../ansible/inventories/homelab/hosts.yaml).
 
 | Hostname | Backend | Notes |
 |---|---|---|
@@ -65,13 +60,14 @@ here.
 | `s3.home.butaco.net` | `seaweedfs1:8333` | S3 API — no UI, deliberately absent from the dashboard |
 | `seaweedfs.home.butaco.net` | `seaweedfs1:23646` | SeaweedFS console |
 | `meshcentral.home.butaco.net` | `rpi4:8443` | Out-of-band management (ADR-0025) |
-| `vscode.home.butaco.net` | `192.168.20.21:8080` | code-server on `toolbox1` (ADR-0031) |
-| `openclaw.home.butaco.net` | `192.168.20.23:18789` | OpenClaw on `openclaw1` (ADR-0063) |
+| `vscode.home.butaco.net` | `toolbox1:8080` | code-server on `toolbox1` (ADR-0031) |
+| `vscode-agent.home.butaco.net` | `toolbox1:8082` | Dedicated agent editor (ADR-0091), excluded from Homepage |
+| `openclaw.home.butaco.net` | `openclaw1:18789` | OpenClaw on `openclaw1` (ADR-0063) |
 | `hermes.home.butaco.net` | `hermes1:9119` | Hermes dashboard |
 
 ## Not behind Caddy
 
-These are reached directly and will never appear in `caddy_upstreams`:
+These services bypass Caddy:
 
 - **Proxmox VE** (`pve`, `node1`–`node5`) on `:8006`. The explicit port is what
   marks them as direct in `check-proxy-routes.sh`.
@@ -84,11 +80,10 @@ These are reached directly and will never appear in `caddy_upstreams`:
 
 1. Add the site to `caddy_upstreams` in
    `ansible/inventories/homelab/group_vars/caddy.yaml`.
-2. Add the matching tile to
+2. For sites outside `UNLISTED_HOSTS`, add the matching tile to
    `k8s/homepage/chart/config/services.yaml`, and bump the group's `columns` in
    `settings.yaml` if the row no longer fits.
-3. Run `./scripts/check-proxy-routes.sh` — it fails on a site with no tile, and
-   on a tile pointing at a host Caddy does not serve.
+3. Run `./scripts/check-proxy-routes.sh` to verify the mapping.
 4. Apply Caddy's side. The playbook's `sync_dns` play derives the
    `home.butaco.net` A record from the same list, so no manual DNS work is
    needed:

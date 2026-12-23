@@ -157,8 +157,8 @@ Checks Caddy sites and Homepage links in both directions: every UI site needs a
 tile, and every HTTPS `home.butaco.net` tile without a port needs a Caddy site.
 
 Explicit-port and plain-HTTP links bypass Caddy and are skipped. `UNLISTED_HOSTS`
-lists machine-only routes. Only `home.butaco.net` is in scope; cluster domains
-use the Gateway. CI runs the check on either source file changing.
+lists exceptions such as the S3 API and the dedicated agent editor.
+Only `home.butaco.net` is in scope. Cluster domains use the Gateway. CI runs the check on either source file changing.
 
 ```bash
 ./check-proxy-routes.sh
