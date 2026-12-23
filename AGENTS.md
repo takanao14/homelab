@@ -16,7 +16,8 @@
   smallest documentation update that leaves the repository accurate.
 - Add a comment only when it explains a non-obvious reason, invariant, safety
   constraint, compatibility requirement, or operational hazard. Do not narrate
-  what the code or configuration already states.
+  what the code or configuration already states. Explain a constraint where it
+  is enforced and use consistent wording for shared behavior across environments.
 - Do not add docstrings, examples, background sections, or step-by-step
   explanations to self-explanatory internal code.
 - Prefer replacing outdated text over appending historical commentary. READMEs
