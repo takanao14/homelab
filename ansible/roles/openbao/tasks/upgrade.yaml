@@ -5,6 +5,32 @@
       - ansible_facts['os_family'] == "Debian"
     fail_msg: "The OpenBao upgrade workflow currently supports Debian-based hosts only."
 
+- name: Validate seal settings
+  ansible.builtin.include_tasks: validate_seal.yaml
+
+# The restart reads the deployed key files, which can differ from the inventory.
+- name: Read deployed seal key file sizes
+  become: true
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    get_checksum: false
+    get_mime: false
+    get_attributes: false
+  loop:
+    - "{{ openbao_seal_key_path }}"
+    - "{{ openbao_seal_previous_key_path }}"
+  register: openbao_upgrade_seal_files
+
+- name: Require 32-byte deployed seal keys
+  ansible.builtin.assert:
+    that:
+      - openbao_upgrade_seal_files.results[0].stat.size | default(0) == 32
+      - openbao_upgrade_seal_files.results[1].stat.size | default(32) == 32
+    fail_msg: >-
+      A deployed seal key file is missing or is not 32 bytes long. Run
+      playbooks/services/openbao.yaml with the correct key before upgrading.
+    quiet: true
+
 - name: Select the reviewed OpenBao package version
   ansible.builtin.include_tasks: select_package_version.yaml
 

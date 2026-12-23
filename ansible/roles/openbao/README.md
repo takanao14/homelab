@@ -8,7 +8,8 @@ Installs and configures [OpenBao](https://openbao.org/) secret management server
 - Holds the `openbao` apt package by default so fleet package upgrades do not
   advance the stateful secret store ahead of the reviewed version.
 - Deploys `/etc/openbao/openbao.hcl` from a Jinja2 template.
-- Deploys the static seal key to `/etc/openbao/seal.key`.
+- Deploys the static seal key to `/etc/openbao/seal.key` after validating the seal
+  settings; invalid settings stop the role before it changes the host.
 - Applies a systemd drop-in to grant `CAP_IPC_LOCK` for mlock support.
 
 ## Variables
