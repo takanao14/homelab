@@ -164,12 +164,13 @@
       "groupName": "homepage updates"
     },
     {
-      "description": "Keep the Envoy Gateway CRDs and controller on the same version.",
+      "description": "Keep the Envoy Gateway CRDs and controller on the same version; a lone update waits on the Dependency Dashboard.",
       "matchPackageNames": [
         "docker.io/envoyproxy/gateway-crds-helm",
         "docker.io/envoyproxy/gateway-helm"
       ],
-      "groupName": "envoy gateway"
+      "groupName": "envoy gateway",
+      "minimumGroupSize": 2
     },
     {
       "description": "AMD GPU driver repo versions; keep to the 31.x line so a new driver generation is never proposed automatically.",
