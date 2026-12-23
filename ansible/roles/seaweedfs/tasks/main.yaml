@@ -62,6 +62,13 @@
     mode: '0755'
     validate: /usr/sbin/nft -c -f %s
 
+- name: Enable nftables at boot
+  become: true
+  ansible.builtin.systemd:
+    name: nftables
+    enabled: true
+  when: not ansible_check_mode
+
 - name: Read firewall rules before reload
   become: true
   ansible.builtin.command: /usr/sbin/nft -s list table inet seaweedfs
@@ -71,12 +78,11 @@
   when: not ansible_check_mode
 
 # Reload on every run: unchanged files do not prove that the active rules are intact.
-- name: Enable nftables and reload its rules
+- name: Reload nftables rules
   become: true
   ansible.builtin.systemd:
     name: nftables
     state: reloaded
-    enabled: true
   changed_when: false
   when: not ansible_check_mode
 
