@@ -22,7 +22,6 @@ caddy_build_artifact: >-
 # Enable ACME DNS-01; false serves HTTP only and needs no Cloudflare token.
 caddy_acme_enabled: true
 caddy_acme_email: ""
-# Staging endpoint: https://acme-staging-v02.api.letsencrypt.org/directory
 caddy_acme_ca: "https://acme-v02.api.letsencrypt.org/directory"
 caddy_upstreams: []
 caddy_redirects: []

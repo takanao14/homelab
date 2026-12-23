@@ -33,8 +33,7 @@
     mode: '0644'
   notify: Restart netbox containers
 
-# The image's netbox account owns these at build time; a bind mount replaces
-# that ownership, and reports/scripts additionally need g+w.
+# Bind mounts override image ownership. Reports and scripts also require group write access.
 - name: Create the NetBox application data directories
   become: true
   ansible.builtin.file:
@@ -49,8 +48,7 @@
     - "{{ netbox_reports_dir }}"
     - "{{ netbox_scripts_dir }}"
 
-# PostgreSQL (uid 70, 0700) and Valkey own these; managing owner or mode here
-# would break PostgreSQL on subsequent runs.
+# PostgreSQL and Valkey manage their own permissions. Resetting them can break PostgreSQL.
 - name: Ensure the NetBox datastore directories exist  # noqa: risky-file-permissions
   become: true
   ansible.builtin.file:
@@ -96,8 +94,7 @@
 - name: Ensure NetBox is running the latest configuration before the MCP identity is provisioned
   ansible.builtin.meta: flush_handlers
 
-# A first boot applies NetBox's whole migration history plus trace_paths and a
-# reindex before Granian binds, which takes several minutes on this guest.
+# On first boot, migrations, trace_paths and reindexing delay Granian startup by several minutes.
 - name: Wait for NetBox to answer
   ansible.builtin.uri:
     url: "http://127.0.0.1:{{ netbox_port }}/login/"
@@ -108,7 +105,7 @@
   delay: 10
   when: not ansible_check_mode
 
-# Last, so a problem with the MCP identity cannot leave NetBox itself undeployed.
+# Provision MCP last so identity failures cannot block NetBox deployment.
 - name: Provision the read-only MCP identity
   ansible.builtin.import_tasks: mcp.yaml
   when: netbox_mcp_enabled | bool

@@ -41,8 +41,7 @@
       - --output
       - "{{ caddy_build_artifact }}"
     chdir: "{{ caddy_build_dir }}"
-  # xcaddy builds under the working directory; VCS stamping would embed the
-  # surrounding repository state.
+  # Disable VCS stamping so xcaddy does not embed the surrounding repository state.
   environment:
     GOTOOLCHAIN: "go{{ caddy_go_version }}"
     GOOS: linux

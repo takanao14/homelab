@@ -104,7 +104,7 @@
   no_log: true
   notify: Restart caddy
 
-# Remove stale Cloudflare credentials from HTTP-only hosts.
+# The file contains Cloudflare credentials.
 - name: Remove caddy environment file when ACME is disabled
   become: true
   ansible.builtin.file:
