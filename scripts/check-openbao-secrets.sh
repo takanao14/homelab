@@ -1,14 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Cross-check declared secret paths against what OpenBao actually stores.
-#
-# Reports, in both directions:
-#   1. paths declared in SOPS but absent from the server, which the next
-#      `playbooks/ops/openbao/seed_secrets.yaml` run recreates
-#   2. paths stored on the server that nothing declares
-#
-# Reports only. Destroying an orphan stays a deliberate `bao kv metadata delete`.
+# Report missing and orphaned OpenBao paths without modifying the store.
 # Reads path names alone; secret values are never extracted.
 # Needs the AGE key and network access to OpenBao, so it does not run in CI.
 # Compatible with macOS' Bash 3.

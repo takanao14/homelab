@@ -2,22 +2,7 @@
 #
 # Create or reuse the Grafana MCP service account and issue a token.
 # Only the dotenv assignment is written to stdout; diagnostics use stderr.
-#
-# Admin auth is resolved in this order:
-#   1. GRAFANA_ADMIN_USER / GRAFANA_ADMIN_PASSWORD environment variables
-#   2. The in-cluster grafana-admin secret using an explicit context
-#
-# Requires curl, jq, and kubectl when using in-cluster credentials.
-#
-# Usage:
-#   ./scripts/grafana-mcp-token.sh          # print the assignment line
-#
-# Replace the assignment through `sops edit`; do not re-encrypt the existing file:
-#
-#   ./scripts/grafana-mcp-token.sh
-#   sops edit $HOMELAB_SECRETS_DIR/mcp/secrets.sops.env
-#   direnv allow
-#
+# Replace the assignment with sops edit. Never re-encrypt the existing file.
 set -euo pipefail
 
 GRAFANA_URL="${GRAFANA_URL:-https://grafana.prd.butaco.net}"
