@@ -85,6 +85,15 @@
       "labels": ["dependencies", "renovate", "manual-review"]
     },
     {
+      "description": "The exporter image and its upstream configuration are updated together.",
+      "matchPackageNames": ["docker.io/rocm/device-metrics-exporter"],
+      "automerge": false,
+      "labels": ["dependencies", "renovate", "manual-review"],
+      "prBodyNotes": [
+        "Update `rocm_device_metrics_exporter_config_url` and `rocm_device_metrics_exporter_config_sha256` to the matching upstream commit before merging."
+      ]
+    },
+    {
       "description": "Terraform provider updates must refresh committed .terraform.lock.hcl files across all Terragrunt stacks.",
       "matchManagers": ["terraform"],
       "automerge": false,
@@ -299,7 +308,7 @@
         "/(^|/)ansible/.+\\.ya?ml$/"
       ],
       "matchStrings": [
-        "image:\\s*\"?(?<depName>[^\"\\s]+):(?<currentValue>[^\"\\s]+)\"?"
+        "image:\\s*\"?(?<depName>[^\"\\s@]+):(?<currentValue>[^\"\\s@]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?\"?"
       ],
       "datasourceTemplate": "docker"
     },
