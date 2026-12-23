@@ -79,6 +79,17 @@ jobs:
           chmod +x "${RUNNER_TEMP}/yq"
           echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
 
+      - name: Check that the Envoy Gateway chart versions match
+        run: |
+          set -euo pipefail
+          version='.dependencies[] | select(.name == strenv(CHART)) | .version'
+          crds=$(CHART=gateway-crds-helm yq -e "$version" k8s/envoy-gateway/crds/Chart.yaml)
+          controller=$(CHART=gateway-helm yq -e "$version" k8s/envoy-gateway/controller/Chart.yaml)
+          if [ -z "$crds" ] || [ "$crds" != "$controller" ]; then
+            echo "::error::Envoy Gateway CRDs (${crds}) and controller (${controller}) versions differ or are empty"
+            exit 1
+          fi
+
       # Render each app-of-apps environment and validate enabled remote charts at
       # their pinned versions; local Chart.yaml charts are covered above.
       - name: Validate ArgoCD remote Helm sources
