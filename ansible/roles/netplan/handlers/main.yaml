@@ -1,6 +1,5 @@
 ---
-# Reapplying can drop the SSH connection, so fire and forget, then reconnect.
-# Handlers run in definition order.
+# Applying Netplan can drop SSH. Run asynchronously and reconnect in this order.
 - name: Apply netplan
   become: true
   ansible.builtin.command: netplan apply
