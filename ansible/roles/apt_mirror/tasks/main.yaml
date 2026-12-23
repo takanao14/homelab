@@ -1,5 +1,4 @@
 ---
-# Ubuntu only
 - name: Skip non-Ubuntu systems
   ansible.builtin.meta: end_host
   when: ansible_facts["distribution"] != "Ubuntu"
