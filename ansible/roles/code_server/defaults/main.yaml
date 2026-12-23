@@ -8,7 +8,6 @@ code_server_user: ""
 code_server_group: "{{ code_server_user }}"
 code_server_home: "/home/{{ code_server_user }}"
 
-# Folder code-server opens on connect.
 code_server_workspace: "{{ code_server_home }}/lab"
 
 code_server_binary: /usr/bin/code-server

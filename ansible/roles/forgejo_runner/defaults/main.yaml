@@ -10,7 +10,7 @@ forgejo_runner_config: /etc/forgejo-runner/config.yml
 forgejo_runner_service_name: forgejo-runner
 forgejo_runner_build_cache_keep_storage: 20GB
 forgejo_runner_container_network: host
-# Keep build jobs compatible until socket-free jobs use a separate runner.
+# Jobs that build images through the host Docker daemon require socket access.
 forgejo_runner_mount_docker_socket: true
 
 forgejo_runner_url: "https://forgejo.home.butaco.net"
