@@ -1,7 +1,6 @@
 name: Image Reference Check
 
-# Keep image filename mappings aligned with tf/customimage/images.hcl, their
-# source of truth.
+# VM and Packer image names must match the custom and cloud image definitions.
 on:
   pull_request:
     paths:
