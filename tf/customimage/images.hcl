@@ -1,8 +1,6 @@
 locals {
-  # Packer images in SeaweedFS; sidecar checksums detect same-URL rebuilds.
   base_url = "https://s3.home.butaco.net/cloud-images"
 
-  # Image roles are defined in packer/README.md.
   image_definitions = {
     "ubuntu-24.04-base" = {
       file_name    = "ubuntu-24.04-base.img"

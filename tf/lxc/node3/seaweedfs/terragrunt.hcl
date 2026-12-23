@@ -16,7 +16,7 @@ inputs = {
   containers = {
     "seaweedfs1" = merge(local.env.locals.container_defaults, local.images.locals.images.seaweedfs1, {
       os_recipe_audit = true
-      # Allow for LXC page cache and the Go heap during multi-GB image transfers.
+      # Large image transfers charge both the page cache and Go heap to the LXC memory limit.
       cores       = 4
       memory      = 8192
       swap        = 4096
@@ -26,7 +26,6 @@ inputs = {
       dns_servers = local.common.locals.dns_internal
       disks = {
         disk0 = merge(local.env.locals.disk_defaults, {
-          # Rootfs only; object data uses the mount below.
           size = 40
         })
       }
