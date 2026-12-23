@@ -1,6 +1,5 @@
 ---
-# Ask the host instead of reading facts: under --become, facts report root and
-# exclusive would overwrite root's keys.
+# With --become, facts identify root. Using them here would replace root's keys.
 - name: Resolve the connection user
   ansible.builtin.command: id -un
   become: false

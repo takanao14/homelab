@@ -58,7 +58,6 @@
   when: ansible_facts['distribution'] == 'Ubuntu'
   notify: Restart chrony
 
-# Disable main-config sources so the managed file is authoritative.
 - name: Disable unmanaged NTP sources in main config
   become: true
   ansible.builtin.replace:
