@@ -28,18 +28,12 @@
   },
   "packageRules": [
     {
-      "description": "Wait for Herdr releases and review their GitHub attestations.",
+      "description": "Wait two days for Herdr releases (ADR-0091).",
       "matchPackageNames": [
         "herdrdev/herdr"
       ],
       "minimumReleaseAge": "2 days",
-      "internalChecksFilter": "strict",
-      "automerge": false,
-      "labels": [
-        "dependencies",
-        "renovate",
-        "manual-review"
-      ]
+      "internalChecksFilter": "strict"
     },
     {
       "description": "Track dotfiles main as a commit digest; GitHub Actions refreshes vendor files on the same PR branch.",
@@ -77,14 +71,15 @@
       "labels": ["dependencies", "renovate", "auto-merge-candidate"]
     },
     {
-      "description": "Review externally built binary version and checksum updates manually (ADR-0090).",
+      "description": "Review externally built binary version and checksum updates manually (ADR-0090, ADR-0091).",
       "matchPackageNames": [
         "dmachard/DNS-collector",
         "seaweedfs/seaweedfs",
         "forgejo/forgejo",
         "forgejo/runner",
         "coder/code-server",
-        "takanao14/dhcp-lease-observer"
+        "takanao14/dhcp-lease-observer",
+        "herdrdev/herdr"
       ],
       "automerge": false,
       "labels": ["dependencies", "renovate", "manual-review"]
