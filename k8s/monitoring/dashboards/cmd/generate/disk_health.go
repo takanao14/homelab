@@ -37,11 +37,8 @@ const (
 	diskHealthPanelDiskTemperature                      = 26
 )
 
-// buildDiskHealth covers physical disks from smartmon, nvme_exporter, and
-// TrueNAS smartctl_exporter. SATA attributes require type="sat" because
-// smartmon's type="scsi" entries are virtual disks with false health failures.
-// NVMe health comes from nvme_* metrics; TrueNAS is statically scoped because
-// it is outside the node-exporter variable inventory.
+// Filter smartmon by type="sat" to avoid false failures on virtual SCSI disks.
+// TrueNAS is outside the node-exporter inventory and needs a separate selector.
 func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 	const (
 		elementUnhealthyDisks                       = "unhealthy-disks"
@@ -119,7 +116,6 @@ func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 		TimeSettings(dashboardv2.NewTimeSettingsBuilder().Timezone("browser").From("now-30d").To("now").AutoRefresh("5m")).
 		CursorSync(dashboardv2.DashboardCursorSyncCrosshair).
 		DatasourceVariable(promDatasourceVariable()).
-		// Reuse node-overview's nodename-to-instance variables.
 		QueryVariable(dashboardv2.NewQueryVariableBuilder("node").
 			Label("Node").
 			Query(promVariableQuery(`label_values(node_uname_info{job="scrapeConfig/monitoring/node-exporter-external"}, nodename)`)).
@@ -321,7 +317,6 @@ func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 				Expr(`sort_desc(smartmon_udma_crc_error_count_raw_value{`+instFilter+`} `+joinNodename+` `+joinModel+`)`).Instant(true).Range(false).
 				LegendFormat("{{nodename}} {{disk}} {{device_model}}")))))
 
-	// Trend view so a precursor stepping off zero is visible historically.
 	d.Panel(elementPendingReallocatedSectorTrendSATA, dashboardv2.NewPanelBuilder().
 		Id(diskHealthPanelPendingReallocatedSectorTrendSATA).
 		Title("Pending / Reallocated Sector Trend (SATA)").
@@ -336,8 +331,7 @@ func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 				Expr(`smartmon_current_pending_sector_raw_value{`+instFilter+`} `+joinNodename).
 				LegendFormat("{{nodename}} {{disk}} pending")))))
 
-	// NVMe exposes media errors and error-log entries rather than SATA-style
-	// sector attributes. Key history by serial across device-name swaps.
+	// NVMe exposes media errors and error logs instead of SATA sector attributes.
 	d.Panel(elementMediaErrorLogEntriesNVMe, dashboardv2.NewPanelBuilder().
 		Id(diskHealthPanelMediaErrorLogEntriesNVMe).
 		Title("Media & Error-Log Entries (NVMe)").
@@ -355,8 +349,7 @@ func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 				Expr(byNvmeDisk(`nvme_unsafe_shutdowns_total{`+instFilter+`}`)).
 				LegendFormat("{{nodename}} {{model}} unsafe shutdowns")))))
 
-	// Stat tiles force value and name text so the usually sparse, long disk
-	// labels remain readable.
+	// Show both the value and name so long disk labels remain readable.
 	d.Panel(elementSSDLifeRemainingSATA, dashboardv2.NewPanelBuilder().
 		Id(diskHealthPanelSSDLifeRemainingSATA).
 		Title("SSD Life Remaining (SATA)").
@@ -434,7 +427,6 @@ func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 				LegendFormat("{{nodename}} {{device}} {{model}}")))))
 
 	// Combine SATA and NVMe power-on hours; TrueNAS remains separately scoped.
-	// Auto grid orientation keeps the larger disk set readable.
 	d.Panel(elementPowerOnHours, dashboardv2.NewPanelBuilder().
 		Id(diskHealthPanelPowerOnHours).
 		Title("Power On Hours").
@@ -613,7 +605,6 @@ func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 				Instant(true).Range(false).
 				LegendFormat("{{device}} {{model_name}}")))))
 
-	// Trend view so a precursor stepping off zero is visible historically.
 	d.Panel(elementPendingReallocatedSectorTrendTrueNAS, dashboardv2.NewPanelBuilder().
 		Id(diskHealthPanelPendingReallocatedSectorTrendTrueNAS).
 		Title("Pending / Reallocated Sector Trend (TrueNAS)").
@@ -655,8 +646,7 @@ func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 		// ATA-centric smartmon collector does not provide NVMe health.
 		Row(dashboardv2.NewRowBuilder().Title("SMART Health").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeTall).
 			WithItem(elementSMARTHealth))).
-		// Group SATA and NVMe failure precursors by operational question rather
-		// than technology. TrueNAS remains separate because it ignores $node.
+		// TrueNAS ignores $node, so its failure precursors have a separate row.
 		Row(dashboardv2.NewRowBuilder().Title("Failure Precursors").AutoGridLayout(chartGrid().
 			WithItem(elementReallocatedSectorsSATA).
 			WithItem(elementCurrentPendingSectorsSATA))).
@@ -678,8 +668,7 @@ func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 			WithItem(elementAvailableSpareNVMe))).
 		Row(dashboardv2.NewRowBuilder().Title("Power On Hours").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementPowerOnHours))).
-		// Remaining metrics are NVMe-specific. Data units use the specification's
-		// approximate 512000-byte unit; critical_warning is a fault bitfield.
+		// Each NVMe data unit represents 512,000 bytes, rounded up.
 		Row(dashboardv2.NewRowBuilder().Title("NVMe").AutoGridLayout(chartGrid().
 			WithItem(elementCriticalWarning).
 			WithItem(elementTotalDataWrittenTBW).
@@ -687,7 +676,6 @@ func buildDiskHealth() (*dashboardv2.Dashboard, error) {
 		Row(dashboardv2.NewRowBuilder().Title("Write / Read Throughput").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementWriteReadThroughput))).
 		// TrueNAS smartctl_exporter covers passed-through SATA disks outside $node.
-		// Overall health is shared above; this row shows precursors and read status.
 		Row(dashboardv2.NewRowBuilder().Title("TrueNAS Disks").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementSmartctlExitStatus))).
 		Row(dashboardv2.NewRowBuilder().Title("Failure Precursors").AutoGridLayout(chartGrid().

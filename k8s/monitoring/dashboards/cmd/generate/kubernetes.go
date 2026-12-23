@@ -38,8 +38,6 @@ const (
 	kubernetesPanelPVCInodeUsage                       = 25
 )
 
-// buildKubernetesOverview uses kube-state-metrics and cAdvisor for workload
-// and cluster resource health.
 func buildKubernetesOverview() (*dashboardv2.Dashboard, error) {
 	const (
 		elementNodesReady                          = "nodes-ready"

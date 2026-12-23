@@ -65,7 +65,6 @@ func buildNodeOverview() (*dashboardv2.Dashboard, error) {
 		elementZFSARCSize            = "zfs-arc-size"
 	)
 
-	// Shared Proxmox inventory for the throttling panel.
 	proxmoxHosts, err := loadProxmoxHostRegex()
 	if err != nil {
 		return nil, err
@@ -75,7 +74,6 @@ func buildNodeOverview() (*dashboardv2.Dashboard, error) {
 		return nil, err
 	}
 	// Resolve visible nodenames to hidden scrape instances.
-	// joinNodename adds display names to query results.
 	const (
 		instFilter = `instance=~"$instance"`
 		// Deduplicate hosts scraped by multiple jobs.
@@ -277,8 +275,6 @@ func buildNodeOverview() (*dashboardv2.Dashboard, error) {
 				Expr(`(time() - node_boot_time_seconds{`+ownKernel+`}) `+joinNodename).
 				LegendFormat("{{nodename}}")))))
 
-	// Keep filesystem level and trend together in the Disk row; avoid a
-	// duplicate full-width Summary gauge.
 	d.Panel(elementCPUUsageCurrent, dashboardv2.NewPanelBuilder().
 		Id(nodePanelCPUUsageCurrent).
 		Title("CPU Usage (Current)").
@@ -286,7 +282,6 @@ func buildNodeOverview() (*dashboardv2.Dashboard, error) {
 			Unit("percent").
 			Min(0).
 			Max(100).
-			// Horizontal bars preserve labels in narrow panels.
 			Orientation(common.VizOrientationHorizontal).
 			Thresholds(capacityThresholds()).
 			Decimals(1)).
@@ -304,7 +299,6 @@ func buildNodeOverview() (*dashboardv2.Dashboard, error) {
 			Unit("percent").
 			Min(0).
 			Max(100).
-			// Fix horizontal bars so node names remain readable in narrow panels.
 			Orientation(common.VizOrientationHorizontal).
 			Thresholds(capacityThresholds()).
 			Decimals(1)).
@@ -337,7 +331,6 @@ func buildNodeOverview() (*dashboardv2.Dashboard, error) {
 		Visualization(stat.NewVisualizationV2Builder().
 			Unit("percentunit").
 			Min(0).
-			// Show current load only; the CPU row owns the trend.
 			GraphMode(common.BigValueGraphModeNone).
 			Orientation(common.VizOrientationAuto).
 			JustifyMode(common.BigValueJustifyModeCenter).
@@ -606,7 +599,6 @@ func buildNodeOverview() (*dashboardv2.Dashboard, error) {
 				{Id: "custom.lineStyle", Value: map[string]any{"fill": "dash", "dash": []int{8, 8}}},
 			})).
 		Data(dashboardv2.NewQueryGroupBuilder().
-			// Draw configured ARC bounds dashed around the live size.
 			Target(dashboardv2.NewTargetBuilder().Query(promQuery().
 				Expr(`(node_zfs_arc_size{`+instFilter+`}`+zfsActive+`) `+joinNodename).
 				LegendFormat("{{nodename}} ARC Size"))).
@@ -618,17 +610,12 @@ func buildNodeOverview() (*dashboardv2.Dashboard, error) {
 				LegendFormat("{{nodename}} ARC Min")))))
 
 	built, err := d.RowsLayout(dashboardv2.NewRowsBuilder().
-		// Summary counts actionable states instead of enumerating every node.
-		// Lifecycle and pressure form balanced lines. Filesystem usage remains even
-		// with a zero history because persistent growth differs from transient load.
 		Row(dashboardv2.NewRowBuilder().Title("Summary").AutoGridLayout(statGrid(5).
 			WithItem(elementNodesDown).
 			WithItem(elementRebooted1h).
 			WithItem(elementNodesSaturated).
 			WithItem(elementNodesOver80Memory).
 			WithItem(elementFilesystemsOver85))).
-		// Current per-node values pair with trends in later rows. Sort capacity
-		// gauges so visible bars show the most constrained resources.
 		Row(dashboardv2.NewRowBuilder().Title("Current State by Node").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementNodeExporterStatus).
 			WithItem(elementUptime))).

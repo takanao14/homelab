@@ -22,9 +22,7 @@ const (
 	dhcpPanelLeaseEvents           = 9
 )
 
-// buildDhcpLeases correlates DNS activity with the IX2106 lease table. The
-// collector exports opaque device IDs only, so vendor and MAC panels are not
-// available here by design.
+// The collector exports opaque device IDs without MAC addresses or vendor details.
 func buildDhcpLeases() (*dashboardv2.Dashboard, error) {
 	const (
 		elementCollectionHealth      = "collection-health"

@@ -24,8 +24,7 @@ const (
 	envoyGatewayPanelGatewayAPIStatusUpdates       = 14
 )
 
-// buildEnvoyGatewayOverview covers Envoy data-plane traffic and latency plus
-// controller xDS health. Proxy and controller jobs are scraped separately.
+// Proxy and controller metrics come from separate scrape jobs.
 func buildEnvoyGatewayOverview() (*dashboardv2.Dashboard, error) {
 	const (
 		elementXDSDisconnectedProxies        = "xds-disconnected-proxies"
@@ -203,7 +202,6 @@ func buildEnvoyGatewayOverview() (*dashboardv2.Dashboard, error) {
 			Legend(legend).
 			FillOpacity(10).
 			Stacking(common.NewStackingConfigBuilder().Mode(common.StackingModeNormal)).
-			// Semantic coloring: 2xx=green, 3xx=blue, 4xx=orange, 5xx=red
 			Override(dashboardv2.MatcherConfig{Id: "byName", Options: "2xx"}, []dashboardv2.DynamicConfigValue{
 				{Id: "color", Value: map[string]any{"mode": "fixed", "fixedColor": "green"}},
 			}).

@@ -3,7 +3,6 @@ set -euo pipefail
 
 # Idempotently install Podman, pipx-managed podman-compose, and official Go on
 # Ubuntu 24.04 or Rocky 9/10. Distro Go versions do not satisfy go.mod.
-# Usage: ./setup-linux.sh
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GO_MOD="${SCRIPT_DIR}/go.mod"
@@ -14,7 +13,6 @@ GO_PROFILE="/etc/profile.d/go.sh"
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
 
-# Package-manager verbs, filled in by check_host.
 PKG_UPDATE=()
 PKG_INSTALL=()
 OS_ID=""

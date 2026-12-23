@@ -35,7 +35,6 @@ const (
 	monitoringPanelLokiActiveStreamsOverTime          = 22
 )
 
-// buildMonitoringOverview covers Prometheus, Alertmanager, and Loki self-monitoring.
 // Discover jobs from build_info so release names remain flexible.
 func buildMonitoringOverview() (*dashboardv2.Dashboard, error) {
 	const (

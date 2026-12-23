@@ -23,7 +23,6 @@ const (
 	gpuPanelClockSpeed             = 13
 )
 
-// buildGpuOverview covers the single AMD GPU.
 // byGpu groups on stable gpu_id, hiding process and driver label churn that
 // would split one card into discontinuous series. max is correct for gauges
 // and prevents health counts from counting exporter label variants.
@@ -126,7 +125,6 @@ func buildGpuOverview() (*dashboardv2.Dashboard, error) {
 				Expr(byGpu(`amd_gpu_used_vram{`+gpuFilter+`}`)+` / `+byGpu(`amd_gpu_total_vram{`+gpuFilter+`}`)+` * 100`).
 				LegendFormat("VRAM Usage")))))
 
-	// Edge temperature is the standard GPU die temperature metric.
 	d.Panel(elementTemperatureEdge, dashboardv2.NewPanelBuilder().
 		Id(gpuPanelTemperatureEdge).
 		Title("Temperature (Edge)").
@@ -283,8 +281,7 @@ func buildGpuOverview() (*dashboardv2.Dashboard, error) {
 			Tooltip(tooltipAll).
 			Legend(legend)).
 		Data(dashboardv2.NewQueryGroupBuilder().
-			// Only amd_gpu_average_package_power exists; label it as average rather
-			// than implying a missing instantaneous series.
+			// The exporter reports average package power only.
 			Target(dashboardv2.NewTargetBuilder().Query(promQuery().
 				Expr(byGpu(`amd_gpu_average_package_power{`+gpuFilter+`}`)).
 				LegendFormat("Average package power")))))
