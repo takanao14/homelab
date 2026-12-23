@@ -134,10 +134,11 @@ data:
             expr: |
               sum by (host) (
                 count_over_time(
-                  {host=~"{{ $proxmoxHostRegex }}", appname=~"pve-ha-crm|pve-ha-lrm|pvedaemon|systemd"}
+                  {host=~"{{ $proxmoxHostRegex }}", appname=~"pve-ha-crm|pve-ha-lrm|systemd"}
                     | json
                     | __error__=""
-                    | message=~"(?i).*ha[- ]?(crm|lrm)?.*(error|fail).*"
+                    | appname=~"pve-ha-(crm|lrm)" or message=~".*pve-ha-(crm|lrm).*"
+                    | message=~"(?i).*(error|fail).*"
                   [5m]
                 )
               ) > 0
