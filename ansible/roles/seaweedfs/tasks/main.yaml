@@ -93,20 +93,6 @@
   changed_when: seaweedfs_firewall_after.stdout != seaweedfs_firewall_before.stdout
   when: not ansible_check_mode
 
-- name: Download SeaweedFS archive
-  become: true
-  ansible.builtin.get_url:
-    url: "https://github.com/seaweedfs/seaweedfs/releases/download/{{ seaweedfs_version }}/linux_amd64.tar.gz"
-    dest: "{{ seaweedfs_download_dir }}/seaweedfs-{{ seaweedfs_version }}.tar.gz"
-    checksum: "sha256:{{ seaweedfs_sha256 }}"
-    owner: root
-    group: root
-    mode: '0644'
-    timeout: 60
-  register: seaweedfs_download
-  retries: 3
-  delay: 5
-
 - name: Read installed SeaweedFS version
   become: true
   ansible.builtin.command:
@@ -131,6 +117,20 @@
     state: absent
   when: seaweedfs_install_required | bool
 
+- name: Download SeaweedFS archive
+  become: true
+  ansible.builtin.get_url:
+    url: "https://github.com/seaweedfs/seaweedfs/releases/download/{{ seaweedfs_version }}/linux_amd64.tar.gz"
+    dest: "{{ seaweedfs_download_dir }}/seaweedfs-{{ seaweedfs_version }}.tar.gz"
+    checksum: "sha256:{{ seaweedfs_sha256 }}"
+    owner: root
+    group: root
+    mode: '0644'
+    timeout: 60
+  when: seaweedfs_install_required | bool
+  retries: 3
+  delay: 5
+
 - name: Install and verify SeaweedFS
   when:
     - seaweedfs_install_required | bool
@@ -140,7 +140,7 @@
       become: true
       ansible.builtin.unarchive:
         src: "{{ seaweedfs_download_dir }}/seaweedfs-{{ seaweedfs_version }}.tar.gz"
-        dest: /usr/local/bin
+        dest: "{{ seaweedfs_binary | dirname }}"
         remote_src: true
         owner: root
         group: root
