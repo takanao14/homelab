@@ -38,5 +38,16 @@ database service. The database and repositories live under `forgejo_home`.
 
 Run [playbooks/services/forgejo.yaml](../../playbooks/services/forgejo.yaml).
 
-Self-registration is disabled. Administrators add users in Site Administration;
-on a new instance, create the first one with `forgejo admin user create --admin`.
+Self-registration is disabled, so administrators add users in Site Administration.
+On a new instance, set `username` and `email` and create the first administrator
+on the server (paths are the role defaults):
+
+```bash
+sudo -u git /usr/local/bin/forgejo \
+  --config /etc/forgejo/app.ini \
+  --work-path /var/lib/forgejo \
+  admin user create --admin \
+  --username "$username" --email "$email" --random-password
+```
+
+The command prints the generated password; do not capture its output in logs.
