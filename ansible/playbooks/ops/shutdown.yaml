@@ -3,12 +3,76 @@
 # The k8s phase powers off workers before controllers.
 # Scale workloads to zero because no eviction target remains during cluster shutdown.
 # rpi3/rpi4 stay up for DHCP/probes and are powered off manually.
+# any_errors_fatal alone lets later plays run after a host becomes unreachable;
+# max_fail_percentage ends the whole run.
+
+# Phase 0 — read-only; `--tags preflight` runs nothing else
+- name: Check the Proxmox nodes before stopping anything
+  hosts: proxmox_shutdown_order
+  gather_facts: false
+  any_errors_fatal: true
+  max_fail_percentage: 0
+  tasks:
+    # Cluster-only runs need no hypervisor unless one of their nodes is unreachable.
+    - name: Collect guest states from reachable nodes
+      ansible.builtin.import_tasks: ../tasks/proxmox_guests_list.yaml
+      check_mode: false
+      ignore_unreachable: true
+      any_errors_fatal: false
+      tags: always
+
+    # Tags limit the expected guests to the phases selected for this run.
+    - name: Expect sandbox guests
+      ansible.builtin.set_fact:
+        shutdown_expected_guests: "{{ groups['sandbox_k8s'] }}"
+      tags: [preflight, k8s, sandbox]
+
+    - name: Expect prd guests
+      ansible.builtin.set_fact:
+        shutdown_expected_guests: "{{ shutdown_expected_guests | default([]) + groups['prd_k8s'] }}"
+      tags: [preflight, k8s, prd]
+
+    - name: Expect shared guests
+      ansible.builtin.set_fact:
+        shutdown_expected_guests: "{{ shutdown_expected_guests | default([]) + groups['guest_shutdown_order'] }}"
+      tags: [preflight, guests]
+
+    - name: Fail if a node is neither reachable nor confirmed off
+      ansible.builtin.assert:
+        that: >-
+          proxmox_guests is defined
+          or inventory_hostname in shutdown_confirmed_off | split(',')
+        fail_msg: >-
+          Cannot list the guests on {{ inventory_hostname }}. Restore access, or,
+          after confirming that the node is powered off, re-run with
+          -e shutdown_confirmed_off={{ inventory_hostname }} (comma-separated for
+          several hosts)
+        success_msg: Guests listed or node confirmed off
+      tags: [preflight, hypervisors]
+
+    - name: Fail if a running guest is not stopped by this run
+      ansible.builtin.assert:
+        that: shutdown_unexpected_guests | length == 0
+        fail_msg: >-
+          Running guests on {{ inventory_hostname }} that this run does not stop:
+          {{ shutdown_unexpected_guests | map('join', ' ') | join(', ') }}. Stop
+          them, include their phase, or add them to guest_shutdown_order,
+          shutdown_unmanaged_guests or shutdown_storage_guests
+        success_msg: Every running guest is stopped by this run
+      vars:
+        shutdown_unexpected_guests: >-
+          {{ proxmox_guests | default([]) | rejectattr(2, 'equalto', 'stopped')
+             | rejectattr(1, 'in', shutdown_expected_guests | default([])
+                          + shutdown_unmanaged_guests + shutdown_storage_guests)
+             | list }}
+      tags: [preflight, hypervisors]
 
 # Phase 1 — sandbox
 - name: Stop application workloads on sandbox
   hosts: sandbox_k8s_controller
   gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags:
     - workloads
     - sandbox
@@ -20,10 +84,15 @@
   hosts: sandbox_k8s
   gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags:
     - workloads
     - sandbox
   tasks:
+    - name: Check that the host is reachable or already off
+      ansible.builtin.import_tasks: ../tasks/shutdown_host_check.yaml
+      when: "'nfs' in k8s_storage_providers"
+
     - name: Confirm the NFS export has no active mounts
       ansible.builtin.import_tasks: ../tasks/k8s_nfs_mounts_released.yaml
       when: "'nfs' in k8s_storage_providers"
@@ -31,11 +100,16 @@
 # Nodes within each role stop in parallel.
 - name: Stop and power off sandbox k0s workers
   hosts: sandbox_k8s_worker
+  gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags:
     - k8s
     - sandbox
   tasks:
+    - name: Check that the host is reachable or already off
+      ansible.builtin.import_tasks: ../tasks/shutdown_host_check.yaml
+
     - name: Stop the k0s worker service
       become: true
       ansible.builtin.systemd_service:
@@ -47,11 +121,16 @@
 
 - name: Stop and power off the sandbox k0s controller
   hosts: sandbox_k8s_controller
+  gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags:
     - k8s
     - sandbox
   tasks:
+    - name: Check that the host is reachable or already off
+      ansible.builtin.import_tasks: ../tasks/shutdown_host_check.yaml
+
     # Stop kine cleanly before power loss closes its SQLite database.
     - name: Stop the k0s controller service
       become: true
@@ -67,6 +146,7 @@
   hosts: prd_k8s_controller
   gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags:
     - workloads
     - prd
@@ -78,21 +158,31 @@
   hosts: prd_k8s
   gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags:
     - workloads
     - prd
   tasks:
+    - name: Check that the host is reachable or already off
+      ansible.builtin.import_tasks: ../tasks/shutdown_host_check.yaml
+      when: "'nfs' in k8s_storage_providers"
+
     - name: Confirm the NFS export has no active mounts
       ansible.builtin.import_tasks: ../tasks/k8s_nfs_mounts_released.yaml
       when: "'nfs' in k8s_storage_providers"
 
 - name: Stop and power off prd k0s workers
   hosts: prd_k8s_worker
+  gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags:
     - k8s
     - prd
   tasks:
+    - name: Check that the host is reachable or already off
+      ansible.builtin.import_tasks: ../tasks/shutdown_host_check.yaml
+
     - name: Stop the k0s worker service
       become: true
       ansible.builtin.systemd_service:
@@ -104,11 +194,16 @@
 
 - name: Stop and power off the prd k0s controller
   hosts: prd_k8s_controller
+  gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags:
     - k8s
     - prd
   tasks:
+    - name: Check that the host is reachable or already off
+      ansible.builtin.import_tasks: ../tasks/shutdown_host_check.yaml
+
     - name: Stop the k0s controller service
       become: true
       ansible.builtin.systemd_service:
@@ -122,9 +217,14 @@
 - name: Power off VMs and LXC guests
   hosts: guest_shutdown_order
   serial: 1
+  gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags: guests
   tasks:
+    - name: Check that the host is reachable or already off
+      ansible.builtin.import_tasks: ../tasks/shutdown_host_check.yaml
+
     - name: Power off the guest
       ansible.builtin.import_tasks: ../tasks/host_poweroff.yaml
 
@@ -132,9 +232,14 @@
 - name: Power off the Proxmox nodes
   hosts: proxmox_shutdown_order
   serial: 1
+  gather_facts: false
   any_errors_fatal: true
+  max_fail_percentage: 0
   tags: hypervisors
   tasks:
+    - name: Check that the host is reachable or already off
+      ansible.builtin.import_tasks: ../tasks/shutdown_host_check.yaml
+
     # Guard against accidental HA, which could trigger watchdog fencing.
     - name: Check whether HA resources are configured
       become: true
@@ -155,43 +260,17 @@
           instead of leaving it down. Disable HA for these resources first.
         success_msg: No HA resources configured
 
-    # Stop unmanaged guests via ACPI after all managed guests.
+    # Each step rejects guests still running, including those missed by earlier phases.
     - name: Shut down guests that Ansible does not manage
-      become: true
-      ansible.builtin.shell:
-        cmd: |
-          set -o pipefail
-          vmid=$(qm list | awk -v n="{{ item }}" '$2 == n {print $1}')
-          if [ -z "$vmid" ]; then
-            echo "no such guest: {{ item }}" >&2
-            exit 1
-          fi
-          if [ "$(qm status "$vmid" | awk '{print $2}')" != "running" ]; then
-            echo already-stopped
-            exit 0
-          fi
-          qm shutdown "$vmid" --timeout {{ shutdown_unmanaged_timeout }} >/dev/null && echo stopped
-      loop: "{{ shutdown_unmanaged_guests }}"
-      register: shutdown_unmanaged
-      changed_when: shutdown_unmanaged.stdout == "stopped"
+      ansible.builtin.import_tasks: ../tasks/proxmox_guests_shutdown.yaml
+      vars:
+        proxmox_guests_to_stop: "{{ shutdown_unmanaged_guests }}"
+        proxmox_guests_left_running: "{{ shutdown_storage_guests }}"
 
-    # Reject guests missed by earlier phases before Proxmox chooses its own order.
-    - name: Check for running guests
-      become: true
-      ansible.builtin.shell:
-        cmd: |
-          set -o pipefail
-          { qm list; pct list; } 2>/dev/null | awk '$3 == "running" || $2 == "running"'
-      register: shutdown_running_guests
-      changed_when: false
-
-    - name: Fail if guests are still running
-      ansible.builtin.assert:
-        that: shutdown_running_guests.stdout | trim | length == 0
-        fail_msg: >-
-          Guests are still running on {{ inventory_hostname }}:
-          {{ shutdown_running_guests.stdout }}
-        success_msg: No guests running
+    - name: Shut down storage guests
+      ansible.builtin.import_tasks: ../tasks/proxmox_guests_shutdown.yaml
+      vars:
+        proxmox_guests_to_stop: "{{ shutdown_storage_guests }}"
 
     - name: Power off the hypervisor
       ansible.builtin.import_tasks: ../tasks/host_poweroff.yaml

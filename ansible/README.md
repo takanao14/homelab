@@ -175,6 +175,12 @@ starting guests. Use `--tags sandbox` to restore sandbox. NFS-enabled
 clusters must pass a kubelet-backed mount probe before GitOps resumes.
 Environment tags cover cluster recovery without requiring `--limit`.
 
+Shutdown skips an unreachable guest only when its Proxmox node reports it as
+stopped. Any other unreachable host ends the run; after confirming that it is
+powered off, pass `-e shutdown_confirmed_off=<host>[,<host>]`.
+Runs that include `hypervisors` first reject running guests that the selected
+phases do not stop; `--tags preflight` runs only this read-only check.
+
 ```bash
 # Upgrade OS packages, or resume one phase.
 ansible-playbook playbooks/ops/package_upgrade.yaml

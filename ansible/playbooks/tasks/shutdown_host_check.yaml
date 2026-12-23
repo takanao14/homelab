@@ -1,0 +1,31 @@
+---
+# An unreachable host may still be running, so skip it only on positive evidence.
+- name: Check whether the host is reachable
+  ansible.builtin.ping:
+  register: shutdown_ping
+  ignore_unreachable: true
+  any_errors_fatal: false
+
+- name: Fail if an unreachable host is not known to be off
+  ansible.builtin.assert:
+    that: >-
+      inventory_hostname in shutdown_confirmed_off | split(',')
+      or shutdown_guest_states == ['stopped']
+    fail_msg: >-
+      {{ inventory_hostname }} is unreachable and no Proxmox node reports it as
+      stopped, so it may still be running. Restore access, or, after confirming
+      that it is powered off, re-run with
+      -e shutdown_confirmed_off={{ inventory_hostname }} (comma-separated for
+      several hosts)
+    success_msg: Already powered off
+  vars:
+    shutdown_guest_states: >-
+      {{ groups['proxmox_shutdown_order'] | map('extract', hostvars)
+         | selectattr('proxmox_guests', 'defined') | map(attribute='proxmox_guests')
+         | flatten(levels=1) | selectattr(1, 'equalto', inventory_hostname)
+         | map(attribute=2) | unique | list }}
+  when: shutdown_ping is unreachable
+
+- name: Skip a host that is already off
+  ansible.builtin.meta: end_host
+  when: shutdown_ping is unreachable

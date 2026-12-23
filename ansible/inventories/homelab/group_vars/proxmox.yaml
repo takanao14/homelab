@@ -8,6 +8,9 @@ startup_sandbox_guests: []
 # Unmanaged guests stopped via ACPI after managed guests.
 shutdown_unmanaged_guests: []
 
+# Unmanaged guests that serve storage; stopped only after every other guest on the node.
+shutdown_storage_guests: []
+
 shutdown_unmanaged_timeout: 300
 
 sysctl_settings:
