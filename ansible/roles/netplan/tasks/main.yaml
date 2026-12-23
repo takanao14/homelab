@@ -16,8 +16,7 @@
     - Apply netplan
     - Wait for the host to come back
 
-# Netplan concatenates list values such as nameservers.addresses across files
-# instead of replacing them, so an obsolete file leaves stale entries behind.
+# Netplan merges lists across files, so obsolete files can retain stale nameservers.
 - name: Remove superseded netplan files
   become: true
   ansible.builtin.file:
@@ -40,8 +39,7 @@
     mode: "0644"
   when: netplan_disable_cloud_init_network
 
-# A configuration that only fails at generate time leaves the host without a
-# network on the next boot, so fail the play before the handlers apply it.
+# Validate before applying changes to avoid losing networking on reboot.
 - name: Validate the netplan configuration
   become: true
   ansible.builtin.command: netplan generate

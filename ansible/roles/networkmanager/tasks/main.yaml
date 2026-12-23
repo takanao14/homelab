@@ -1,9 +1,7 @@
 ---
-# `ifname` is left out on purpose: NetworkManager persists these profiles
-# through netplan, which writes `match: {}` and so clears
-# connection.interface-name on every write. Pinning it would make every run
-# report a change. The module only falls back to `conn_name` when it creates a
-# connection, so the profiles listed here must already exist.
+# Manage existing profiles only. The module falls back to conn_name on creation.
+# Netplan writes match: {} and clears connection.interface-name, so setting
+# ifname would report a change on every run.
 - name: Configure NetworkManager connections
   become: true
   community.general.nmcli:

@@ -42,8 +42,7 @@
     - ansible_check_mode
     - pdm_repo.changed
 
-# proxmox-datacenter-manager recommends the full meta package, ifupdown2 and
-# ZFS, which pull in the Proxmox kernel, grub-pc and a new network stack.
+# Recommendations pull in the Proxmox kernel, grub-pc, ZFS and ifupdown2.
 - name: Install Proxmox Datacenter Manager
   become: true
   ansible.builtin.apt:
