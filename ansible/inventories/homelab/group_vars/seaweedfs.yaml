@@ -5,7 +5,6 @@ seaweedfs_public_buckets:
   - firmware
   - cloud-images
 
-# Keep multipart uploads disabled in packer/push.sh to limit bucket permissions.
 seaweedfs_s3_extra_identities:
   - name: imagebuilder
     access_key: "{{ seaweedfs_imagebuilder_access_key }}"
