@@ -11,20 +11,17 @@ seaweedfs_data_dir: /var/lib/seaweedfs
 seaweedfs_config_dir: /etc/seaweedfs
 seaweedfs_s3_config: "{{ seaweedfs_config_dir }}/s3.json"
 
-# Advertised and bind address.
 seaweedfs_ip: "{{ ansible_facts['default_ipv4']['address'] }}"
 seaweedfs_bind_ip: "0.0.0.0"
 
-# Master/admin cluster port.
 seaweedfs_master_port: 9333
-# S3/Terraform backend port.
 seaweedfs_s3_port: 8333
 
 # Small volumes fit multiple bucket collections; max=0 sizes count to free space.
 seaweedfs_volume_size_limit_mb: 1024
 seaweedfs_volume_max: 0
 
-# Admin S3 identity for Terraform/rclone; credentials come from SOPS.
+# Admin S3 credentials come from SOPS.
 seaweedfs_s3_identity_name: terraform
 seaweedfs_s3_access_key: ""
 seaweedfs_s3_secret_key: ""
@@ -41,7 +38,6 @@ seaweedfs_s3_extra_identities: []
 # Anonymous key-based downloads: Read per bucket without List.
 seaweedfs_public_buckets: []
 
-# Separate weed admin service.
 seaweedfs_admin_enabled: true
 seaweedfs_admin_port: 23646
 seaweedfs_admin_data_dir: /var/lib/seaweedfs-admin
@@ -50,7 +46,7 @@ seaweedfs_admin_user: admin
 # SOPS admin password passed via environment; empty disables authentication.
 seaweedfs_admin_password: ""
 
-# Mirror R2 state to a versioned SeaweedFS DR bucket via timed rclone sync.
+# The backup copies Terraform state from R2 to SeaweedFS.
 # Create the versioned destination once after install; see README.
 seaweedfs_backup_enabled: true
 seaweedfs_backup_rclone_config: "{{ seaweedfs_config_dir }}/rclone.conf"
@@ -64,5 +60,4 @@ seaweedfs_backup_r2_secret_key: ""
 # Local SeaweedFS destination using the Terraform identity.
 seaweedfs_backup_dest_bucket: homelab-tfstate-backup
 
-# systemd OnCalendar sync frequency.
 seaweedfs_backup_schedule: "*:0/15"

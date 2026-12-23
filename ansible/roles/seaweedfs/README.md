@@ -123,12 +123,11 @@ Terragrunt stack in `tf/customimage` makes Proxmox download them from
 > fires on the host, so it is absent from the container's `journalctl -k`). The
 > `cloud-images` host (`tf/lxc/node3/seaweedfs`) runs **8GB RAM + 4GB swap** for
 > this reason; size new deployments accordingly if they serve large objects.
-The build host only needs object-level S3 access; rather than reusing the Admin
-`terraform` identity, use a dedicated upload key via `seaweedfs_s3_extra_identities`.
-`packer/push.sh` disables S3 multipart upload and sends large image files with
-plain `PutObject`. SeaweedFS 4.37 rejects `PutObject` when the `Write` action is
-bucket-scoped, so the upload identity uses unscoped `Read` / `Write` / `List`
-but still has no `Admin` privileges.
+
+Give the build host a dedicated upload key via `seaweedfs_s3_extra_identities`.
+`packer/push.sh` uses single-part `PutObject` uploads. The upload identity has
+`Read`, `Write` and `List` across all buckets without `Admin`. Verify large
+image uploads before narrowing the scope of `Write`.
 
 ```yaml
 seaweedfs_s3_extra_identities:
