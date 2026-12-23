@@ -32,7 +32,7 @@ k0s/
 │   ├── openebs.yaml.gotmpl        # OpenEBS Helm values and default-class selection
 │   └── nfs.yaml.gotmpl            # NFS CSI StorageClass and Helm values
 ├── hook/
-│   ├── ssdsetup.sh                # Format and mount SSD on worker node
+│   ├── ssdsetup.sh                # Format a blank SSD and mount it on worker node
 │   └── mirror.sh                  # Configure containerd docker.io mirror
 ├── scripts/
 │   └── wait-cilium-crds.sh        # Helmfile presync hook: wait for Cilium CRDs
@@ -114,7 +114,8 @@ Helmfile installs the custom CNI after k0s starts. `bootstrap` therefore sets
 `spec.options.wait.enabled: false`; waiting for Ready before Cilium would deadlock.
 
 Before bootstrap, confirm that `/dev/sdb` on every worker is a dedicated storage
-disk: `hook/ssdsetup.sh` force-formats it if it is not ext4, destroying existing data.
+disk. `hook/ssdsetup.sh` keeps an existing ext4 filesystem, formats a blank disk,
+and stops without changes on anything else.
 
 `upgrade` requires an existing kubeconfig and checks nodes, Cilium, and enabled
 storage providers before and after the update. It waits for each worker to
