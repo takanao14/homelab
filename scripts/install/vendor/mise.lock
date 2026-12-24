@@ -122,17 +122,17 @@ url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258101"
 provenance = "github-attestations"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.44.6"
+version = "2.44.7"
 backend = "aqua:aws/aws-cli"
-specifiers = ["2.44.6"]
+specifiers = ["2.44.7"]
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-checksum = "sha256:3bcfe314760883f68a7791f9bdb1db6adc6f389f7f3c7fb5c2f0320e383983e6"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.6.zip"
+checksum = "sha256:82cba68b676b33949cc3e5ba864e3f0f0aaf46609e18a267cbb0ee4dc641b6be"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.7.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-checksum = "sha256:b708499fae77c88d3ba061ca06ac1b0391f2a743b5f23f1f727a78dff33b5b42"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.6.zip"
+checksum = "sha256:814ff4b326b77832924082ce5b23a562795d56972db977a6fe0a64ff683c7129"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.7.zip"
 
 [[tools."aqua:bootandy/dust"]]
 version = "1.2.8"
