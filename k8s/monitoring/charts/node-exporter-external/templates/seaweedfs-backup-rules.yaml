@@ -1,0 +1,34 @@
+{{- if .Values.seaweedfsBackupAlerts.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: seaweedfs-backup-external
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: seaweedfs-backup-external
+      rules:
+        - alert: SeaweedFSStateBackupStale
+          expr: >-
+            (
+              time() - seaweedfs_backup_last_success_timestamp_seconds >
+              {{ .Values.seaweedfsBackupAlerts.maxSuccessAgeSeconds }}
+            )
+            or on(instance)
+            (
+              up{service="seaweedfs"} == 1
+              unless on(instance)
+              seaweedfs_backup_last_success_timestamp_seconds
+            )
+          for: {{ .Values.seaweedfsBackupAlerts.staleFor }}
+          labels:
+            severity: warning
+          annotations:
+            summary: "Terraform state backup is not completing on {{ "{{ $labels.instance }}" }}"
+            description: >-
+              seaweedfs-backup.service has not completed for over an hour or has
+              never reported a success. It also stops when many states disappear
+              from R2 at once. Check its journal before running it again.
+{{- end }}

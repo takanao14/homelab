@@ -10,9 +10,5 @@ Wants=network-online.target
 Type=oneshot
 User={{ seaweedfs_user }}
 Group={{ seaweedfs_group }}
-# One-way sync: R2 (source of truth) -> SeaweedFS (versioned DR copy). The
-# destination bucket keeps version history that R2 itself cannot provide.
-ExecStart=/usr/bin/rclone sync \
-  --config {{ seaweedfs_backup_rclone_config }} \
-  r2:{{ seaweedfs_backup_r2_bucket }} \
-  seaweedfs:{{ seaweedfs_backup_dest_bucket }}
+SupplementaryGroups={{ seaweedfs_backup_metrics_group }}
+ExecStart={{ seaweedfs_backup_script }}

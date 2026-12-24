@@ -54,7 +54,6 @@ seaweedfs_admin_user: admin
 seaweedfs_admin_password: ""
 
 # The backup copies Terraform state from R2 to SeaweedFS.
-# Create the versioned destination once after install; see README.
 seaweedfs_backup_enabled: true
 seaweedfs_backup_rclone_config: "{{ seaweedfs_config_dir }}/rclone.conf"
 
@@ -66,5 +65,16 @@ seaweedfs_backup_r2_secret_key: ""
 
 # Local SeaweedFS destination using the Terraform identity.
 seaweedfs_backup_dest_bucket: homelab-tfstate-backup
+
+# Replaced and deleted states move here, under the UTC time of the run.
+seaweedfs_backup_history_bucket: homelab-tfstate-history
+seaweedfs_backup_history_days: 365
+
+# Stop before any change when more states than this disappeared from R2.
+seaweedfs_backup_max_delete: 5
+
+seaweedfs_backup_script: /usr/local/bin/seaweedfs-backup
+seaweedfs_backup_metrics_path: "{{ node_exporter_textfile_dir | default('/var/lib/prometheus/node-exporter') }}/seaweedfs_backup.prom"
+seaweedfs_backup_metrics_group: "{{ node_exporter_textfile_group | default('node-exporter-textfile') }}"
 
 seaweedfs_backup_schedule: "*:0/15"

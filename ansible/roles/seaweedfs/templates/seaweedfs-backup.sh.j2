@@ -1,0 +1,51 @@
+#!/bin/bash
+# Managed by Ansible (seaweedfs role). Do not edit by hand.
+set -euo pipefail
+export LC_ALL=C
+
+rclone=(rclone --config '{{ seaweedfs_backup_rclone_config }}')
+source='r2:{{ seaweedfs_backup_r2_bucket }}'
+dest='seaweedfs:{{ seaweedfs_backup_dest_bucket }}'
+history='seaweedfs:{{ seaweedfs_backup_history_bucket }}'
+metrics='{{ seaweedfs_backup_metrics_path }}'
+max_delete=${SEAWEEDFS_BACKUP_MAX_DELETE:-{{ seaweedfs_backup_max_delete }}}
+stamp_format=%Y-%m-%dT%H%M%SZ
+# Lock objects come and go with every OpenTofu run.
+filter=(--exclude '*.tflock')
+
+source_keys=$("${rclone[@]}" lsf -R --files-only "${filter[@]}" "$source" | sort)
+dest_keys=$("${rclone[@]}" lsf -R --files-only "${filter[@]}" "$dest" | sort)
+removed=$(comm -13 <(echo "$source_keys") <(echo "$dest_keys") | sed '/^$/d')
+removed_count=$(grep -c . <<<"$removed" || true)
+if ((removed_count > max_delete)); then
+  echo "Refusing to run: $removed_count states are gone from $source (limit $max_delete)" >&2
+  exit 1
+fi
+
+# Remove only the keys counted above. rclone sync would list the source again and
+# delete whatever is missing by then.
+run_history=$history/$(date -u +"$stamp_format")
+if ((removed_count > 0)); then
+  "${rclone[@]}" move --files-from-raw - "$dest" "$run_history" <<<"$removed"
+fi
+"${rclone[@]}" copy "${filter[@]}" --backup-dir "$run_history" "$source" "$dest"
+
+# Prune by directory name: moved objects keep the modification time of the state.
+cutoff=$(date -u -d '{{ seaweedfs_backup_history_days }} days ago' +"$stamp_format")
+history_dirs=$("${rclone[@]}" lsf --dirs-only "$history")
+while IFS= read -r dir; do
+  dir=${dir%/}
+  if [[ $dir =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z$ && $dir < $cutoff ]]; then
+    "${rclone[@]}" purge "$history/$dir"
+  fi
+done <<<"$history_dirs"
+
+tmp=$(mktemp "$metrics.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+cat >"$tmp" <<EOF
+# HELP seaweedfs_backup_last_success_timestamp_seconds Last completed Terraform state backup.
+# TYPE seaweedfs_backup_last_success_timestamp_seconds gauge
+seaweedfs_backup_last_success_timestamp_seconds $(date +%s)
+EOF
+chmod 0644 "$tmp"
+mv "$tmp" "$metrics"
