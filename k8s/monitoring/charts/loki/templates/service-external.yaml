@@ -1,0 +1,26 @@
+{{- if .Values.externalService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: loki-external
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    io.cilium/lb-ipam-ips: {{ .Values.externalService.loadBalancerIP | quote }}
+    # Source ranges do not cover the NodePort, so expose only the LoadBalancer.
+    service.cilium.io/type: LoadBalancer
+    external-dns.kubernetes.io/hostname: {{ .Values.externalService.hostname }}
+spec:
+  type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
+  loadBalancerSourceRanges:
+    {{- required "externalService.sourceRanges is required" .Values.externalService.sourceRanges | toYaml | nindent 4 }}
+  selector:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: single-binary
+  ports:
+    - name: http-metrics
+      port: 3100
+      targetPort: http-metrics
+      protocol: TCP
+{{- end }}

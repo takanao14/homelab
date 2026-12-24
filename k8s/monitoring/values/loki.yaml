@@ -57,12 +57,6 @@ loki:
     persistence:
       enabled: true
       size: 20Gi
-    service:
-      type: LoadBalancer
-      annotations:
-        # Keep synchronized with Ansible loki_endpoint.
-        io.cilium/lb-ipam-ips: 192.168.30.250
-        external-dns.kubernetes.io/hostname: loki.prd.butaco.net
 
   backend:
     replicas: 0
@@ -82,6 +76,19 @@ loki:
     enabled: false
   resultsCache:
     enabled: false
+
+externalService:
+  enabled: true
+  # Keep synchronized with Ansible loki_endpoint.
+  loadBalancerIP: 192.168.30.250
+  hostname: loki.prd.butaco.net
+  # Hosts in the Ansible vector group. The DHCP range is deliberately outside.
+  sourceRanges:
+    - 192.168.10.3/32    # vpngw
+    - 192.168.10.224/27  # service guests and Raspberry Pis
+    - 192.168.20.16/28   # pve zone guests
+    - 192.168.40.30/32   # openbao1
+    - 192.168.50.31/32   # seaweedfs1
 
 ledAlerts:
   enabled: true

@@ -10,3 +10,4 @@ gateway:
 otlp:
   hostname: ""
   loadBalancerIP: ""
+  sourceRanges: []

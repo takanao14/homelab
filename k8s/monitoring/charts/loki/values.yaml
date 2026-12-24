@@ -1,6 +1,13 @@
 # Shared Proxmox inventory.
 proxmoxNodes: []
 
+# LoadBalancer for log shippers outside the cluster.
+externalService:
+  enabled: false
+  loadBalancerIP: ""
+  hostname: ""
+  sourceRanges: []
+
 # Hosts running led-server; their journals reach Loki through Vector.
 ledAlerts:
   enabled: false
