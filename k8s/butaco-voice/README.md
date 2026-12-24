@@ -25,6 +25,9 @@ stall observed on the Ubuntu 26.04 worker with kernel `7.0.0-42-generic`.
 
 The route, API, and browser use a 120-second conversation deadline. The API
 rejects input over 2 MiB and responses over 2 MiB. The UI requires HTTPS for
-Safari microphone access. A SecurityPolicy denies requests outside
-`192.168.10.0/24`; confirm the Gateway sees the expected client IP before
-accepting the unauthenticated route.
+Safari microphone access.
+
+Authelia on `idp1` gates the route and admits the groups listed in
+`authelia_access_rules`; a NetworkPolicy keeps other Pods from bypassing it. When
+the 8-hour session expires on an open page, the UI reports the server as
+unreachable: reload the page to log in again.

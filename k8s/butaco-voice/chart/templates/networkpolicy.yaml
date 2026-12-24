@@ -1,0 +1,26 @@
+# Prevent direct access from bypassing SecurityPolicy; allow only Gateway pods.
+# Cilium exempts kubelet probes while host firewall is disabled.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: butaco-voice
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: butaco-voice
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.gateway.proxyNamespace }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: envoy
+              gateway.envoyproxy.io/owning-gateway-name: {{ .Values.gateway.name }}
+              gateway.envoyproxy.io/owning-gateway-namespace: {{ .Values.gateway.namespace }}
+      ports:
+        - protocol: TCP
+          port: 8080

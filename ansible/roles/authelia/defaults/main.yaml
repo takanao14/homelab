@@ -34,3 +34,5 @@ authelia_access_rules:
     groups: [lab-platform-admins, lab-gpu-users]
   - domain: headlamp.prd.butaco.net
     groups: [lab-platform-admins]
+  - domain: butaco.prd.butaco.net
+    groups: [lab-platform-admins]
