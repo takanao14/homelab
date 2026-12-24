@@ -1,0 +1,59 @@
+{{- if .Values.deadManSwitch.enabled }}
+# Kept apart from the Discord objects so that a missing ping URL cannot stop
+# alert delivery. No earlier sync wave: an unhealthy ExternalSecret would block
+# the rest of the application.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: alertmanager-healthchecks
+  namespace: {{ .Release.Namespace }}
+spec:
+  refreshInterval: 1h0m0s
+  secretStoreRef:
+    name: openbao
+    kind: ClusterSecretStore
+  target:
+    name: alertmanager-healthchecks
+    creationPolicy: Owner
+  data:
+    - secretKey: healthchecks-ping-url
+      remoteRef:
+        key: k8s/monitoring/alertmanager
+        property: healthchecks-ping-url
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
+        nullBytePolicy: Ignore
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: dead-man-switch
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: prometheus
+spec:
+  route:
+    receiver: healthchecks
+    matchers:
+      - name: alertname
+        matchType: "="
+        value: Watchdog
+    groupBy:
+      - alertname
+    groupWait: 30s
+    # Repeats go out on group ticks. With equal intervals, jitter skips every
+    # other tick; these values send every 2 to 3 minutes.
+    groupInterval: 1m
+    repeatInterval: 2m
+  receivers:
+    - name: healthchecks
+      webhookConfigs:
+        - urlSecret:
+            name: alertmanager-healthchecks
+            key: healthchecks-ping-url
+          sendResolved: false
+          # The default payload exposes labels and internal URLs. The operator
+          # drops this field, with only a warning, for Alertmanager below v0.32.0.
+          payload: '{"status":"ok"}'
+{{- end }}

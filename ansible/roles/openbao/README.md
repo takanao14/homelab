@@ -279,7 +279,7 @@ application; pdns-ui also reads the external-dns PowerDNS key.
 secret/k8s/cert-manager/cloudflare   # Cloudflare API token
 secret/k8s/monitoring/grafana        # Grafana credentials
 secret/k8s-sandbox/grafana           # sandbox Grafana credentials
-secret/k8s/monitoring/alertmanager   # Alertmanager Discord webhook
+secret/k8s/monitoring/alertmanager   # Alertmanager Discord webhook and Healthchecks.io ping URL
 secret/k8s/argocd/{env}/admin        # ArgoCD admin password (per environment)
 ```
 

@@ -153,6 +153,7 @@ ESO fetches all secrets from OpenBao; plaintext is never committed.
 | `k8s/monitoring/grafana` | `adminPassword` | grafana | Grafana admin password |
 | `k8s/monitoring/snmp-exporter` | `community` | snmp-exporter | SNMP community string |
 | `k8s/monitoring/alertmanager` | `discord-webhook-url` | Alertmanager | Discord notification webhook |
+| `k8s/monitoring/alertmanager` | `healthchecks-ping-url` | Alertmanager | Healthchecks.io ping URL; anyone who has it can fake the signal |
 
 Grafana keeps the admin password in its database after first start, and the
 Homepage widgets also authenticate as `admin`. To rotate it, seed OpenBao,
@@ -197,20 +198,24 @@ Alertmanager routes metric and Loki alerts:
   request, and a saturated ten-slot display queue.
 - Keep Discord notifications focused on `warning` and `critical` alerts;
   Alertmanager routes only those severities to Discord.
-- `Watchdog`, `InfoInhibitor`, informational alerts, and alerts without a
-  supported severity remain on the null receiver.
+- `InfoInhibitor`, informational alerts, and alerts without a supported
+  severity remain on the null receiver.
+- `Watchdog` goes only to Healthchecks.io, which notifies Slack and email when it
+  stops arriving (ADR-0097).
 - Proxmox alerts group by alert name and host; Alertmanager also sends resolved
   notifications so operators can see when an incident ends.
 
-ESO projects the OpenBao webhook into `alertmanager-discord`; AlertmanagerConfig
-references it without storing the URL in Git.
+ESO projects the OpenBao URLs into `alertmanager-discord` and
+`alertmanager-healthchecks`; the AlertmanagerConfigs reference them without
+storing the URLs in Git.
 
-Add the webhook to encrypted Ansible `openbao_secrets` before enabling delivery:
+Add both URLs to encrypted Ansible `openbao_secrets` before enabling delivery:
 
 ```yaml
 - path: secret/k8s/monitoring/alertmanager
   data:
     discord-webhook-url: "<Discord webhook URL>"
+    healthchecks-ping-url: "https://hc-ping.com/<uuid>"
 ```
 
 Edit with SOPS and seed through Ansible:
@@ -222,6 +227,17 @@ ansible-playbook playbooks/ops/openbao/seed_secrets.yaml
 ```
 
 Do not use manual `bao kv put`; Ansible is the source of truth.
+
+### Dead man's switch
+
+Healthchecks.io is configured by hand: one check with a 5 minute period, a
+5 minute grace time, POST requests only, and the Slack and email integrations.
+Its name appears in the notifications, so keep internal names out of it.
+
+- Before a planned prd shutdown, expect a notification. To silence it, pause the
+  check after the cluster has stopped sending; the next signal resumes it.
+- Once a year, log in and test the notifications. Accounts without a login for a
+  year are deleted.
 
 LED availability uses the `led_service2_monitor` timer and shared node-exporter
 textfiles. `led_service:check_fresh` rejects missing, stale, or future-dated

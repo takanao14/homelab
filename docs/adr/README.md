@@ -130,7 +130,7 @@ follow those links for the changed parts.
 | ADR | Title | Status |
 |-----|-------|--------|
 | [0003](0003-proxmox-host-log-collection-via-rsyslog-forwarding.md) | Proxmox host log collection via rsyslog forwarding to a central Vector | Accepted |
-| [0004](0004-alertmanager-single-notification-hub.md) | Alertmanager as the single notification hub (metrics + logs) | Accepted |
+| [0004](0004-alertmanager-single-notification-hub.md) | Alertmanager as the single notification hub (metrics + logs) | Accepted; amended by [ADR-0097](0097-external-dead-man-switch.md) |
 | [0007](0007-defer-grafana-dashboard-v2-migration.md) | Defer Grafana Dashboard v2 migration | Superseded by ADR-0087 |
 | [0016](0016-cluster-label-via-default-scrape-class.md) | Cluster label via default scrape class, asymmetric per environment | Accepted; amended by [ADR-0061](0061-long-term-metrics-in-victoriametrics-single.md) |
 | [0024](0024-shared-proxmox-node-inventory-for-monitoring.md) | Shared Proxmox node inventory for monitoring | Accepted |
@@ -144,6 +144,7 @@ follow those links for the changed parts.
 | [0088](0088-use-native-dashboard-v2-builders.md) | Use native dashboardv2 builders for dashboard structure | Accepted; amended by [ADR-0089](0089-use-dashboard-v2-query-defaults.md) |
 | [0089](0089-use-dashboard-v2-query-defaults.md) | Use dashboardv2 query defaults without legacy compatibility | Accepted |
 | [0094](0094-restrict-telemetry-ingress-by-source.md) | Restrict telemetry ingestion by source range | Accepted |
+| [0097](0097-external-dead-man-switch.md) | Detect a silent alerting pipeline with an external dead man's switch | Accepted |
 
 ### Identity & secrets
 
