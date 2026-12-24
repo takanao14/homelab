@@ -7,11 +7,16 @@ db='{{ forgejo_db_path }}'
 
 # Copy the database first, so that it never refers to commits missing from the
 # repositories. Run as the service account: root could leave WAL files behind
-# that Forgejo cannot open.
+# that Forgejo cannot open. mode=rw fails on a missing database instead of creating it.
 install -d -o '{{ forgejo_user }}' -g '{{ forgejo_group }}' -m 0700 "$out/db"
-runuser -u '{{ forgejo_user }}' -- sqlite3 "$db" '.timeout 30000' ".backup '$out/db/forgejo.db'"
+runuser -u '{{ forgejo_user }}' -- sqlite3 "file:$db?mode=rw" '.timeout 30000' ".backup '$out/db/forgejo.db'"
 if [[ $(sqlite3 "$out/db/forgejo.db" 'PRAGMA integrity_check') != ok ]]; then
   echo "The database copy failed its integrity check" >&2
+  exit 1
+fi
+users=$(sqlite3 "$out/db/forgejo.db" 'SELECT count(*) FROM user')
+if ((users == 0)); then
+  echo "The database has no users; refusing to replace the last backup" >&2
   exit 1
 fi
 
