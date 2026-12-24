@@ -12,7 +12,7 @@ scripts/
 ├── check-image-refs.sh                       # CI: image filename map consistency check
 ├── run-guest-os-audit.sh                     # operator: collect snapshots and audit service guests
 ├── audit-guest-os-recipes.sh / .jq           # offline creation recipe / OS snapshot audit
-├── test-proxmox-modules.sh                   # local Terraform module tests
+├── test-proxmox-modules.sh                   # CI: OpenTofu module validation and tests
 ├── check-proxy-routes.sh                     # CI: Caddy sites <-> Homepage dashboard drift check
 ├── release-checksums.py                      # CI: verify/refresh pinned release binary SHA-256
 ├── check-openbao-secrets.sh                  # declared secret paths <-> OpenBao KV drift check (local only)

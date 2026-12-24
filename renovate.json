@@ -120,7 +120,7 @@
     },
     {
       "description": "These tools pin the CI lint/plan gates other automerges depend on; review manually so a breaking bump can't silently disable a gate.",
-      "matchPackageNames": ["gruntwork-io/terragrunt", "ansible-lint", "hashicorp/packer"],
+      "matchPackageNames": ["gruntwork-io/terragrunt", "opentofu/opentofu", "ansible-lint", "hashicorp/packer"],
       "matchUpdateTypes": ["patch", "minor", "major"],
       "automerge": false,
       "labels": ["dependencies", "renovate", "manual-review", "infra-core"]

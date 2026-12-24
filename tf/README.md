@@ -1,12 +1,12 @@
 # Terraform / Terragrunt Infrastructure
 
-Manages VMs, LXC containers, and cloud images on Proxmox using Terragrunt + Terraform.
+Manages VMs, LXC containers, and cloud images on Proxmox using Terragrunt + OpenTofu.
 
 ## Prerequisites
 
 | Tool | Purpose |
 |------|---------|
-| `terraform` | Infrastructure provisioning |
+| `tofu` | Infrastructure provisioning |
 | `terragrunt` | DRY configuration and state management |
 | `direnv` | Per-directory environment loading (`.envrc`) |
 | `sops` | Secret decryption |
@@ -60,8 +60,8 @@ terragrunt plan
 terragrunt apply
 ```
 
-Run `./scripts/test-proxmox-modules.sh` from the repository root to test the
-VM and LXC modules with mock providers in temporary directories.
+Run `./scripts/test-proxmox-modules.sh` from the repository root to
+validate every module and run its mock-provider tests in temporary directories.
 
 VMs ignore `disk.file_id` after creation because Proxmox clears it. To rebuild
 a VM from a new image, import the image on its node, then use `-replace` for
