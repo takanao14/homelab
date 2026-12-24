@@ -4,7 +4,9 @@ on:
   pull_request:
     paths:
       - ".github/workflows/helm-lint.yaml"
-      - "k8s/**/*.yaml"
+      - "k8s/**"
+      - "scripts/check-k8s-charts.py"
+      - "scripts/tests/test-check-k8s-charts.py"
       - "k0s/helmfile.yaml.gotmpl"
       - "k0s/env/*.sh"
       - "k0s/values/**"
@@ -23,33 +25,35 @@ jobs:
 
       - uses: azure/setup-helm@v5
 
-      - name: Helm dependency update & lint
-        run: |
-          find k8s -name "Chart.yaml" | while IFS= read -r chart; do
-            dir=$(dirname "$chart")
-            if grep -q "dependencies:" "$chart"; then
-              helm dependency update "$dir"
-            fi
-            helm lint "$dir"
-          done
-
-      - name: Install Helmfile
+      - name: Install Helmfile and promtool
         env:
           # renovate: datasource=github-releases depName=helmfile/helmfile
           HELMFILE_VERSION: "1.9.0"
+          # renovate: datasource=github-releases depName=prometheus/prometheus
+          PROMETHEUS_VERSION: "3.17.0"
         run: |
           set -euo pipefail
-          archive="helmfile_${HELMFILE_VERSION}_linux_amd64.tar.gz"
-          base_url="https://github.com/helmfile/helmfile/releases/download/v${HELMFILE_VERSION}"
-          curl -fsSL -o "${RUNNER_TEMP}/${archive}" "${base_url}/${archive}"
-          curl -fsSL -o "${RUNNER_TEMP}/helmfile_checksums.txt" \
-            "${base_url}/helmfile_${HELMFILE_VERSION}_checksums.txt"
-          expected=$(awk -v archive="$archive" '$2 == archive { print $1 }' \
-            "${RUNNER_TEMP}/helmfile_checksums.txt")
-          [ -n "$expected" ]
-          echo "${expected}  ${RUNNER_TEMP}/${archive}" | sha256sum --check -
-          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" helmfile
-          chmod +x "${RUNNER_TEMP}/helmfile"
+          # install_release <release URL> <archive> <checksum file> <tar arguments...>
+          install_release() {
+            local base_url=$1 archive=$2 checksums=$3 expected
+            shift 3
+            curl -fsSL -o "${RUNNER_TEMP}/${archive}" "${base_url}/${archive}"
+            curl -fsSL -o "${RUNNER_TEMP}/${checksums}" "${base_url}/${checksums}"
+            expected=$(awk -v archive="$archive" '$2 == archive { print $1 }' \
+              "${RUNNER_TEMP}/${checksums}")
+            [ -n "$expected" ]
+            echo "${expected}  ${RUNNER_TEMP}/${archive}" | sha256sum --check -
+            tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" "$@"
+          }
+          install_release \
+            "https://github.com/helmfile/helmfile/releases/download/v${HELMFILE_VERSION}" \
+            "helmfile_${HELMFILE_VERSION}_linux_amd64.tar.gz" \
+            "helmfile_${HELMFILE_VERSION}_checksums.txt" helmfile
+          prometheus="prometheus-${PROMETHEUS_VERSION}.linux-amd64"
+          install_release \
+            "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}" \
+            "${prometheus}.tar.gz" sha256sums.txt \
+            --strip-components=1 "${prometheus}/promtool"
           echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
 
       - name: Render k0s Helmfile environments
@@ -90,38 +94,28 @@ jobs:
             exit 1
           fi
 
-      # Render each app-of-apps environment and validate enabled remote charts at
-      # their pinned versions; local Chart.yaml charts are covered above.
-      - name: Validate ArgoCD remote Helm sources
-        run: |
-          set -euo pipefail
-          for env in prd sandbox; do
-            rendered="${RUNNER_TEMP}/argocd-apps-${env}.yaml"
-            helm template root-apps k8s/argocd/apps \
-              -f "k8s/argocd/${env}/apps-values.yaml" > "$rendered"
-            yq -o=json -I=0 \
-              'select(.kind == "Application") | .spec.sources[] | select(has("chart"))' \
-              "$rendered" |
-            while IFS= read -r src; do
-              repo=$(jq -r '.repoURL' <<<"$src")
-              chart=$(jq -r '.chart' <<<"$src")
-              version=$(jq -r '.targetRevision' <<<"$src")
-              ignore_missing=$(jq -r '.helm.ignoreMissingValueFiles // false' <<<"$src")
-              args=()
-              while IFS= read -r vf; do
-                [ -z "$vf" ] && continue
-                # "$values" points to this repository's root.
-                path="${vf#\$values/}"
-                if [ -f "$path" ]; then
-                  args+=(-f "$path")
-                elif [ "$ignore_missing" != "true" ]; then
-                  echo "::error::${env}/${chart}: value file ${path} not found"
-                  exit 1
-                fi
-              done < <(jq -r '.helm.valueFiles // [] | .[]' <<<"$src")
-              echo "::group::validate ${env} ${chart} ${version}"
-              helm template "$chart" --repo "$repo" --version "$version" \
-                ${args[@]+"${args[@]}"} > /dev/null
-              echo "::endgroup::"
-            done
-          done
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # renovate: datasource=github-releases depName=astral-sh/uv
+          version: "0.14.0"
+
+      - name: Install PyYAML
+        env:
+          # renovate: datasource=pypi depName=PyYAML
+          PYYAML_VERSION: "6.0.5"
+        run: uv pip install --system "PyYAML==${PYYAML_VERSION}"
+
+      - name: Test the chart check script
+        run: python scripts/tests/test-check-k8s-charts.py
+
+      - name: Lint charts and render every Argo CD Application
+        run: python scripts/check-k8s-charts.py --output-dir "${RUNNER_TEMP}/rendered"
+
+      - name: Test LED service rules
+        run: >-
+          python k8s/monitoring/tests/test_led_service_rules.py
+          "${RUNNER_TEMP}/rendered/prd/node-exporter-external.yaml"

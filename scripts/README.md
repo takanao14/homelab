@@ -14,6 +14,7 @@ scripts/
 ├── audit-guest-os-recipes.sh / .jq           # offline creation recipe / OS snapshot audit
 ├── test-proxmox-modules.sh                   # local Terraform module tests
 ├── check-proxy-routes.sh                     # CI: Caddy sites <-> Homepage dashboard drift check
+├── check-k8s-charts.py                       # CI: lint k8s charts, render every Argo CD Application, check rules
 ├── release-checksums.py                      # CI: verify/refresh pinned release binary SHA-256
 ├── check-openbao-secrets.sh                  # declared secret paths <-> OpenBao KV drift check (local only)
 ├── openbao-init.py                           # operator init on a rebuilt OpenBao host, stored in SOPS
@@ -31,7 +32,7 @@ scripts/
 ├── secrets/                                  # OpenBao secret sync
 │   ├── get-env.sh / get-kubeconfig.sh        # retrieve
 │   └── admin/                                # store workstation secrets and seed MCP tokens
-└── tests/                                    # guest-OS audit script tests
+└── tests/                                    # script tests
 ```
 
 `install/vendor/REVISION` pins the dotfiles source SHA. Edit synchronized files
