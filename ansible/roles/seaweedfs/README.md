@@ -105,10 +105,16 @@ journalctl -u seaweedfs-backup.service          # logs
 
 ### Restoring a state
 
-A history directory holds the content that was current **until** that run. For
-the state as of a given time, use the first directory after it that contains the
-key, or the backup bucket when there is none. State files contain secrets, so
+A history directory holds the content that was current **until** that run. The
+candidate for a given time is in the first directory after it that contains the
+key, or in the backup bucket when there is none. State files contain secrets, so
 keep the copy private and delete it afterwards.
+
+History does not record when a key was created or recreated, so the candidate may
+belong to a later state under the same key. Before changing the serial or pushing
+it, confirm from other evidence, such as Git history, that the unit existed at
+that time, and that the candidate's `lineage` is the intended one. Do not restore
+it if either cannot be established.
 
 ```bash
 rclone=(sudo -u seaweedfs rclone --config /etc/seaweedfs/rclone.conf)

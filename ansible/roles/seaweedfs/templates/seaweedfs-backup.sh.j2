@@ -13,17 +13,22 @@ stamp_format=%Y-%m-%dT%H%M%SZ
 # Lock objects come and go with every OpenTofu run.
 filter=(--exclude '*.tflock')
 
-# rclone's own --max-delete removes that many objects before it stops, on every run.
 source_keys=$("${rclone[@]}" lsf -R --files-only "${filter[@]}" "$source" | sort)
 dest_keys=$("${rclone[@]}" lsf -R --files-only "${filter[@]}" "$dest" | sort)
-removed=$(comm -13 <(echo "$source_keys") <(echo "$dest_keys") | sed '/^$/d' | wc -l)
-if ((removed > max_delete)); then
-  echo "Refusing to sync: $removed states are gone from $source (limit $max_delete)" >&2
+removed=$(comm -13 <(echo "$source_keys") <(echo "$dest_keys") | sed '/^$/d')
+removed_count=$(grep -c . <<<"$removed" || true)
+if ((removed_count > max_delete)); then
+  echo "Refusing to run: $removed_count states are gone from $source (limit $max_delete)" >&2
   exit 1
 fi
 
-"${rclone[@]}" sync "${filter[@]}" \
-  --backup-dir "$history/$(date -u +"$stamp_format")" "$source" "$dest"
+# Remove only the keys counted above. rclone sync would list the source again and
+# delete whatever is missing by then.
+run_history=$history/$(date -u +"$stamp_format")
+if ((removed_count > 0)); then
+  "${rclone[@]}" move --files-from-raw - "$dest" "$run_history" <<<"$removed"
+fi
+"${rclone[@]}" copy "${filter[@]}" --backup-dir "$run_history" "$source" "$dest"
 
 # Prune by directory name: moved objects keep the modification time of the state.
 cutoff=$(date -u -d '{{ seaweedfs_backup_history_days }} days ago' +"$stamp_format")
