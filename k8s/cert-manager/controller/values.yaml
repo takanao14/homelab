@@ -27,9 +27,8 @@ cainjector:
       memory: 128Mi
 
 prometheus:
+  # Creates the metrics Services.
   enabled: true
   servicemonitor:
-    enabled: true
-    # Must match the Prometheus serviceMonitorSelector (release: prometheus).
-    labels:
-      release: prometheus
+    # Monitoring owns the ServiceMonitor because its CRD is unavailable in wave 0.
+    enabled: false

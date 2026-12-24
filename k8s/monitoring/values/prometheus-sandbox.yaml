@@ -89,6 +89,9 @@ alertmanagerConfig:
 externalSecretAlertmanager:
   enabled: false
 
+certManagerMonitor:
+  enabled: false
+
 externalDnsMonitor:
   enabled: false
 
