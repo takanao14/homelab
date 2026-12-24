@@ -46,8 +46,9 @@ Start the first run with `sudo systemctl start state-backup.service`.
 
 ## Restore
 
-Stop `state-backup.timer` first, so that an empty instance does not replace the
-latest archive. Take the archive from the dataset, or an older one from
+Run `systemctl stop state-backup.timer state-backup.service` first, so that neither
+a scheduled run nor a pending retry replaces the latest archive with an empty or
+half-restored instance. Take the archive from the dataset, or an older one from
 `.zfs/snapshot/`, copy it to the host, and extract it as root into an empty
 directory with mode `0700`. Restore into the same or a newer service version, and
 start the timer again after checking the result.

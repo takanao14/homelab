@@ -13,7 +13,9 @@ if [[ -z $newest ]]; then
   exit 1
 fi
 cp "$newest" "$out/meshcentral.zip"
-# Fails on an archive that is still being written.
-python3 -I -m zipfile -t "$out/meshcentral.zip" >/dev/null
+# Reject an unfinished or damaged archive. "python3 -m zipfile -t" exits 0 on CRC errors.
+python3 -I -c 'import sys, zipfile
+bad = zipfile.ZipFile(sys.argv[1]).testzip()
+sys.exit(f"Damaged file in the autobackup: {bad}" if bad else 0)' "$out/meshcentral.zip"
 
 tar -C "$root" -cf "$out/files.tar" meshcentral-files meshcentral-web
