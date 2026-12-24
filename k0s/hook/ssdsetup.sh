@@ -14,7 +14,7 @@ preflight_checks() {
         exit 1
     fi
 
-    for cmd in blkid mkfs.ext4 mountpoint; do
+    for cmd in blkid blockdev cmp dd findmnt mkfs.ext4 mountpoint; do
         if ! command -v "$cmd" &> /dev/null; then
             echo -e "${RED}✗${NC} Error: Required command '$cmd' not found"
             exit 1
@@ -32,19 +32,50 @@ device_exists() {
     fi
 }
 
+# blkid and wipefs report nothing both for a blank disk and after a read error,
+# and unrecognized data can be anywhere, so require the whole device to read as zero.
+is_blank() {
+    local device=$1
+    local size
+
+    size=$(sudo blockdev --getsize64 "$device") || return 1
+    sudo dd if="$device" bs=4M iflag=direct status=none | cmp -n "$size" - /dev/zero
+}
+
 format_device() {
     local device=$1
+    local mountpoint=$2
+    local source fstype
 
     if ! device_exists "$device"; then
         exit 1
     fi
 
-    if sudo blkid -s TYPE -o value "$device" 2>/dev/null | grep -q "^ext4$"; then
+    if source=$(findmnt -n -o SOURCE --mountpoint "$mountpoint"); then
+        if [ "$source" != "$device" ]; then
+            echo -e "${RED}✗${NC} Error: $mountpoint is mounted from $source, not $device"
+            exit 1
+        fi
+        return
+    fi
+
+    fstype=$(sudo blkid -p -s TYPE -o value "$device") || fstype=""
+
+    if [ "$fstype" = "ext4" ]; then
         echo -e "${GREEN}✓${NC} $device is already formatted with ext4."
-    else
+        return
+    fi
+
+    echo -e "${YELLOW}→${NC} Checking that all of $device is blank; this can take several minutes..."
+    if is_blank "$device"; then
         echo -e "${YELLOW}→${NC} Formatting $device with ext4..."
-        sudo mkfs.ext4 -F "$device"
+        sudo mkfs.ext4 "$device"
         echo -e "${GREEN}✓${NC} $device formatted successfully"
+    else
+        echo -e "${RED}✗${NC} Error: $device is neither ext4 nor verifiably blank; leaving it untouched"
+        echo "  Inspect it with 'sudo wipefs --no-act $device' and check the kernel log for I/O errors."
+        echo "  Only if its data is disposable, run 'sudo mkfs.ext4 $device' and retry."
+        exit 1
     fi
 }
 
@@ -84,7 +115,7 @@ setup_mount() {
 echo -e "${GREEN}=== SSD Setup Script ===${NC}"
 preflight_checks
 
-format_device "/dev/sdb"
+format_device /dev/sdb /srv/storage/volume
 
 setup_mount /dev/sdb /srv/storage/volume
 
