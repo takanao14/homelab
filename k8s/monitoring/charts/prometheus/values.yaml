@@ -11,6 +11,9 @@ alertmanagerConfig:
 externalSecretAlertmanager:
   enabled: true
 
+deadManSwitch:
+  enabled: true
+
 certManagerMonitor:
   enabled: true
 
