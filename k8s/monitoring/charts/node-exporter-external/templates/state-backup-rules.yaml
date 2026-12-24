@@ -1,0 +1,35 @@
+{{- if .Values.stateBackupAlerts.enabled }}
+{{- $instances := join "|" .Values.stateBackupAlerts.instances }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: state-backup-external
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: state-backup-external
+      rules:
+        - alert: ServiceStateBackupStale
+          expr: >-
+            (
+              time() - state_backup_last_success_timestamp_seconds{instance=~"{{ $instances }}"} >
+              {{ .Values.stateBackupAlerts.maxSuccessAgeSeconds }}
+            )
+            or on(instance)
+            (
+              up{job="scrapeConfig/monitoring/node-exporter-external",instance=~"{{ $instances }}"} == 1
+              unless on(instance)
+              state_backup_last_success_timestamp_seconds
+            )
+          for: {{ .Values.stateBackupAlerts.staleFor }}
+          labels:
+            severity: warning
+          annotations:
+            summary: "Service state backup is not completing on {{ "{{ $labels.instance }}" }}"
+            description: >-
+              state-backup.service has not uploaded an archive to TrueNAS for two
+              days or has never reported a success. Check its journal, then the
+              SSH service and free space on TrueNAS.
+{{- end }}

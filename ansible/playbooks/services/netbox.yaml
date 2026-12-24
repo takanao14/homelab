@@ -6,3 +6,6 @@
       tags: timezone
     - role: netbox
       tags: netbox
+    - role: state_backup
+      state_backup_service: netbox
+      tags: state_backup

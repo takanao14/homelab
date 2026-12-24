@@ -132,6 +132,11 @@ dhcpLeaseObserverAlerts:
 seaweedfsBackupAlerts:
   enabled: true
 
+stateBackupAlerts:
+  enabled: true
+  # Keep aligned with the state_backup group in the Ansible inventory.
+  instances: [forgejo1, netbox1, rpi4]
+
 textfileAlerts:
   enabled: true
 

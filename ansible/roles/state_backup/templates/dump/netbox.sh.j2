@@ -1,0 +1,14 @@
+#!/bin/bash
+# Managed by Ansible (state_backup role). Do not edit by hand.
+set -euo pipefail
+
+out=$1
+
+podman exec '{{ netbox_pg_container }}' \
+  pg_dump -U '{{ netbox_db_user }}' -d '{{ netbox_db_name }}' -Fc >"$out/netbox.dump"
+podman exec -i '{{ netbox_pg_container }}' pg_restore --list <"$out/netbox.dump" >/dev/null
+
+tar -C '{{ netbox_base_dir }}' -cf "$out/files.tar" \
+  '{{ netbox_media_dir | relpath(netbox_base_dir) }}' \
+  '{{ netbox_reports_dir | relpath(netbox_base_dir) }}' \
+  '{{ netbox_scripts_dir | relpath(netbox_base_dir) }}'

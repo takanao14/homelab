@@ -1,0 +1,94 @@
+# state_backup Role
+
+Copies the state of Forgejo, NetBox or MeshCentral to TrueNAS every day
+([ADR-0098](../../../docs/adr/0098-daily-service-state-backups-on-truenas.md)).
+`state-backup.timer` runs one dump script per service, uploads a single
+`<service>.tar.gz` over SFTP, reads it back, and only then replaces the previous
+one. Snapshots on TrueNAS provide the history. A failed run retries three times,
+10 minutes apart; `ServiceStateBackupStale` fires after two days without success.
+
+| Service | Archive contents | Not included |
+|---------|------------------|--------------|
+| `forgejo` | `db/forgejo.db`, `files.tar` (repositories, attachments, LFS, keys) | Packages, Actions logs and artifacts, indexes |
+| `netbox` | `netbox.dump` (`pg_dump -Fc`), `files.tar` (media, reports, scripts) | Valkey queues |
+| `meshcentral` | `meshcentral.zip` (its own daily autobackup), `files.tar` | Earlier autobackups |
+
+Configuration and secrets deployed by Ansible are not in the archives. A restore
+needs the same SOPS values, notably `forgejo_secret_key`, `netbox_secret_key` and
+`netbox_api_token_pepper`.
+
+## TrueNAS setup
+
+1. Create the dataset `tank1/service-backup` with a 20 GiB quota, owned by
+   `root:root` with mode `0755` (the SFTP chroot requires this).
+2. Create the group `service-backup` and the users `backup-forgejo`,
+   `backup-netbox` and `backup-meshcentral`: primary group `service-backup`, home
+   `/mnt/tank1/service-backup/<service>` with mode `0700`, shell `nologin`,
+   password disabled.
+3. Add these auxiliary parameters to the SSH service, keep password login off,
+   and start it automatically:
+
+   ```text
+   Match Group service-backup
+       ChrootDirectory /mnt/tank1/service-backup
+       ForceCommand internal-sftp
+       AllowTcpForwarding no
+       X11Forwarding no
+   ```
+
+4. Add a daily periodic snapshot task for the dataset at 05:00, kept for one year.
+5. Put the SSH host public key in `state_backup_server_host_key`, after comparing
+   its fingerprint with the one shown in the TrueNAS shell.
+6. Run the service playbook with `--tags state_backup` and add the public key it
+   prints to the matching user. Repeat this when a host is rebuilt.
+
+Start the first run with `sudo systemctl start state-backup.service`.
+
+## Restore
+
+Stop `state-backup.timer` first, so that an empty instance does not replace the
+latest archive. Take the archive from the dataset, or an older one from
+`.zfs/snapshot/`, copy it to the host, and extract it as root into an empty
+directory with mode `0700`. Restore into the same or a newer service version, and
+start the timer again after checking the result.
+
+### Forgejo
+
+```bash
+systemctl stop forgejo
+rm -f /var/lib/forgejo/data/forgejo.db-{wal,shm}
+tar -xpf files.tar -C /var/lib/forgejo
+install -o git -g git -m 0644 db/forgejo.db /var/lib/forgejo/data/forgejo.db
+runuser -u git -- sqlite3 /var/lib/forgejo/data/forgejo.db \
+  'DELETE FROM package_file; DELETE FROM package_blob; DELETE FROM package_blob_upload;
+   DELETE FROM package_property; DELETE FROM package_version; DELETE FROM package;'
+systemctl start forgejo
+```
+
+Extract over a freshly provisioned instance, then publish the container images
+again. The `DELETE` statements are required when the package files are missing:
+otherwise Forgejo treats their contents as already stored, accepts a new upload,
+and cannot serve it. Skip them if `data/packages` survived.
+
+### NetBox
+
+```bash
+systemctl stop netbox netbox-worker
+podman exec netbox-postgres dropdb -U netbox --force netbox
+podman exec netbox-postgres createdb -U netbox netbox
+podman exec -i netbox-postgres pg_restore -U netbox -d netbox --exit-on-error <netbox.dump
+tar -xpf files.tar -C /opt/netbox
+systemctl start netbox netbox-worker
+```
+
+### MeshCentral
+
+```bash
+systemctl stop meshcentral
+python3 -m zipfile -e meshcentral.zip /opt/meshcentral
+tar -xpf files.tar -C /opt/meshcentral
+systemctl start meshcentral
+```
+
+Agents keep trusting the server only if the certificates in `meshcentral-data`
+are restored. Run the MeshCentral playbook afterwards to correct permissions.

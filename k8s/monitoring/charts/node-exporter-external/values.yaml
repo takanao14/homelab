@@ -56,6 +56,13 @@ seaweedfsBackupAlerts:
   maxSuccessAgeSeconds: 3600
   staleFor: 5m
 
+stateBackupAlerts:
+  enabled: false
+  instances: []
+  # Two missed daily runs.
+  maxSuccessAgeSeconds: 172800
+  staleFor: 1h
+
 textfileAlerts:
   enabled: false
   # One hour permits four missed 15m timer runs and a reboot.

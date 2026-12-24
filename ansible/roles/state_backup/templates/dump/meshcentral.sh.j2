@@ -1,0 +1,19 @@
+#!/bin/bash
+# Managed by Ansible (state_backup role). Do not edit by hand.
+set -euo pipefail
+
+out=$1
+root='{{ meshcentral_data_root }}'
+
+# MeshCentral zips its database, configuration and certificates once a day.
+newest=$(find "$root/meshcentral-backups" -maxdepth 1 -name 'meshcentral-autobackup-*.zip' \
+  -mmin '-{{ state_backup_meshcentral_max_age_minutes }}' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
+if [[ -z $newest ]]; then
+  echo "MeshCentral has not written a recent autobackup" >&2
+  exit 1
+fi
+cp "$newest" "$out/meshcentral.zip"
+# Fails on an archive that is still being written.
+python3 -I -m zipfile -t "$out/meshcentral.zip" >/dev/null
+
+tar -C "$root" -cf "$out/files.tar" meshcentral-files meshcentral-web

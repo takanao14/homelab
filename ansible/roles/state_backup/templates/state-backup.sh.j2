@@ -1,0 +1,53 @@
+#!/bin/bash
+# Managed by Ansible (state_backup role). Do not edit by hand.
+set -euo pipefail
+export LC_ALL=C
+
+archive='{{ state_backup_service }}.tar.gz'
+remote='{{ state_backup_remote_dir }}'
+metrics='{{ state_backup_metrics_path }}'
+
+work=$(mktemp -d "${CACHE_DIRECTORY:?run this through state-backup.service}/run.XXXXXX")
+metrics_tmp=
+trap 'rm -rf "$work" ${metrics_tmp:+"$metrics_tmp"}' EXIT
+chmod 0711 "$work"
+mkdir -m 0711 "$work/dump"
+
+remote_batch() {
+  sftp -F /dev/null -b - \
+    -i '{{ state_backup_key }}' \
+    -o IdentitiesOnly=yes \
+    -o UserKnownHostsFile='{{ state_backup_config_dir }}/known_hosts' \
+    -o GlobalKnownHostsFile=/dev/null \
+    -o StrictHostKeyChecking=yes \
+    -o ConnectTimeout=15 \
+    -o ServerAliveInterval=15 \
+    '{{ state_backup_remote_user }}@{{ state_backup_server }}' >/dev/null
+}
+
+'{{ state_backup_dump_script }}' "$work/dump"
+tar -C "$work/dump" -czf "$work/$archive" .
+
+# Replace the previous archive only after reading the new one back intact.
+remote_batch <<EOF
+put $work/$archive $remote/$archive.partial
+get $remote/$archive.partial $work/readback
+EOF
+cmp "$work/$archive" "$work/readback"
+remote_batch <<EOF
+rename $remote/$archive.partial $remote/$archive
+EOF
+size=$(stat -c %s "$work/$archive")
+
+metrics_tmp=$(mktemp "$metrics.XXXXXX")
+cat >"$metrics_tmp" <<EOF
+# HELP state_backup_last_success_timestamp_seconds Last completed service state backup.
+# TYPE state_backup_last_success_timestamp_seconds gauge
+state_backup_last_success_timestamp_seconds $(date +%s)
+# HELP state_backup_size_bytes Size of the last uploaded archive.
+# TYPE state_backup_size_bytes gauge
+state_backup_size_bytes $size
+EOF
+chmod 0644 "$metrics_tmp"
+mv "$metrics_tmp" "$metrics"
+echo "Uploaded $archive ($size bytes)"

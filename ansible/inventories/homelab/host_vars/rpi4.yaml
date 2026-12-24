@@ -8,6 +8,7 @@ vector_config:
         - kea-dhcp4-server
         - meshcentral
         - ssh
+        - state-backup
       since_now: true
   transforms:
     parse_journald:

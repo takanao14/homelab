@@ -6,5 +6,8 @@
       tags: timezone
     - role: forgejo
       tags: forgejo
+    - role: state_backup
+      state_backup_service: forgejo
+      tags: state_backup
     - role: lxc_logging
       tags: logging

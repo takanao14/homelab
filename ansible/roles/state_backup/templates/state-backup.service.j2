@@ -1,0 +1,19 @@
+[Unit]
+# Managed by Ansible (state_backup role). Do not edit by hand.
+Description=Back up {{ state_backup_service }} state to {{ state_backup_server }}
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+ExecStart={{ state_backup_script }}
+SupplementaryGroups={{ state_backup_metrics_group }}
+CacheDirectory=state-backup
+# The Forgejo account must reach its own staging directory.
+CacheDirectoryMode=0711
+UMask=0077
+TimeoutStartSec=10min
+Restart=on-failure
+RestartSec=10min

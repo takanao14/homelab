@@ -1,0 +1,10 @@
+[Unit]
+# Managed by Ansible (state_backup role). Do not edit by hand.
+Description=Daily {{ state_backup_service }} state backup
+
+[Timer]
+OnCalendar={{ state_backup_schedule }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

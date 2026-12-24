@@ -8,5 +8,8 @@
       tags: timezone
     - role: meshcentral
       tags: meshcentral
+    - role: state_backup
+      state_backup_service: meshcentral
+      tags: state_backup
     - role: vector
       tags: vector
