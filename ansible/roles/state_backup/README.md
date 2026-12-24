@@ -90,6 +90,7 @@ systemctl start netbox netbox-worker
 
 ```bash
 systemctl stop meshcentral
+rm -f /opt/meshcentral/meshcentral-backups/meshcentral-autobackup-*.zip
 python3 -m zipfile -e meshcentral.zip /opt/meshcentral
 tar -xpf files.tar -C /opt/meshcentral
 systemctl start meshcentral
@@ -97,3 +98,6 @@ systemctl start meshcentral
 
 Agents keep trusting the server only if the certificates in `meshcentral-data`
 are restored. Run the MeshCentral playbook afterwards to correct permissions.
+
+The removed autobackups predate the restore and would otherwise be uploaded. Start
+the timer only after MeshCentral has written a new one.

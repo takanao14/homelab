@@ -4,6 +4,13 @@ set -euo pipefail
 
 out=$1
 
+addresses=$(podman exec '{{ netbox_pg_container }}' \
+  psql -U '{{ netbox_db_user }}' -d '{{ netbox_db_name }}' -tAc 'SELECT count(*) FROM ipam_ipaddress')
+if ((addresses == 0)); then
+  echo "NetBox has no IP addresses; refusing to replace the last backup" >&2
+  exit 1
+fi
+
 podman exec '{{ netbox_pg_container }}' \
   pg_dump -U '{{ netbox_db_user }}' -d '{{ netbox_db_name }}' -Fc >"$out/netbox.dump"
 podman exec -i '{{ netbox_pg_container }}' pg_restore --list <"$out/netbox.dump" >/dev/null
