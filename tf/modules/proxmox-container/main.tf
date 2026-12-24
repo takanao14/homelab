@@ -49,8 +49,11 @@ resource "proxmox_virtual_environment_container" "container" {
   }
 
   lifecycle {
-    # Credentials are creation inputs; changing them would force replacement.
-    ignore_changes = [initialization[0].user_account]
+    # Creation inputs: changing the shared template or credentials would replace every container.
+    ignore_changes = [
+      operating_system,
+      initialization[0].user_account,
+    ]
   }
 
   network_interface {
