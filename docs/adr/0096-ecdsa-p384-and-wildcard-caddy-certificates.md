@@ -1,4 +1,4 @@
-# ADR-0095: Use ECDSA P-384 leaf certificates and a wildcard certificate on Caddy
+# ADR-0096: Use ECDSA P-384 leaf certificates and a wildcard certificate on Caddy
 
 - **Status:** Accepted
 - **Category:** Network & DNS

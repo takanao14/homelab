@@ -123,7 +123,7 @@ follow those links for the changed parts.
 | [0053](0053-rpi4-resolves-from-public-dns.md) | Resolve from public DNS on rpi4 | Accepted |
 | [0075](0075-debian-for-dns-lxc-guests.md) | Use Debian for DNS LXC guests | Accepted |
 | [0076](0076-one-terragrunt-stack-per-dns-role.md) | One Terragrunt stack per DNS role on each host | Accepted |
-| [0095](0095-ecdsa-p384-and-wildcard-caddy-certificates.md) | Use ECDSA P-384 leaf certificates and a wildcard certificate on Caddy | Accepted |
+| [0096](0096-ecdsa-p384-and-wildcard-caddy-certificates.md) | Use ECDSA P-384 leaf certificates and a wildcard certificate on Caddy | Accepted |
 
 ### Observability
 
