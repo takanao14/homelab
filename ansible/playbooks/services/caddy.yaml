@@ -20,6 +20,11 @@
     homelab_dns_path: "{{ lookup('env', 'HOMELAB_DNS_PATH') | default(lookup('env', 'HOME') + '/homelab-dns', true) }}"
     dnsconfig_path: "{{ homelab_dns_path }}/dns-record/home-zone.js"
     caddy_dns_target: "{{ hostvars[groups['caddy'][0]]['ansible_host'] }}"
+    caddy_dns_commit_subject: "sync: update caddy DNS records from ansible"
+    caddy_dns_push_pending: >-
+      {{ caddy_dnsconfig_git_status.stdout | length > 0
+         or caddy_dnsconfig_unpushed.stdout | length > 0
+         or (ansible_check_mode and caddy_dnsconfig_block is changed) }}
   tasks:
     - name: Check the DNS zone file
       ansible.builtin.stat:
@@ -47,6 +52,24 @@
           PowerDNS with no approval step.
         quiet: true
 
+    - name: Check the homelab-dns branch  # noqa command-instead-of-module
+      ansible.builtin.command:
+        argv: [git, status, --porcelain=v2, --branch, --untracked-files=no]
+        chdir: "{{ homelab_dns_path }}"
+      register: caddy_dns_branch
+      check_mode: false
+      changed_when: false
+
+    - name: Require main tracking origin/main
+      ansible.builtin.assert:
+        that:
+          - "'# branch.head main' in caddy_dns_branch.stdout_lines"
+          - "'# branch.upstream origin/main' in caddy_dns_branch.stdout_lines"
+        fail_msg: >-
+          {{ homelab_dns_path }} must have main checked out and tracking
+          origin/main; only pushes to that branch update DNS.
+        quiet: true
+
     - name: Update caddy section in dnsconfig.js
       ansible.builtin.blockinfile:
         path: "{{ dnsconfig_path }}"
@@ -55,6 +78,7 @@
           {% for site in (caddy_upstreams | default([])) + (caddy_redirects | default([])) %}
               A("{{ site.hostname.split('.')[0] }}", "{{ caddy_dns_target }}"),
           {% endfor %}
+      register: caddy_dnsconfig_block
 
     - name: Check dnsconfig.js working tree status  # noqa command-instead-of-module
       ansible.builtin.command:
@@ -69,13 +93,61 @@
       check_mode: false
       changed_when: false
 
+    - name: Check for unpushed dnsconfig.js commits  # noqa command-instead-of-module
+      ansible.builtin.command:
+        argv: [git, log, "--format=%h %s", "@{upstream}..HEAD", --, dns-record/home-zone.js]
+        chdir: "{{ homelab_dns_path }}"
+      register: caddy_dnsconfig_unpushed
+      check_mode: false
+      changed_when: false
+
+    - name: List all unpushed commits  # noqa command-instead-of-module
+      ansible.builtin.command:
+        argv: [git, log, "--format=%h %s", "@{upstream}..HEAD"]
+        chdir: "{{ homelab_dns_path }}"
+      register: caddy_dns_unpushed
+      check_mode: false
+      changed_when: false
+
+    - name: List unpushed commits that touch other files  # noqa command-instead-of-module
+      ansible.builtin.command:
+        argv: [git, log, "--format=%h %s", "@{upstream}..HEAD", --, ".", ":(exclude)dns-record/home-zone.js"]
+        chdir: "{{ homelab_dns_path }}"
+      register: caddy_dns_unpushed_other_files
+      check_mode: false
+      changed_when: false
+
+    # A push publishes every unpushed commit and applies DNS with no approval step.
+    - name: Refuse to publish unrelated commits
+      ansible.builtin.assert:
+        that: caddy_dns_foreign | length == 0
+        fail_msg: >-
+          DNS records are waiting to be pushed, but {{ homelab_dns_path }} has
+          unpushed commits not made by this playbook:
+          {{ caddy_dns_foreign | join('; ') }}. Push or remove them, then rerun.
+        quiet: true
+      vars:
+        caddy_dns_foreign: >-
+          {{ (caddy_dns_unpushed.stdout_lines
+              | reject('match', '^[0-9a-f]+ ' ~ (caddy_dns_commit_subject | regex_escape) ~ '$')
+              + caddy_dns_unpushed_other_files.stdout_lines) | unique }}
+      when: caddy_dns_push_pending
+
+    - name: Report the pending DNS push
+      ansible.builtin.debug:
+        msg: "A normal run would push {{ homelab_dns_path }} and apply DNS."
+      changed_when: true
+      when:
+        - ansible_check_mode
+        - caddy_dns_push_pending
+
     - name: Validate generated DNS configuration
       ansible.builtin.command:
         argv: [direnv, exec, ., make, check]
         chdir: "{{ homelab_dns_path }}/dns-record"
       changed_when: false
       when:
-        - caddy_dnsconfig_git_status.stdout | length > 0
+        - caddy_dns_push_pending
         - not ansible_check_mode
 
     - name: Preview generated home DNS changes
@@ -84,7 +156,7 @@
         chdir: "{{ homelab_dns_path }}/dns-record"
       changed_when: false
       when:
-        - caddy_dnsconfig_git_status.stdout | length > 0
+        - caddy_dns_push_pending
         - not ansible_check_mode
 
     - name: Stage dnsconfig.js changes  # noqa command-instead-of-module
@@ -104,7 +176,7 @@
           - git
           - commit
           - -m
-          - "sync: update caddy DNS records from ansible"
+          - "{{ caddy_dns_commit_subject }}"
           - --
           - dns-record/home-zone.js
         chdir: "{{ homelab_dns_path }}"
@@ -113,9 +185,7 @@
 
     - name: Push dnsconfig.js changes  # noqa command-instead-of-module
       ansible.builtin.command:
-        argv:
-          - git
-          - push
+        argv: [git, push, origin, "HEAD:refs/heads/main"]
         chdir: "{{ homelab_dns_path }}"
-      when: caddy_dnsconfig_git_status.stdout | length > 0
+      when: caddy_dns_push_pending
       changed_when: true
