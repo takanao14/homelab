@@ -218,7 +218,7 @@
     update_cache: true
   when: (seaweedfs_public_buckets | length > 0) or (seaweedfs_backup_enabled | bool)
 
-- name: Ensure SeaweedFS public buckets exist
+- name: Ensure SeaweedFS buckets exist
   become: true
   ansible.builtin.command:
     argv:
@@ -232,11 +232,15 @@
     RCLONE_CONFIG_SEAWEEDFS_SECRET_ACCESS_KEY: "{{ seaweedfs_s3_secret_key }}"
     RCLONE_CONFIG_SEAWEEDFS_ENDPOINT: "http://127.0.0.1:{{ seaweedfs_s3_port }}"
     RCLONE_CONFIG_SEAWEEDFS_REGION: us-east-1
-  loop: "{{ seaweedfs_public_buckets }}"
+  loop: "{{ seaweedfs_managed_buckets }}"
   loop_control:
     label: "{{ item }}"
   register: seaweedfs_bucket_create
   vars:
+    seaweedfs_managed_buckets: >-
+      {{ seaweedfs_public_buckets +
+         ([seaweedfs_backup_dest_bucket, seaweedfs_backup_history_bucket]
+          if seaweedfs_backup_enabled | bool else []) }}
     seaweedfs_bucket_create_output: "{{ (seaweedfs_bucket_create.stdout ~ ' ' ~ seaweedfs_bucket_create.stderr) | lower }}"
   changed_when: "'already' not in seaweedfs_bucket_create_output and 'exists' not in seaweedfs_bucket_create_output"
   failed_when: >
@@ -246,7 +250,7 @@
   no_log: true
   when:
     - not ansible_check_mode
-    - seaweedfs_public_buckets | length > 0
+    - seaweedfs_managed_buckets | length > 0
 
 - name: Configure SeaweedFS admin UI
   when: seaweedfs_admin_enabled | bool
@@ -294,6 +298,12 @@
 - name: Configure R2 -> SeaweedFS state backup
   when: seaweedfs_backup_enabled | bool
   block:
+    # systemd refuses to start a unit whose supplementary group is missing.
+    - name: Require the textfile writer group from playbooks/bootstrap.yaml
+      ansible.builtin.getent:
+        database: group
+        key: "{{ seaweedfs_backup_metrics_group }}"
+
     - name: Deploy rclone configuration
       become: true
       ansible.builtin.template:
@@ -303,6 +313,15 @@
         group: "{{ seaweedfs_group }}"
         mode: '0640'
       no_log: true
+
+    - name: Deploy backup script
+      become: true
+      ansible.builtin.template:
+        src: seaweedfs-backup.sh.j2
+        dest: "{{ seaweedfs_backup_script }}"
+        owner: root
+        group: root
+        mode: '0755'
 
     - name: Deploy backup service unit
       become: true

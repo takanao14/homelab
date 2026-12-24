@@ -50,6 +50,12 @@ dhcpLeaseObserverAlerts:
   maxSuccessAgeSeconds: 1800
   staleFor: 5m
 
+seaweedfsBackupAlerts:
+  enabled: false
+  # Four missed 15m timer runs.
+  maxSuccessAgeSeconds: 3600
+  staleFor: 5m
+
 textfileAlerts:
   enabled: false
   # One hour permits four missed 15m timer runs and a reboot.

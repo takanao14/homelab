@@ -3,7 +3,7 @@
 Installs and configures a standalone [SeaweedFS](https://github.com/seaweedfs/seaweedfs)
 server with the S3 gateway enabled, on Debian-based systems (LXC or VM).
 
-Stores a versioned disaster-recovery copy of Terraform state from Cloudflare R2
+Stores a disaster-recovery copy of Terraform state from Cloudflare R2 with history
 and serves public download buckets for firmware and cloud images.
 
 The role runs SeaweedFS in all-in-one mode (`weed server -filer -s3`), which
@@ -15,7 +15,7 @@ for a single-node homelab backend.
 - Creates the `seaweedfs` system user/group and required directories.
 - Downloads the pinned `weed` binary from GitHub releases.
 - Deploys the S3 identity config (`/etc/seaweedfs/s3.json`) and a systemd unit.
-- Creates configured public download buckets.
+- Creates the backup buckets and configured public download buckets.
 - Restricts inbound TCP to SSH, S3, the admin UI (when enabled), and configured
   extra ports. The filer, master, and volume ports bypass S3 bucket permissions
   without authentication, so they are reachable only from the host itself.
@@ -66,34 +66,34 @@ for a single-node homelab backend.
 | `seaweedfs_admin_user` | `admin` | Admin UI username |
 | `seaweedfs_backup_enabled` | `true` | Deploy the R2 -> SeaweedFS state backup timer |
 | `seaweedfs_backup_r2_bucket` | `homelab-tfstate` | Source R2 bucket (primary state) |
-| `seaweedfs_backup_dest_bucket` | `homelab-tfstate-backup` | Destination SeaweedFS bucket (versioned) |
+| `seaweedfs_backup_dest_bucket` | `homelab-tfstate-backup` | Destination SeaweedFS bucket |
+| `seaweedfs_backup_history_bucket` | `homelab-tfstate-history` | Bucket for replaced and deleted states |
+| `seaweedfs_backup_history_days` | `365` | History retention |
+| `seaweedfs_backup_max_delete` | `5` | Stop when more states than this disappeared from R2 |
 | `seaweedfs_backup_schedule` | `*:0/15` | systemd `OnCalendar` sync interval |
 | `seaweedfs_backup_rclone_config` | `/etc/seaweedfs/rclone.conf` | rclone config path |
 
 ## State backup (R2 -> SeaweedFS)
 
 Keep **Cloudflare R2 as the primary** Terraform state backend and
-**SeaweedFS as a DR copy**. R2 has no object versioning, so SeaweedFS
-also provides the version history: a one-way `rclone sync` (R2 -> SeaweedFS)
-runs on the `seaweedfs-backup.timer` systemd timer (default every 15 minutes),
-and destination bucket versioning preserves history across overwrites.
+**SeaweedFS as a DR copy**. The `seaweedfs-backup.timer` systemd timer mirrors
+R2 to `homelab-tfstate-backup` every 15 minutes. R2 has no object versioning, so
+each run first moves the states it would replace or delete to
+`homelab-tfstate-history/<UTC time of the run>/` and removes history older than
+365 days ([ADR-0095](../../../docs/adr/0095-keep-state-history-in-dated-directories.md)).
 
-The role installs `rclone`, writes `/etc/seaweedfs/rclone.conf` (an `r2` and a
-`seaweedfs` remote), and enables the timer. It does **not** create the backup
-destination bucket because it needs versioning enabled. Create it once with
-versioning enabled, using the SeaweedFS S3 gateway (the `terraform` identity has
-`Admin`):
+The run stops before changing anything when more than five states have
+disappeared from R2. After confirming that the removal was intended, allow it
+once:
 
 ```bash
-export AWS_ACCESS_KEY_ID=<seaweedfs_s3_access_key>
-export AWS_SECRET_ACCESS_KEY=<seaweedfs_s3_secret_key>
-ENDPOINT=http://<host>:8333
-
-aws --endpoint-url "$ENDPOINT" s3api create-bucket --bucket homelab-tfstate-backup
-aws --endpoint-url "$ENDPOINT" s3api put-bucket-versioning \
-  --bucket homelab-tfstate-backup \
-  --versioning-configuration Status=Enabled
+sudo systemctl set-environment SEAWEEDFS_BACKUP_MAX_DELETE=<count>
+sudo systemctl start seaweedfs-backup.service
+sudo systemctl unset-environment SEAWEEDFS_BACKUP_MAX_DELETE
 ```
+
+Prometheus alerts when no run has succeeded for an hour. The role therefore
+needs the textfile collector from `playbooks/bootstrap.yaml`.
 
 Trigger a sync immediately and inspect it:
 
@@ -102,6 +102,24 @@ sudo systemctl start seaweedfs-backup.service   # run once now
 systemctl list-timers seaweedfs-backup.timer    # next scheduled run
 journalctl -u seaweedfs-backup.service          # logs
 ```
+
+### Restoring a state
+
+A history directory holds the content that was current **until** that run. For
+the state as of a given time, use the first directory after it that contains the
+key, or the backup bucket when there is none. State files contain secrets, so
+keep the copy private and delete it afterwards.
+
+```bash
+rclone=(sudo -u seaweedfs rclone --config /etc/seaweedfs/rclone.conf)
+"${rclone[@]}" lsf -R --files-only seaweedfs:homelab-tfstate-history | grep '/<key>$'
+(umask 077; "${rclone[@]}" cat "seaweedfs:homelab-tfstate-history/<time>/<key>" > restored.tfstate)
+```
+
+Copy the file to the workstation and push it from the matching unit directory
+with `terragrunt state push`. OpenTofu rejects an older serial, so
+raise `serial` in the file above the current one instead of using `-force`. If
+the primary state is empty or unreadable, push it as is.
 
 ## Public download buckets
 

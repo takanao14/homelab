@@ -129,6 +129,9 @@ filesystemAlerts:
 dhcpLeaseObserverAlerts:
   enabled: true
 
+seaweedfsBackupAlerts:
+  enabled: true
+
 textfileAlerts:
   enabled: true
 
