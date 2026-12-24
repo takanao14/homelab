@@ -38,3 +38,13 @@ enabled. Start Herdr, the project containers and CLI sessions explicitly.
 The operator editor from ADR-0031 remains available. This decision replaces its
 shared-account approach for containerized coding sessions. An agent-account
 compromise exposes its project trees, Podman state, and repository-scoped keys.
+
+## Addendum (2026-12-24): GitHub App instead of push keys
+
+A GitHub App replaces the per-repository push keys. Push keys cover only Git
+access, so opening pull requests with `gh` had required a separate personal
+access token. The App provides both through short-lived
+installation tokens limited to the listed repositories, with Contents and Pull
+requests write. SOPS stores the App private key in place of the push keys, and
+an agent-account compromise exposes that key and the cached token. See
+[Toolbox agent](../../ansible/README.md#toolbox-agent).

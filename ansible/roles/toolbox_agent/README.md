@@ -1,23 +1,30 @@
 # toolbox_agent Role
 
 Configures the isolated `agent` account, browser editor, git identity, and
-per-repository deploy push keys on `toolbox1` (ADR-0091).
+GitHub App access on `toolbox1`
+([ADR-0091](../../../docs/adr/0091-isolate-toolbox-agent-workloads.md)).
 
 ## Configuration
 
-Set `toolbox_agent_iphone_public_key`, `toolbox_agent_editor_password_hash`,
-`toolbox_agent_git_name`, `toolbox_agent_git_email`, and
-`toolbox_agent_push_keys` in `$HOMELAB_SECRETS_DIR/ansible/host_vars/toolbox1.sops.yaml`.
-Use a distinct Argon2 password and map a safe filename to one write-enabled
-deploy private key per repository. Configure each host checkout with:
+Set the SOPS secrets, App ID, and installation ID described in
+[Toolbox agent](../../README.md#toolbox-agent). Use an editor password distinct
+from the operator editor's and store its Argon2 hash. The App installation must
+include every repository in `toolbox_agent_github_repositories`; tokens are
+requested for that list only.
+
+The role installs the App private key at
+`/home/agent/.config/github-app/private-key`, and `github-app-token` caches the
+current installation token in `/home/agent/.cache/github-app-token`. Keep both
+outside project mounts. `gh` uses the token directly, and git uses it for HTTPS
+remotes. Switch a host checkout that uses SSH with:
 
 ```bash
-git config core.sshCommand 'ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i ~/.ssh/push/<filename>'
+git remote set-url origin https://github.com/<owner>/<repository>.git
 ```
 
-Keep push keys outside project mounts. Verify `toolbox1` sees the `vpngw`
-address as the SSH source. Override `toolbox_agent_ssh_source` only with the
-verified VPN source address or dedicated VPN CIDR if it preserves client IPs.
+Verify `toolbox1` sees the `vpngw` address as the SSH source. Override
+`toolbox_agent_ssh_source` only with the verified VPN source address or
+dedicated VPN CIDR if it preserves client IPs.
 
 ## Usage
 
