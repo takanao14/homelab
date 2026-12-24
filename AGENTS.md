@@ -80,7 +80,7 @@
   operations yourself. Provide commands for the user and review only safely
   scoped results they supply. Keep checks pending until their results are
   confirmed; local formatting and static validation remain agent-owned.
-- Run `terraform fmt` and `terragrunt hcl format` after HCL changes. Lint and render
+- Run `tofu fmt` and `terragrunt hcl format` after HCL changes. Lint and render
   Helmfile and Helm values changes before handoff.
 - Before rendering a wrapper chart, run `helm dependency update`, never
   `helm dependency build`. `Chart.lock` and `charts/*.tgz` are ignored local

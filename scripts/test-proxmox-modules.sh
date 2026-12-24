@@ -5,16 +5,19 @@ repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 test_root=$(mktemp -d)
 trap 'rm -rf -- "$test_root"' EXIT
 
-for module in proxmox-vm proxmox-container; do
-  source_dir="$repo_root/tf/modules/$module"
+for source_dir in "$repo_root"/tf/modules/*; do
+  module=$(basename "$source_dir")
   test_dir="$test_root/$module"
-  mkdir "$test_dir"
-  cp "$source_dir"/*.tf "$repo_root/tf/provider.tf" "$test_dir/"
-  cp -R "$source_dir/tests" "$test_dir/"
-  if [[ -d "$source_dir/modules" ]]; then
-    cp -R "$source_dir/modules" "$test_dir/"
-  fi
+  echo "=== $module ==="
+  cp -R "$source_dir" "$test_dir"
+  # Drop local init state so it cannot affect provider selection.
+  rm -rf -- "$test_dir"/.terraform*
+  # Terragrunt normally injects provider.tf into each module.
+  cp "$repo_root/tf/provider.tf" "$test_dir/"
 
   tofu -chdir="$test_dir" init -backend=false -input=false
-  tofu -chdir="$test_dir" test
+  tofu -chdir="$test_dir" validate
+  if [[ -d "$test_dir/tests" ]]; then
+    tofu -chdir="$test_dir" test
+  fi
 done

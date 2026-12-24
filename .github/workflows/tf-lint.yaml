@@ -6,6 +6,7 @@ on:
       - "tf/**"
       - "scripts/audit-guest-os-recipes.*"
       - "scripts/run-guest-os-audit.sh"
+      - "scripts/test-proxmox-modules.sh"
       - "scripts/tests/test-guest-os-recipe-audit.sh"
       - "scripts/tests/test-run-guest-os-audit.sh"
       - ".github/workflows/tf-lint.yaml"
@@ -20,12 +21,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: hashicorp/setup-terraform@v4
-        with:
-          terraform_wrapper: false
+      - name: Install OpenTofu
+        env:
+          # renovate: datasource=github-releases depName=opentofu/opentofu
+          OPENTOFU_VERSION: "v1.13.12"
+        run: |
+          set -euo pipefail
+          version="${OPENTOFU_VERSION#v}"
+          archive="tofu_${version}_linux_amd64.tar.gz"
+          checksums="tofu_${version}_SHA256SUMS"
+          base_url="https://github.com/opentofu/opentofu/releases/download/${OPENTOFU_VERSION}"
+          curl -fsSL -o "${RUNNER_TEMP}/${archive}" "${base_url}/${archive}"
+          curl -fsSL -o "${RUNNER_TEMP}/${checksums}" "${base_url}/${checksums}"
+          expected=$(awk -v archive="$archive" '$2 == archive { print $1 }' \
+            "${RUNNER_TEMP}/${checksums}")
+          [ -n "$expected" ]
+          echo "${expected}  ${RUNNER_TEMP}/${archive}" | sha256sum --check -
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" tofu
+          echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
 
       - name: Check formatting
-        run: terraform fmt -check -recursive tf/
+        run: tofu fmt -check -recursive tf/
 
       - name: Test offline guest OS recipe audit
         run: |
@@ -43,19 +59,5 @@ jobs:
           chmod +x "${RUNNER_TEMP}/terragrunt"
           "${RUNNER_TEMP}/terragrunt" hcl format --check --diff --working-dir tf
 
-      # Modules receive tf/provider.tf from Terragrunt. Copy it temporarily to
-      # validate against the pinned provider without backend credentials.
-      - name: Validate modules against the pinned provider
-        run: |
-          set -euo pipefail
-          for dir in tf/modules/*/; do
-            echo "::group::validate ${dir}"
-            cp tf/provider.tf "${dir}provider.tf"
-            terraform -chdir="${dir}" init -backend=false -input=false -no-color
-            terraform -chdir="${dir}" validate -no-color
-            if [ -d "${dir}tests" ]; then
-              terraform -chdir="${dir}" test -no-color
-            fi
-            rm -f "${dir}provider.tf"
-            echo "::endgroup::"
-          done
+      - name: Validate and test modules
+        run: bash scripts/test-proxmox-modules.sh

@@ -8,7 +8,7 @@ Infrastructure-as-code for a personal homelab environment.
 |-----------|---------|
 | [ansible/](ansible/README.md) | Server provisioning and configuration |
 | [packer/](packer/README.md) | Custom Proxmox cloud image builds |
-| [tf/](tf/README.md) | Terraform / Terragrunt for VMs, containers, and images |
+| [tf/](tf/README.md) | OpenTofu / Terragrunt for VMs, containers, and images |
 | [k0s/](k0s/README.md) | Cluster bootstrap and lifecycle |
 | [k8s/](k8s/README.md) | Argo CD-managed workloads |
 | [scripts/](scripts/README.md) | VM lifecycle, provisioning, and integrations |
@@ -69,7 +69,7 @@ an `ansible/hosts.yaml` containing `all: {}`.
 | `sops`                     | Secret encryption/decryption             |
 | `age`                      | Encryption backend for SOPS              |
 | `direnv`                   | Automatic environment variable loading   |
-| `terraform` / `terragrunt` | Infrastructure provisioning              |
+| `tofu` / `terragrunt`      | Infrastructure provisioning              |
 | `ansible`                  | Server configuration management          |
 | `packer`                   | Building the custom Proxmox cloud images |
 | `k0sctl`                   | k0s cluster lifecycle                    |
