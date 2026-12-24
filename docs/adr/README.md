@@ -75,6 +75,7 @@ follow those links for the changed parts.
 | [0077](0077-select-guest-os-by-role.md) | Select the guest OS by role | Accepted |
 | [0083](0083-gnome-remote-desktop-for-current-desktop-images.md) | Use GNOME Remote Desktop for the current desktop images | Accepted |
 | [0086](0086-manage-vpn-gateway-host-baseline.md) | Manage the VPN gateway host baseline with Ansible | Accepted |
+| [0095](0095-keep-state-history-in-dated-directories.md) | Keep Terraform state history in dated directories | Accepted |
 
 ### Configuration & operations
 
