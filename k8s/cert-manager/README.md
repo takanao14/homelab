@@ -37,6 +37,7 @@ allows the shared Gateway to use the certificate Secret across namespaces.
 | Secret name | `wildcard-{domain-dashes}-tls` (e.g. `wildcard-prd-butaco-net-tls`) |
 | Namespace | `cert-manager` |
 | Issuer | `letsencrypt-production` |
+| Private key | `ECDSA` P-384 (`rotationPolicy: Always`) |
 
 ## Secrets
 

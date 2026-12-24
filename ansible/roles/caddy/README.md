@@ -18,8 +18,12 @@ other ingress paths, see [`docs/service-routing.md`](../../../docs/service-routi
 ## ACME and HTTP-only hosts
 
 With `caddy_acme_enabled: true` (the default) the Caddyfile carries a global
-options block with the ACME issuer, and every site address is a bare hostname,
-which triggers Caddy's Automatic HTTPS.
+options block with the ACME issuer and `key_type`. When `caddy_wildcard_domain`
+is set, all sites are routed inside a single `*.<domain>` site block using
+per-host `handle` matchers with a fallback `handle { abort }`, so Caddy manages
+one wildcard certificate for the zone; every site hostname must be a unique
+single-label subdomain of that domain. When `caddy_wildcard_domain` is empty,
+each site uses its own site block and certificate.
 
 For hosts that must serve plain HTTP without ACME credentials, set
 `caddy_acme_enabled: false`. The role:
@@ -55,6 +59,8 @@ Only required when `caddy_acme_enabled` is `true`.
 | `caddy_env_file` | `/etc/caddy/caddy.env` | Environment file path |
 | `caddy_acme_enabled` | `true` | Issue certificates via ACME. `false` serves every site over plain HTTP |
 | `caddy_acme_ca` | Let's Encrypt production | ACME CA directory endpoint |
+| `caddy_acme_key_type` | `p384` | ACME leaf certificate key type |
+| `caddy_wildcard_domain` | `""` | Base domain for a single `*.<domain>` wildcard block when ACME is enabled (`home.butaco.net` in `group_vars/caddy.yaml`) |
 | `caddy_upstreams` | `[]` | List of reverse proxy upstreams (set in `group_vars/caddy.yaml`) |
 | `caddy_redirects` | `[]` | List of redirect-only sites (set in `group_vars/caddy.yaml`) |
 | `caddy_log_redacted_headers` | `[X-Runner-Token]` | Request headers deleted from logs; Caddy already redacts `Authorization` and `Cookie` |

@@ -1,9 +1,25 @@
 {% set site_prefix = '' if caddy_acme_enabled | bool else 'http://' %}
+{% set use_wildcard = (caddy_acme_enabled | bool) and (caddy_wildcard_domain | length > 0) %}
+{% macro render_upstream(upstream, indent) -%}
+{% if upstream.tls_insecure | default(false) -%}
+{{ indent }}reverse_proxy {{ upstream.scheme | default('http') }}://{{ upstream.backend }} {
+{{ indent }}	transport http {
+{{ indent }}		tls_insecure_skip_verify
+{{ indent }}	}
+{{ indent }}}
+{%- else -%}
+{{ indent }}reverse_proxy {{ upstream.scheme | default('http') }}://{{ upstream.backend }}
+{%- endif %}
+{%- endmacro %}
+{% macro render_redirect(redirect, indent) -%}
+{{ indent }}redir {{ redirect.target }}{uri} {{ redirect.code | default('temporary') }}
+{%- endmacro %}
 {
 {% if caddy_acme_enabled | bool %}
 	email {{ caddy_acme_email }}
 	acme_dns cloudflare {env.CF_API_TOKEN}
 	acme_ca {{ caddy_acme_ca }}
+	key_type {{ caddy_acme_key_type }}
 {% endif %}
 	# http.log.error entries carry request headers; Caddy redacts only
 	# Authorization/Cookie by itself.
@@ -18,20 +34,39 @@
 	}
 }
 
+{% if use_wildcard %}
+*.{{ caddy_wildcard_domain }} {
+{% for upstream in caddy_upstreams %}
+{% set matcher = 'site_' ~ (upstream.hostname.split('.')[0] | lower | replace('-', '_')) %}
+	@{{ matcher }} host {{ upstream.hostname }}
+	handle @{{ matcher }} {
+{{ render_upstream(upstream, '\t\t') }}
+	}
+
+{% endfor %}
+{% for redirect in caddy_redirects %}
+{% set matcher = 'site_' ~ (redirect.hostname.split('.')[0] | lower | replace('-', '_')) %}
+	@{{ matcher }} host {{ redirect.hostname }}
+	handle @{{ matcher }} {
+{{ render_redirect(redirect, '\t\t') }}
+	}
+
+{% endfor %}
+	handle {
+		abort
+	}
+}
+{% else %}
 {% for upstream in caddy_upstreams %}
 {{ site_prefix }}{{ upstream.hostname }} {
-	reverse_proxy {{ upstream.scheme | default('http') }}://{{ upstream.backend }}{% if upstream.tls_insecure | default(false) %} {
-		transport http {
-			tls_insecure_skip_verify
-		}
-	}{% endif %}
-
+{{ render_upstream(upstream, '\t') }}
 }
 
 {% endfor %}
 {% for redirect in caddy_redirects %}
 {{ site_prefix }}{{ redirect.hostname }} {
-	redir {{ redirect.target }}{uri} {{ redirect.code | default('temporary') }}
+{{ render_redirect(redirect, '\t') }}
 }
 
 {% endfor %}
+{% endif %}
