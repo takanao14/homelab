@@ -1,4 +1,8 @@
 ---
+# A bad seal setting leaves OpenBao sealed after its next restart, so check before any change.
+- name: Validate seal settings
+  ansible.builtin.include_tasks: validate_seal.yaml
+
 - name: Download repository configuration
   become: true
   ansible.builtin.copy:
@@ -51,17 +55,6 @@
     group: "{{ openbao_group }}"
     mode: '0640'
   notify: Restart openbao
-
-- name: Validate seal key rotation settings
-  ansible.builtin.assert:
-    that:
-      - openbao_seal_previous_key | length == 0 or openbao_seal_previous_key_id | length > 0
-      - openbao_seal_previous_key_id != openbao_seal_key_id
-      - openbao_seal_previous_key | length == 0 or openbao_seal_previous_key != openbao_seal_key
-    fail_msg: >-
-      openbao_seal_previous_key needs its own openbao_seal_previous_key_id, and
-      both the key and its ID must differ from the current ones.
-    quiet: true
 
 # OpenBao reads seal keys only at startup.
 - name: Deploy seal key

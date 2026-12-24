@@ -1,0 +1,27 @@
+---
+# The kernel marks the executable of a process as deleted once its file is replaced.
+- name: Find services running a replaced executable
+  become: true
+  ansible.builtin.shell:
+    executable: /bin/bash
+    cmd: |
+      set -euo pipefail
+      units=$(systemctl list-units --type=service --plain --no-legend --full "$UNIT_PATTERN" | awk '{ print $1 }')
+      for unit in $units; do
+        pid=$(systemctl show --property=MainPID --value "$unit")
+        if exe=$(readlink "/proc/$pid/exe"); then
+          [[ $exe != *' (deleted)' ]] || printf '%s\n' "$unit"
+        elif [[ -d /proc/$pid ]]; then
+          echo "Cannot read the executable of $unit." >&2
+          exit 1
+        fi
+      done
+  environment:
+    UNIT_PATTERN: "{{ stale_services_pattern }}"
+  register: stale_services_result
+  changed_when: false
+  check_mode: false
+
+- name: Store services that need a restart
+  ansible.builtin.set_fact:
+    stale_services_units: "{{ stale_services_result.stdout_lines }}"

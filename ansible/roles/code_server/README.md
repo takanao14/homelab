@@ -6,6 +6,10 @@ Code) on Debian-based systems and runs it as a systemd service for one account.
 Access is over HTTPS through Caddy (`vscode.home.butaco.net`); code-server
 itself serves plain HTTP and is never published to the internet.
 
+All instances on a host share the package, so a package change restarts every
+running instance, including those configured by another playbook. This ends the
+sessions in their integrated terminals.
+
 The role records the installed version for `playbooks/ops/version_audit.yaml`,
 seeds editor preferences only once, and pins the initial workspace folder.
 

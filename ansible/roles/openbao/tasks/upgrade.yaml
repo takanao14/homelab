@@ -5,6 +5,44 @@
       - ansible_facts['os_family'] == "Debian"
     fail_msg: "The OpenBao upgrade workflow currently supports Debian-based hosts only."
 
+- name: Validate seal settings
+  ansible.builtin.include_tasks: validate_seal.yaml
+
+# The restart reads the deployed key files, which can differ from the inventory.
+- name: Read deployed seal key file sizes
+  become: true
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    get_checksum: false
+    get_mime: false
+    get_attributes: false
+  loop:
+    - "{{ openbao_seal_key_path }}"
+    - "{{ openbao_seal_previous_key_path }}"
+  register: openbao_upgrade_seal_files
+
+- name: Check whether the deployed configuration uses a previous seal key
+  become: true
+  ansible.builtin.command:
+    argv: [grep, -cF, "file://{{ openbao_seal_previous_key_path }}", "{{ openbao_config_dir }}/openbao.hcl"]
+  register: openbao_upgrade_previous_seal_key
+  changed_when: false
+  failed_when: openbao_upgrade_previous_seal_key.rc not in [0, 1]
+  check_mode: false
+
+- name: Require 32-byte deployed seal keys
+  ansible.builtin.assert:
+    that:
+      - openbao_upgrade_seal_files.results[0].stat.size | default(0) == 32
+      - >-
+        openbao_upgrade_previous_seal_key.rc == 1
+        or openbao_upgrade_seal_files.results[1].stat.size | default(0) == 32
+    fail_msg: >-
+      A seal key file used by the deployed configuration is missing or is not
+      32 bytes long. Run playbooks/services/openbao.yaml with the correct key
+      before upgrading.
+    quiet: true
+
 - name: Select the reviewed OpenBao package version
   ansible.builtin.include_tasks: select_package_version.yaml
 
@@ -61,14 +99,30 @@
       - not ((openbao_upgrade_status_before.stdout | from_json).sealed | bool)
     fail_msg: "OpenBao must be initialized and unsealed before it can be upgraded."
 
+# An interrupted upgrade leaves the reviewed package installed but not running.
+- name: Find OpenBao running a replaced binary
+  ansible.builtin.include_role:
+    name: stale_services
+  vars:
+    stale_services_pattern: openbao.service
+
+- name: Save a Raft snapshot before upgrading
+  ansible.builtin.include_tasks: snapshot.yaml
+  vars:
+    openbao_snapshot_label: "{{ (openbao_upgrade_status_before.stdout | from_json).version }}"
+  when: openbao_upgrade_installed_version != openbao_package_version or stale_services_units | length > 0
+
+# Notify only after the snapshot, so that a failed snapshot cannot lead to a restart.
+- name: Request a restart onto the installed OpenBao binary
+  ansible.builtin.debug:
+    msg: OpenBao is still running a replaced binary.
+  changed_when: true
+  when: stale_services_units | length > 0
+  notify: Restart openbao
+
 - name: Upgrade OpenBao when the reviewed version is not installed
   when: openbao_upgrade_installed_version != openbao_package_version
   block:
-    - name: Save a Raft snapshot before upgrading
-      ansible.builtin.include_tasks: snapshot.yaml
-      vars:
-        openbao_snapshot_label: "{{ openbao_upgrade_installed_version }}"
-
     - name: Remove OpenBao package hold
       become: true
       ansible.builtin.dpkg_selections:
@@ -128,6 +182,15 @@
       - (openbao_upgrade_status_after.stdout | from_json).initialized | bool
       - not ((openbao_upgrade_status_after.stdout | from_json).sealed | bool)
     fail_msg: "OpenBao did not return to an initialized and unsealed state after upgrade."
+  when: not ansible_check_mode
+
+- name: Require the reviewed OpenBao version to be running
+  ansible.builtin.assert:
+    that:
+      - >-
+        (openbao_upgrade_status_after.stdout | from_json).version
+        is match('v?' ~ (openbao_version | regex_escape) ~ '([+~.-].*)?$')
+    fail_msg: "The running OpenBao version does not match the reviewed version."
   when: not ansible_check_mode
 
 - name: Verify installed OpenBao package version

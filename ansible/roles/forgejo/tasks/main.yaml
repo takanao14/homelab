@@ -52,6 +52,20 @@
   delay: 5
   notify: Restart forgejo
 
+# Recover a restart lost when an earlier run stopped after replacing the binary.
+- name: Find forgejo running a replaced binary
+  ansible.builtin.include_role:
+    name: stale_services
+  vars:
+    stale_services_pattern: forgejo.service
+
+- name: Request a restart onto the installed forgejo binary
+  ansible.builtin.debug:
+    msg: Forgejo is still running a replaced binary.
+  changed_when: true
+  when: stale_services_units | length > 0
+  notify: Restart forgejo
+
 - name: Ensure homelab version marker directory exists
   become: true
   ansible.builtin.file:
