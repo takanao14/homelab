@@ -3,9 +3,22 @@ hostname: ""
 gateway:
   name: shared-gateway-envoy
   namespace: gateway-system
+  # Envoy proxy-pod namespace, not the Gateway resource namespace.
+  proxyNamespace: envoy-gateway-system
   timeout: 120s
-  allowedClientCIDRs:
-    - 192.168.10.0/24
+
+# Authelia on idp1; keep the port aligned with authelia_http_port.
+forwardAuth:
+  address: 192.168.10.248
+  port: 9091
+  authPath: /api/authz/ext-authz/
+  headersToExtAuth:
+    - cookie
+    - accept
+    - authorization
+    - proxy-authorization
+    - x-forwarded-for
+    - x-forwarded-proto
 
 app:
   image:

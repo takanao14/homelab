@@ -1,6 +1,8 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
+  # Legacy name kept deliberately: renaming would leave two policies targeting
+  # one route during sync.
   name: butaco-voice-lan
   namespace: {{ .Release.Namespace }}
 spec:
@@ -8,9 +10,17 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: butaco-voice
-  authorization:
-    defaultAction: Deny
-    rules:
-      - action: Allow
-        principal:
-          clientCIDRs: {{ toYaml .Values.gateway.allowedClientCIDRs | nindent 12 }}
+  extAuth:
+    # Fail closed: no auth service means no access.
+    failOpen: false
+    headersToExtAuth:
+      {{- toYaml .Values.forwardAuth.headersToExtAuth | nindent 6 }}
+    http:
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: authelia
+          port: {{ .Values.forwardAuth.port }}
+          # Explicit API default prevents Argo CD drift.
+          weight: 1
+      path: {{ .Values.forwardAuth.authPath }}
