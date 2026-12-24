@@ -13,6 +13,10 @@ one. Snapshots on TrueNAS provide the history. A failed run retries three times,
 | `netbox` | `netbox.dump` (`pg_dump -Fc`), `files.tar` (media, reports, scripts) | Valkey queues |
 | `meshcentral` | `meshcentral.zip` (its own daily autobackup), `files.tar` | Earlier autobackups |
 
+Forgejo keeps running, so its database and repositories are copied moments apart. A
+repository deleted or renamed in between is inconsistent in that archive only; use
+the previous snapshot for it.
+
 Configuration and secrets deployed by Ansible are not in the archives. A restore
 needs the same SOPS values, notably `forgejo_secret_key`, `netbox_secret_key` and
 `netbox_api_token_pepper`.
