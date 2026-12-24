@@ -4,8 +4,8 @@ The hostname, protocol and port determine how a request reaches a service.
 
 | Zone | Ingress | TLS |
 |---|---|---|
-| `*.home.butaco.net` on HTTPS port 443 | Caddy on `caddy1` (LXC, node2) | Let's Encrypt, ACME DNS-01 via Cloudflare |
-| `*.prd.butaco.net` | Envoy Gateway (`shared-gateway-envoy`, prd cluster) | cert-manager wildcard certificate |
+| `*.home.butaco.net` on HTTPS port 443 | Caddy on `caddy1` (LXC, node2) | Let's Encrypt wildcard certificate (ECDSA P-384), ACME DNS-01 via Cloudflare |
+| `*.prd.butaco.net` | Envoy Gateway (`shared-gateway-envoy`, prd cluster) | cert-manager wildcard certificate (ECDSA P-384) |
 | `*.sandbox.butaco.net` | Envoy Gateway (sandbox cluster) | none — HTTP only (ADR-0010) |
 | everything else | direct to the device | device-local certificate, or plain HTTP |
 

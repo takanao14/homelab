@@ -23,6 +23,9 @@ caddy_build_artifact: >-
 caddy_acme_enabled: true
 caddy_acme_email: ""
 caddy_acme_ca: "https://acme-v02.api.letsencrypt.org/directory"
+caddy_acme_key_type: "p384"
+# When non-empty (and ACME is enabled), serve all sites under one *.domain wildcard cert.
+caddy_wildcard_domain: ""
 caddy_upstreams: []
 caddy_redirects: []
 

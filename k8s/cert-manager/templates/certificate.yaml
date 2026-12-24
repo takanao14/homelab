@@ -6,6 +6,10 @@ metadata:
   namespace: cert-manager
 spec:
   secretName: wildcard-{{ $domain | replace "." "-" }}-tls
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer

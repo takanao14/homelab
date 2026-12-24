@@ -78,6 +78,28 @@
     state: present
   ignore_errors: "{{ ansible_check_mode }}"
 
+- name: Validate Caddy wildcard site hostnames
+  ansible.builtin.assert:
+    that:
+      - caddy_wildcard_invalid_hosts | length == 0
+      - caddy_site_hostnames | length == (caddy_site_hostnames | unique | length)
+    fail_msg: >-
+      With caddy_wildcard_domain={{ caddy_wildcard_domain }}, every Caddy site
+      must be a unique single-label subdomain under .{{ caddy_wildcard_domain }}
+      (invalid: {{ caddy_wildcard_invalid_hosts | join(', ') }}).
+    quiet: true
+  vars:
+    caddy_site_hostnames: >-
+      {{ ((caddy_upstreams | default([])) + (caddy_redirects | default([])))
+         | map(attribute='hostname') | map('lower') | list }}
+    caddy_wildcard_pattern: >-
+      ^[a-z0-9-]+\.{{ caddy_wildcard_domain | lower | regex_escape }}$
+    caddy_wildcard_invalid_hosts: >-
+      {{ caddy_site_hostnames | reject('match', caddy_wildcard_pattern) | list }}
+  when:
+    - caddy_acme_enabled | bool
+    - caddy_wildcard_domain | length > 0
+
 - name: Deploy Caddyfile
   become: true
   ansible.builtin.template:
