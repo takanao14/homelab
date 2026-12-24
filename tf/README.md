@@ -67,6 +67,15 @@ VMs ignore `disk.file_id` after creation because Proxmox clears it. To rebuild
 a VM from a new image, import the image on its node, then use `-replace` for
 that VM in both the plan and apply commands.
 
+Containers likewise ignore `operating_system` after creation, so a template
+change affects only new containers. To rebuild one, download the template to its
+node's `local` storage, then use the same `-replace` for that container in both
+the plan and apply commands, and verify that the plan replaces only it:
+
+```bash
+terragrunt plan -replace='proxmox_virtual_environment_container.container["ns1"]'
+```
+
 VM updates never reboot a running guest. Changes that need one stay pending
 until a full stop and start, or `qm reboot <vmid>` on its node; a reboot from
 inside the guest does not apply them. Each VM has a serial console, reachable
@@ -74,13 +83,10 @@ with `qm terminal <vmid>`.
 
 ### DNS LXC rebuilds
 
-`lxc/images.hcl` selects every LXC guest's OS template. Change one DNS
-`releases` entry at a time. Each host has `dnsdist`, `pdns` and `resolver` stacks;
-`node2/pdns` manages ns1 and ns3, so use `-target` for the selected container in
-both plan and apply there, and verify that exactly one container is replaced.
-Never replace a peer in the same apply.
+`lxc/images.hcl` selects every LXC guest's OS template. Each host has `dnsdist`,
+`pdns` and `resolver` stacks; `node2/pdns` manages ns1 and ns3. Rebuild one
+container at a time with `-replace`, and never replace a peer in the same apply.
 
-Download the selected template to the node's `local` template storage first.
 All seven DNS guests use Debian 13. After each replacement, run bootstrap and
 the service's Ansible playbook with `--limit` and check DNS service and failover.
 For a resolver, also run `playbooks/services/blackbox_exporter.yaml` with the same
@@ -118,10 +124,12 @@ determines the backend state key; migrate the state before planning if the
 directory moves. An intentional OS rebuild must replace only `log1` after its
 disk buffer has drained.
 
-To apply all stacks under one node:
+To apply all stacks under one node, first review every unit's plan. The apply
+prompt lists only units, and each unit is then auto-approved:
 
 ```bash
 cd tf/lxc/node2
+terragrunt run --all -- plan
 terragrunt run --all -- apply
 ```
 
@@ -198,6 +206,6 @@ VM and LXC modules expose `guest_os_recipes`, a non-secret projection of creatio
 image inputs for guests with `os_recipe_audit = true` (default false). Empty
 target sets return null, omitting the root output from state after apply.
 VM disks use their resource's sorted map order. The snapshot describes creation
-inputs only. Existing VMs ignore changes to `disk[0].file_id`.
+inputs only; existing guests ignore image and template changes.
 After migration acceptance, follow the [offline audit procedure](../scripts/README.md#guest-os-recipe-audit).
 The operator must plan/apply output additions before exporting the named output.
