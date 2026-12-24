@@ -5,9 +5,14 @@ metadata:
   namespace: monitoring
   annotations:
     io.cilium/lb-ipam-ips: {{ .Values.otlp.loadBalancerIP | quote }}
+    # Source ranges do not cover the NodePort, so expose only the LoadBalancer.
+    service.cilium.io/type: LoadBalancer
     external-dns.kubernetes.io/hostname: {{ .Values.otlp.hostname }}
 spec:
   type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
+  loadBalancerSourceRanges:
+    {{- required "otlp.sourceRanges is required" .Values.otlp.sourceRanges | toYaml | nindent 4 }}
   selector:
     app.kubernetes.io/name: alloy
     app.kubernetes.io/instance: alloy

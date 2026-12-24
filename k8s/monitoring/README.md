@@ -139,9 +139,9 @@ Argo CD, Cilium, Envoy Gateway, or external-dns scraping.
 |---------|-----|--------|
 | Grafana | `https://grafana.prd.butaco.net` | HTTPRoute → shared-gateway-envoy |
 | Prometheus | `https://prometheus.prd.butaco.net` | HTTPRoute → shared-gateway-envoy (read API and web UI only) |
-| Loki | `loki.prd.butaco.net` (LoadBalancer) | LoadBalancer (external log ingestion) |
-| Alloy UI | `https://alloy.prd.butaco.net` | HTTPRoute → shared-gateway-envoy |
-| Alloy OTLP | `alloy-otlp.prd.butaco.net` (LoadBalancer) | LoadBalancer (Proxmox OTLP ingestion) |
+| Loki | `loki.prd.butaco.net` (LoadBalancer) | LoadBalancer, restricted by source range (external log ingestion) |
+| Alloy UI | `https://alloy.prd.butaco.net` | HTTPRoute → shared-gateway-envoy (web UI only) |
+| Alloy OTLP | `alloy-otlp.prd.butaco.net` (LoadBalancer) | LoadBalancer, restricted by source range (Proxmox OTLP ingestion) |
 | Alertmanager | Grafana → Alerting (silences, notifications) | Grafana datasource proxy; no HTTPRoute |
 
 ## Secrets
@@ -171,6 +171,9 @@ kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-passwor
 ## Notes
 
 - Prometheus discovers ServiceMonitors cluster-wide.
+- A host that ships logs to Loki or metrics to Alloy directly must be covered by
+  `sourceRanges` in `values/loki.yaml` or `values/alloy.yaml`; other clients time out
+  (ADR-0094).
 - Default scrapeClasses stamp cluster labels (ADR-0016). External LAN resources
   must use `scrapeClass: external` to stay out of cluster dashboard queries.
 - External exporter IPs live in `values/`.

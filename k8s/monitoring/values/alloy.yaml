@@ -46,6 +46,14 @@ otlp:
   # Keep synchronized with Ansible alloy_otlp_server.
   loadBalancerIP: 192.168.30.251
   hostname: alloy-otlp.prd.butaco.net
+  sourceRanges:
+    - 192.168.10.10/32  # pve
+    - 192.168.10.11/32  # node1
+    - 192.168.10.12/32  # node2
+    - 192.168.10.13/32  # node3
+    - 192.168.10.14/32  # node4
+    - 192.168.10.15/32  # node5
+    - 192.168.30.1/32   # node1, which sends from its zone gateway address
 
 hostname: alloy.prd.butaco.net
 

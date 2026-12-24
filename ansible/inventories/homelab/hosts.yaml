@@ -378,6 +378,7 @@ all:
         pdm: {}
         vpn_gateway: {}
 
+    # Add direct Loki senders to sourceRanges in k8s/monitoring/values/loki.yaml.
     vector:
       children:
         dhcp: {}

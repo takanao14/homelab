@@ -57,12 +57,6 @@ loki:
     persistence:
       enabled: true
       size: 20Gi
-    service:
-      type: LoadBalancer
-      annotations:
-        # Keep synchronized with Ansible loki_endpoint.
-        io.cilium/lb-ipam-ips: 192.168.30.250
-        external-dns.kubernetes.io/hostname: loki.prd.butaco.net
 
   backend:
     replicas: 0
@@ -82,6 +76,36 @@ loki:
     enabled: false
   resultsCache:
     enabled: false
+
+externalService:
+  enabled: true
+  # Keep synchronized with Ansible loki_endpoint.
+  loadBalancerIP: 192.168.30.250
+  hostname: loki.prd.butaco.net
+  # Exactly the hosts in the Ansible vector group.
+  sourceRanges:
+    - 192.168.10.3/32    # vpngw
+    - 192.168.10.231/32  # dist1
+    - 192.168.10.232/32  # dist2
+    - 192.168.10.233/32  # ns1
+    - 192.168.10.234/32  # ns2
+    - 192.168.10.235/32  # ns3
+    - 192.168.10.236/32  # resolver1
+    - 192.168.10.237/32  # resolver2
+    - 192.168.10.241/32  # rpi4
+    - 192.168.10.243/32  # log1
+    - 192.168.10.244/32  # caddy1
+    - 192.168.10.245/32  # forgejo1
+    - 192.168.10.246/32  # runner1
+    - 192.168.10.247/32  # netbox1
+    - 192.168.10.248/32  # idp1
+    - 192.168.10.249/32  # pdm1
+    - 192.168.20.21/32   # toolbox1
+    - 192.168.20.23/32   # openclaw1
+    - 192.168.20.24/32   # hermes1
+    - 192.168.20.25/32   # imagebuilder1
+    - 192.168.40.30/32   # openbao1
+    - 192.168.50.31/32   # seaweedfs1
 
 ledAlerts:
   enabled: true
