@@ -37,7 +37,7 @@ HELM_KEYS = {
 KUSTOMIZATIONS = ('kustomization.yaml', 'kustomization.yml', 'Kustomization')
 # Parsing only these kinds avoids PyYAML's slow and incomplete handling of large CRDs.
 CHECKED_KIND_RE = re.compile(
-    r'^kind: *["\']?(Application|ApplicationSet|PrometheusRule)["\']?\s*$', re.MULTILINE
+    r'^kind: *["\']?(Application|ApplicationSet|PrometheusRule)["\']?(?:\s+#.*)?\s*$', re.MULTILINE
 )
 
 

@@ -133,6 +133,9 @@ class CheckChartsTest(unittest.TestCase):
     def test_bad_promql(self):
         self.write('k8s/demo/prd/values.yaml', 'expr: sum(up\n')
         self.assert_fails('prd/demo', 'parse error')
+        name = 'k8s/demo/chart/templates/rules.yaml'
+        self.write(name, FILES[name].replace('kind: PrometheusRule', 'kind: PrometheusRule # alert'))
+        self.assert_fails('prd/demo', 'parse error')
 
     def test_unsupported_application_set(self):
         self.write('k8s/argocd/prd/apps-values.yaml', 'kind: ApplicationSet\n')
