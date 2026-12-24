@@ -4,6 +4,18 @@
 {{- if $externalURL -}}
 {{- $hostname = (urlParse $externalURL).host -}}
 {{- end -}}
+{{- /*
+The route is unauthenticated, so it admits only the read API and the web UI.
+Unlisted paths and methods return 404 at the Gateway: remote write, OTLP, admin,
+lifecycle, and pprof stay reachable only through the in-cluster Service.
+Recheck the lists against web/web.go and web/api/v1/api.go when a Prometheus
+upgrade adds UI pages or API endpoints.
+*/ -}}
+{{- $uiPages := list "/" "/graph" "/query" "/alerts" "/rules" "/targets" "/service-discovery" "/alertmanager-discovery" "/status" "/tsdb-status" "/flags" "/config" "/favicon.svg" "/-/healthy" "/-/ready" -}}
+{{- /* Clients such as Grafana send long queries to these endpoints as POST. */ -}}
+{{- $queryAPI := list "/api/v1/query" "/api/v1/query_range" "/api/v1/query_exemplars" "/api/v1/format_query" "/api/v1/parse_query" "/api/v1/labels" "/api/v1/series" -}}
+{{- $readAPI := list "/api/v1/alertmanagers" "/api/v1/alerts" "/api/v1/features" "/api/v1/metadata" "/api/v1/rules" -}}
+{{- $prefixes := list "/assets" "/api/v1/label" "/api/v1/notifications" "/api/v1/scrape_pools" "/api/v1/status" "/api/v1/targets" -}}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -19,9 +31,24 @@ spec:
     - {{ $hostname }}
   rules:
     - matches:
-        - path:
+{{- range concat $uiPages $queryAPI $readAPI }}
+        - method: GET
+          path:
+            type: Exact
+            value: {{ . }}
+{{- end }}
+{{- range $prefixes }}
+        - method: GET
+          path:
             type: PathPrefix
-            value: /
+            value: {{ . }}
+{{- end }}
+{{- range $queryAPI }}
+        - method: POST
+          path:
+            type: Exact
+            value: {{ . }}
+{{- end }}
       backendRefs:
         - group: ""
           kind: Service

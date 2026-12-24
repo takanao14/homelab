@@ -138,7 +138,7 @@ Argo CD, Cilium, Envoy Gateway, or external-dns scraping.
 | Service | URL | Method |
 |---------|-----|--------|
 | Grafana | `https://grafana.prd.butaco.net` | HTTPRoute → shared-gateway-envoy |
-| Prometheus | `https://prometheus.prd.butaco.net` | HTTPRoute → shared-gateway-envoy |
+| Prometheus | `https://prometheus.prd.butaco.net` | HTTPRoute → shared-gateway-envoy (read API and web UI only) |
 | Loki | `loki.prd.butaco.net` (LoadBalancer) | LoadBalancer (external log ingestion) |
 | Alloy UI | `https://alloy.prd.butaco.net` | HTTPRoute → shared-gateway-envoy |
 | Alloy OTLP | `alloy-otlp.prd.butaco.net` (LoadBalancer) | LoadBalancer (Proxmox OTLP ingestion) |
