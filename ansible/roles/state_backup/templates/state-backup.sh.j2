@@ -7,7 +7,10 @@ archive='{{ state_backup_service }}.tar.gz'
 remote='{{ state_backup_remote_dir }}'
 metrics='{{ state_backup_metrics_path }}'
 
-work=$(mktemp -d "${CACHE_DIRECTORY:?run this through state-backup.service}/run.XXXXXX")
+cache=${CACHE_DIRECTORY:?run this through state-backup.service}
+# A run killed before its cleanup leaves a copy of the data here.
+rm -rf "$cache"/run.*
+work=$(mktemp -d "$cache/run.XXXXXX")
 metrics_tmp=
 trap 'rm -rf "$work" ${metrics_tmp:+"$metrics_tmp"}' EXIT
 chmod 0711 "$work"
