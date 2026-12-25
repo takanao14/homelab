@@ -50,14 +50,21 @@ Start the first run with `sudo systemctl start state-backup.service`.
 
 ## Restore
 
-Run `systemctl stop state-backup.timer state-backup.service` first, so that neither
-a scheduled run nor a pending retry replaces the latest archive with an empty or
-half-restored instance. Take the archive from the dataset, or an older one from
-`.zfs/snapshot/`, copy it to the host, and extract it as root into an empty
-directory with mode `0700`. The steps below move the current data to a sibling
-`pre-restore` directory, so that newer files do not mix with the restored ones;
-delete it after checking the result. Restore into the same or a newer service
-version, and start the timer again last.
+First disable the backup, so that neither a scheduled run, a pending retry nor a
+reboot replaces the latest archive with an empty or half-restored instance:
+
+```bash
+systemctl disable --now state-backup.timer
+systemctl stop state-backup.service
+```
+
+Take the archive from the dataset, or an older one from `.zfs/snapshot/`, copy it to
+the host, and extract it as root into an empty directory with mode `0700`. Restore
+into the same or a newer service version. The steps below move the current data to a
+sibling `pre-restore` directory, so that newer files do not mix with the restored
+ones; delete it after checking the result.
+
+Finally run `systemctl enable --now state-backup.timer`.
 
 ### Forgejo
 
@@ -119,5 +126,5 @@ Agents keep trusting the server only if the certificates in `meshcentral-data`
 are restored. Run the MeshCentral playbook with `--tags meshcentral` afterwards to
 correct permissions; a full run would also start the backup timer.
 
-The old autobackups are moved away because they would otherwise be uploaded. Start
+The old autobackups are moved away because they would otherwise be uploaded. Enable
 the timer only after MeshCentral has written a new one.
