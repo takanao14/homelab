@@ -13,7 +13,8 @@ fi
 
 podman exec '{{ netbox_pg_container }}' \
   pg_dump -U '{{ netbox_db_user }}' -d '{{ netbox_db_name }}' -Fc >"$out/netbox.dump"
-podman exec -i '{{ netbox_pg_container }}' pg_restore --list <"$out/netbox.dump" >/dev/null
+# --list would read only the table of contents.
+podman exec -i '{{ netbox_pg_container }}' pg_restore --file=/dev/null <"$out/netbox.dump"
 
 tar -C '{{ netbox_base_dir }}' -cf "$out/files.tar" \
   '{{ netbox_media_dir | relpath(netbox_base_dir) }}' \

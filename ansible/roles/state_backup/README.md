@@ -79,12 +79,17 @@ and cannot serve it. Skip them if `data/packages` survived.
 
 ```bash
 systemctl stop netbox netbox-worker
+podman exec netbox-redis valkey-cli FLUSHALL
+podman exec netbox-redis-cache valkey-cli FLUSHALL
 podman exec netbox-postgres dropdb -U netbox --force netbox
 podman exec netbox-postgres createdb -U netbox netbox
 podman exec -i netbox-postgres pg_restore -U netbox -d netbox --exit-on-error <netbox.dump
 tar -xpf files.tar -C /opt/netbox
 systemctl start netbox netbox-worker
 ```
+
+Flushing Valkey drops queued jobs and cached objects newer than the restored
+database.
 
 ### MeshCentral
 
@@ -97,7 +102,8 @@ systemctl start meshcentral
 ```
 
 Agents keep trusting the server only if the certificates in `meshcentral-data`
-are restored. Run the MeshCentral playbook afterwards to correct permissions.
+are restored. Run the MeshCentral playbook with `--tags meshcentral` afterwards to
+correct permissions; a full run would also start the backup timer.
 
 The removed autobackups predate the restore and would otherwise be uploaded. Start
 the timer only after MeshCentral has written a new one.
