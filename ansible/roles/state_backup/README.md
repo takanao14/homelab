@@ -80,12 +80,19 @@ contents as already stored, accepts a new upload, and cannot serve it.
 ### NetBox
 
 ```bash
+podman exec netbox-postgres createdb -U netbox restored
+podman exec -i netbox-postgres pg_restore -U netbox -d restored --exit-on-error <netbox.dump
+```
+
+Continue only if that succeeded; the running database is untouched until here.
+
+```bash
 systemctl stop netbox netbox-worker
 podman exec netbox-redis valkey-cli FLUSHALL
 podman exec netbox-redis-cache valkey-cli FLUSHALL
-podman exec netbox-postgres dropdb -U netbox --force netbox
-podman exec netbox-postgres createdb -U netbox netbox
-podman exec -i netbox-postgres pg_restore -U netbox -d netbox --exit-on-error <netbox.dump
+podman exec netbox-postgres psql -U netbox -d postgres -v ON_ERROR_STOP=1 \
+  -c 'ALTER DATABASE netbox RENAME TO pre_restore' \
+  -c 'ALTER DATABASE restored RENAME TO netbox'
 install -d -m 0700 /opt/netbox/pre-restore
 mv /opt/netbox/{media,reports,scripts} /opt/netbox/pre-restore/
 tar -xpf files.tar -C /opt/netbox
@@ -93,7 +100,7 @@ systemctl start netbox netbox-worker
 ```
 
 Flushing Valkey drops queued jobs and cached objects newer than the restored
-database.
+database. Drop the `pre_restore` database together with the `pre-restore` directory.
 
 ### MeshCentral
 
