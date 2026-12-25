@@ -54,14 +54,17 @@ Run `systemctl stop state-backup.timer state-backup.service` first, so that neit
 a scheduled run nor a pending retry replaces the latest archive with an empty or
 half-restored instance. Take the archive from the dataset, or an older one from
 `.zfs/snapshot/`, copy it to the host, and extract it as root into an empty
-directory with mode `0700`. Restore into the same or a newer service version, and
-start the timer again after checking the result.
+directory with mode `0700`. The steps below move the current data to a sibling
+`pre-restore` directory, so that newer files do not mix with the restored ones;
+delete it after checking the result. Restore into the same or a newer service
+version, and start the timer again last.
 
 ### Forgejo
 
 ```bash
 systemctl stop forgejo
-rm -f /var/lib/forgejo/data/forgejo.db-{wal,shm}
+install -d -m 0700 /var/lib/forgejo/pre-restore
+mv /var/lib/forgejo/{data,repos} /var/lib/forgejo/pre-restore/
 tar -xpf files.tar -C /var/lib/forgejo
 install -o git -g git -m 0644 db/forgejo.db /var/lib/forgejo/data/forgejo.db
 runuser -u git -- sqlite3 /var/lib/forgejo/data/forgejo.db \
@@ -70,10 +73,9 @@ runuser -u git -- sqlite3 /var/lib/forgejo/data/forgejo.db \
 systemctl start forgejo
 ```
 
-Extract over a freshly provisioned instance, then publish the container images
-again. The `DELETE` statements are required when the package files are missing:
-otherwise Forgejo treats their contents as already stored, accepts a new upload,
-and cannot serve it. Skip them if `data/packages` survived.
+Publish the container images again afterwards. The `DELETE` statements are required
+because the package files are not in the archive: without them Forgejo treats their
+contents as already stored, accepts a new upload, and cannot serve it.
 
 ### NetBox
 
@@ -84,6 +86,8 @@ podman exec netbox-redis-cache valkey-cli FLUSHALL
 podman exec netbox-postgres dropdb -U netbox --force netbox
 podman exec netbox-postgres createdb -U netbox netbox
 podman exec -i netbox-postgres pg_restore -U netbox -d netbox --exit-on-error <netbox.dump
+install -d -m 0700 /opt/netbox/pre-restore
+mv /opt/netbox/{media,reports,scripts} /opt/netbox/pre-restore/
 tar -xpf files.tar -C /opt/netbox
 systemctl start netbox netbox-worker
 ```
@@ -95,7 +99,10 @@ database.
 
 ```bash
 systemctl stop meshcentral
-rm -f /opt/meshcentral/meshcentral-backups/meshcentral-autobackup-*.zip
+install -d -m 0700 /opt/meshcentral/pre-restore
+mv /opt/meshcentral/meshcentral-{data,files,web,backups} /opt/meshcentral/pre-restore/
+install -d -m 0750 /opt/meshcentral/meshcentral-backups
+umask 077
 python3 -m zipfile -e meshcentral.zip /opt/meshcentral
 tar -xpf files.tar -C /opt/meshcentral
 systemctl start meshcentral
@@ -105,5 +112,5 @@ Agents keep trusting the server only if the certificates in `meshcentral-data`
 are restored. Run the MeshCentral playbook with `--tags meshcentral` afterwards to
 correct permissions; a full run would also start the backup timer.
 
-The removed autobackups predate the restore and would otherwise be uploaded. Start
+The old autobackups are moved away because they would otherwise be uploaded. Start
 the timer only after MeshCentral has written a new one.
