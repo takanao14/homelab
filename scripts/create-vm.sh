@@ -111,41 +111,14 @@ case "${NODE}:${SUBNET}" in
   *) echo "Error: subnet ${SUBNET}.0/24 is not available on node '${NODE}'" >&2; exit 1 ;;
 esac
 
-case "$IMAGE" in
-  ubuntu26-*)
-    NETWORK_CONFIG=$(cat <<HCL
+NETWORK_CONFIG="      ipv4   = \"${IP}/24\"
+      ipv4gw = ${NET_REF}.ipv4gw"
+if [[ "$IMAGE" == ubuntu26-* ]]; then
+  NETWORK_CONFIG+="
       cloud_init = {
-        network_data = yamlencode({
-          version  = 2
-          renderer = "networkd"
-          ethernets = {
-            primary = {
-              # The VM has one VirtIO NIC; its PCI-derived name can change.
-              match     = { driver = "virtio_net" }
-              addresses = ["${IP}/24"]
-              routes = [{
-                to  = "default"
-                via = ${NET_REF}.ipv4gw
-              }]
-              nameservers = {
-                addresses = local.common.locals.dns_internal
-                search    = [local.common.locals.dns_domain]
-              }
-            }
-          }
-        })
-      }
-HCL
-)
-    ;;
-  *)
-    NETWORK_CONFIG=$(cat <<HCL
-      ipv4   = "${IP}/24"
-      ipv4gw = ${NET_REF}.ipv4gw
-HCL
-)
-    ;;
-esac
+        netplan_virtio_static = true
+      }"
+fi
 
 OUT_DIR="${TF_DIR}/vm/${NODE}/${VM_NAME}"
 OUT_FILE="${OUT_DIR}/terragrunt.hcl"

@@ -67,7 +67,8 @@ check_overwrite() {
             fi
         fi
         # Avoid existence guards: a false final test would trip set -e.
-        rm -f "$image_file"
+        # A stale checksum would let push.sh publish a mismatched pair.
+        rm -f "$image_file" "${image_file}.sha256"
         rm -rf "$output_dir"
     fi
 }

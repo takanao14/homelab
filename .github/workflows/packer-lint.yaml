@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - "packer/**"
+      - ".github/workflows/packer-lint.yaml"
 
 permissions:
   contents: read

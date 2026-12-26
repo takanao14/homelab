@@ -15,6 +15,7 @@ on:
       - Shell Lint
       - Terraform Lint
       - Vendor Sync Check
+      - Workflow Lint
       - Refresh dotfiles vendor
       - Refresh release checksums
     types: [completed]

@@ -42,8 +42,9 @@ jobs:
           set -euo pipefail
           changed_paths=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
           if [[ "$changed_paths" == scripts/install/vendor/REVISION ]] &&
-             git show "$HEAD_SHA:scripts/install/vendor/REVISION" | grep -qx 'repo: takanao14/dotfiles' &&
-             git show "$HEAD_SHA:scripts/install/vendor/REVISION" | grep -Eq '^ref: +main$'; then
+             revision=$(git show "$HEAD_SHA:scripts/install/vendor/REVISION") &&
+             grep -qx 'repo: takanao14/dotfiles' <<<"$revision" &&
+             grep -Eq '^ref: +main$' <<<"$revision"; then
             echo 'pending=true' >> "$GITHUB_OUTPUT"
             echo 'Dotfiles validation is delegated to Refresh dotfiles vendor.' >> "$GITHUB_STEP_SUMMARY"
           fi

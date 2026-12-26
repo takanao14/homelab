@@ -30,10 +30,6 @@ url="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["mcpS
   "${script_dir}/../.mcp.json" "$1")"
 
 mcp_load_sops_env "${token_var}"
-if [ -z "${!token_var:-}" ]; then
-  mcp_warn "${token_var} is not set."
-  exit 1
-fi
 
 API_ACCESS_TOKEN="${!token_var}"
 export API_ACCESS_TOKEN

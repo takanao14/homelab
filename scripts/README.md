@@ -145,7 +145,8 @@ installs kitty and its font but does not edit `~/.config/kitty/kitty.conf`.
 
 ### `check-image-refs.sh`
 
-Checks image filename maps in VM/Packer scripts against Terraform definitions.
+Checks image filename maps in VM/Packer scripts against Terraform definitions, and
+that every VM stack uses an image downloaded to its node.
 CI runs it on relevant changes; run it after adding or renaming a target.
 
 ```bash

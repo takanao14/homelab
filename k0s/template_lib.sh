@@ -420,7 +420,7 @@ wait_for_cluster() {
 
     elapsed=0
     log_info "Waiting for at least one worker node to register..."
-    until kubectl get nodes --no-headers 2>/dev/null | grep -qv "^$"; do
+    until [[ -n "$(kubectl get nodes --no-headers 2>/dev/null)" ]]; do
         if [[ "$elapsed" -ge "$timeout" ]]; then
             log_error "Timeout waiting for worker node"
             return 1

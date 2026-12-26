@@ -4,13 +4,16 @@ name: Image Reference Check
 on:
   pull_request:
     paths:
-      - "tf/customimage/images.hcl"
-      - "tf/cloudimage/images.hcl"
+      - "tf/customimage/**"
+      - "tf/cloudimage/**"
+      - "tf/vm/**"
+      - "tf/k8s/**"
       - "packer/build.sh"
       - "packer/import-upstream.sh"
       - "packer/push.sh"
       - "scripts/create-vm.sh"
       - "scripts/check-image-refs.sh"
+      - ".github/workflows/image-refs.yaml"
 
 permissions:
   contents: read

@@ -11,12 +11,6 @@ mcp_load_sops_env NETBOX_TOKEN
 : "${VERIFY_SSL:=true}"
 : "${ENABLE_PLUGIN_DISCOVERY:=false}"
 
-if [ -z "${NETBOX_TOKEN:-}" ]; then
-  mcp_warn "NETBOX_TOKEN is not set."
-  mcp_warn "Add a read-only NetBox API token to mcp/secrets.sops.env in homelab-secrets."
-  exit 1
-fi
-
 runtime="$(mcp_resolve_container_runtime "${NETBOX_MCP_RUNTIME:-}")" || exit $?
 
 export NETBOX_URL NETBOX_TOKEN VERIFY_SSL ENABLE_PLUGIN_DISCOVERY
