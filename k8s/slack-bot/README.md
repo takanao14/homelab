@@ -99,5 +99,4 @@ kubectl -n argocd get application slack-bot \
 - `SLACK_BOT_FONT_PATH` stays unset so the font bundled in the image is used.
 - Non-root distroless container with a read-only root filesystem, all Linux
   capabilities dropped, and no ServiceAccount token mounted.
-- Initial requests are `10m` CPU and `32Mi` memory, with no limits. Replace
-  these with seven-day observations after deployment.
+- Requests are sized from observed usage in `values.yaml`, with no limits.

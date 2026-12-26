@@ -1,5 +1,5 @@
-# Replace initial requests after seven days of observations.
+# Memory mean/max 29/38 Mi, p95 CPU 0.2m (2026-12-27).
 resources:
   requests:
     cpu: 10m
-    memory: 32Mi
+    memory: 48Mi

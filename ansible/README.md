@@ -323,8 +323,7 @@ literal. Everywhere else that needs to reach a host — `group_vars`,
   (e.g. `dns.yaml`'s `dns_resolver_servers`, `proxmox.yaml`'s
   `proxmox_simplezone_routes_map.*.via`, `caddy.yaml`'s `caddy_upstreams`).
 - Referencing the host's own address in its own `group_vars`/`host_vars`:
-  `{{ ansible_host }}` (e.g. `dns_resolver.yaml`'s `knot_resolver_server_addr`,
-  `caddy.yaml`'s `caddy_ip`).
+  `{{ ansible_host }}` (e.g. `dns_resolver.yaml`'s `knot_resolver_server_addr`).
 - `hostvars[...]` works even for hosts not targeted by the current play,
   since `ansible_host` is an inventory variable, not a gathered fact — no
   `gather_facts` or play membership is required for the lookup to resolve.

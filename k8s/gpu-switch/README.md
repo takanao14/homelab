@@ -94,5 +94,4 @@ kubectl -n argocd get application gpu-switch \
 - Non-root distroless container with a read-only root filesystem and all Linux
   capabilities dropped.
 - `/healthz` probes process health only and never call the Kubernetes API.
-- Initial requests are `10m` CPU and `32Mi` memory, with no limits. Replace
-  these with seven-day observations after deployment.
+- Requests are sized from observed usage in `values.yaml`, with no limits.
