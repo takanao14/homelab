@@ -55,7 +55,6 @@ and compare the strings.
 | `code_server_workspace` | `{{ code_server_home }}/lab` | Folder opened on connect |
 | `code_server_binary` | `/usr/bin/code-server` | Binary path (set by the package) |
 | `code_server_bind_addr` | `0.0.0.0:8080` | Listen address |
-| `code_server_hostname` | `vscode.home.butaco.net` | Public name served by Caddy |
 
 `code_server_bind_addr` is not loopback because Caddy runs on `caddy1`, on a
 different subnet.

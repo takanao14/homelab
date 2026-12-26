@@ -4,7 +4,7 @@ gateway:
   timeouts:
     request: 10m
     backendRequest: 10m
-# Validated gemma4:12b long-context profile with q8_0 KV cache (ADR-0035).
+# Validated gemma4:12b long-context profile with q8_0 KV cache (ADR-0041).
 # Context size can exhaust VRAM; recheck amd_gpu_used_vram after model changes.
 numCtx: 131072
 flashAttention: true

@@ -1,5 +1,4 @@
 ---
-caddy_ip: "{{ ansible_host }}"
 caddy_wildcard_domain: home.butaco.net
 caddy_upstreams:
   - hostname: pdns1.home.butaco.net

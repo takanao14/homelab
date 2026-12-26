@@ -100,6 +100,8 @@ kube-prometheus-stack:
       remoteWrite:
         - url: http://victoria-metrics.monitoring.svc:8428/api/v1/write
       retention: 30d
+      # Above the 10Gi claim, which openebs-hostpath does not enforce. Lower this
+      # before moving to a StorageClass that does.
       retentionSize: 40GB
       # Requests only: 30-day mean/p95/max 994/1108/1143 Mi;
       # CPU mean/p95/max 75/79/107m (2026-08-15).
@@ -159,7 +161,6 @@ kube-prometheus-stack:
   nodeExporter:
     enabled: true
 
-  # v84+ configures the ServiceMonitor through the node-exporter subchart.
   prometheus-node-exporter:
     # Per-node DaemonSet: 19/32 Mi, p95 CPU 1.5m.
     resources:

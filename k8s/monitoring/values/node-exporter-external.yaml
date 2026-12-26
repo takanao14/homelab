@@ -118,8 +118,7 @@ resolverAlerts:
   targetDownFor: 5m
   metricsStaleFor: 5m
   metricsMaxAgeSeconds: 180
-  # The 2026-08 cache incident filled the LMDB map and caused stash failures.
-  # Alert on capacity directly; hit rate is workload-dependent at low QPS.
+  # Alert on capacity, not hit rate, which is workload-dependent at low QPS (ADR-0030).
   cacheUsagePercentMax: 85
   cacheUsageFor: 15m
 

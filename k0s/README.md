@@ -108,6 +108,15 @@ K0S_SKIP_REBOOT=1 ./create_cluster.sh sandbox reset
 ./remove-known-hosts.sh sandbox
 ```
 
+### Rebuild order
+
+1. Create the VMs with Terragrunt (`tf/k8s/<env>`).
+2. Apply the [Ansible host baseline](../ansible/README.md) with
+   `playbooks/bootstrap.yaml --limit <env>_k8s`.
+3. Run `./create_cluster.sh <env> bootstrap`.
+4. Install Argo CD as in its [initial deployment](../k8s/argocd/README.md#initial-deployment),
+   which also covers registering the cluster with OpenBao.
+
 ### Bootstrap and upgrade safety
 
 Helmfile installs the custom CNI after k0s starts. `bootstrap` therefore sets
