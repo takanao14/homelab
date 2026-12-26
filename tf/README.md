@@ -182,8 +182,16 @@ provider default. The `cloudinit-snippets` child module uploads payloads through
 which must support snippets. Never include decrypted secrets in the payloads.
 
 `vm/pve/freebsd` supplies NoCloud user-data and version 2 network-data through
-`cloudinit.hcl`. Snippet changes require explicit VM replacement to reach the
-guest, as with generated initialization.
+`cloudinit.hcl`.
+
+Terraform ignores `initialization` on existing VMs, but Proxmox rebuilds the
+cloud-init drive at every VM start and derives the instance ID from its content.
+An applied change to a snippet that the VM references therefore reaches a Linux
+guest at its next start from Proxmox, without replacement: cloud-init runs again
+as on first boot, rewrites the network configuration, reapplies the user and
+password settings, and regenerates the SSH host keys. Reverting the snippet does
+not restore the old keys. A reboot inside the guest does not trigger this. Changing
+shared inputs such as `dns_internal` in `common.hcl` affects every such VM.
 
 `vm/pve/imagebuilder1` provisions the dedicated Packer builder from the Ubuntu
 26.04 tool image; Ansible manages its build dependencies and chezmoi manages
