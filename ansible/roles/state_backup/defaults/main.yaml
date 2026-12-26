@@ -6,7 +6,8 @@ state_backup_server: ""
 # Public host key as "<type> <base64>"; the transfer trusts nothing else.
 state_backup_server_host_key: ""
 state_backup_remote_user: "backup-{{ state_backup_service }}"
-state_backup_remote_dir: "/{{ state_backup_service }}"
+# TrueNAS names a home directory after its user.
+state_backup_remote_dir: "/{{ state_backup_remote_user }}"
 
 # Finish before the daily snapshot on the server, including retries.
 state_backup_schedule: "*-*-* 03:30:00"

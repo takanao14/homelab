@@ -27,7 +27,7 @@ needs the same SOPS values, notably `forgejo_secret_key`, `netbox_secret_key` an
    `root:root` with mode `0755` (the SFTP chroot requires this).
 2. Create the group `service-backup` and the users `backup-forgejo`,
    `backup-netbox` and `backup-meshcentral`: primary group `service-backup`, home
-   `/mnt/tank1/service-backup/<service>` with mode `0700`, shell `nologin`,
+   `/mnt/tank1/service-backup/<user>` with mode `0700`, shell `nologin`,
    password disabled.
 3. Add these auxiliary parameters to the SSH service, keep password login off,
    and start it automatically:
