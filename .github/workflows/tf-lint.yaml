@@ -24,7 +24,7 @@ jobs:
       - name: Install OpenTofu
         env:
           # renovate: datasource=github-releases depName=opentofu/opentofu
-          OPENTOFU_VERSION: "v1.13.12"
+          OPENTOFU_VERSION: "v1.13.13"
         run: |
           set -euo pipefail
           version="${OPENTOFU_VERSION#v}"
