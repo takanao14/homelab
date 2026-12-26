@@ -207,6 +207,13 @@ all:
       hosts:
         seaweedfs1: null
 
+    # Hosts whose service state is copied to TrueNAS (ADR-0098).
+    state_backup:
+      children:
+        forgejo: {}
+        meshcentral: {}
+        netbox: {}
+
     # SSSD test hosts are excluded from monitoring.
     sssd:
       hosts:

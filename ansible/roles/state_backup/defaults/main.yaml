@@ -1,0 +1,22 @@
+---
+# Selects templates/dump/<service>.sh.j2: forgejo, netbox or meshcentral.
+state_backup_service: ""
+
+state_backup_server: ""
+# Public host key as "<type> <base64>"; the transfer trusts nothing else.
+state_backup_server_host_key: ""
+state_backup_remote_user: "backup-{{ state_backup_service }}"
+state_backup_remote_dir: "/{{ state_backup_service }}"
+
+# Finish before the daily snapshot on the server, including retries.
+state_backup_schedule: "*-*-* 03:30:00"
+
+state_backup_config_dir: /etc/state-backup
+state_backup_key: "{{ state_backup_config_dir }}/id_ed25519"
+state_backup_script: /usr/local/sbin/state-backup
+state_backup_dump_script: /usr/local/sbin/state-backup-dump
+state_backup_metrics_path: "{{ node_exporter_textfile_dir | default('/var/lib/prometheus/node-exporter') }}/state_backup.prom"
+state_backup_metrics_group: "{{ node_exporter_textfile_group | default('node-exporter-textfile') }}"
+
+# MeshCentral writes its own archive daily; an older one means that job stopped.
+state_backup_meshcentral_max_age_minutes: 2160

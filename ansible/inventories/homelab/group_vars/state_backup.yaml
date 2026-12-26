@@ -1,0 +1,4 @@
+---
+# TrueNAS is outside the Ansible inventory.
+state_backup_server: 192.168.20.10
+state_backup_server_host_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKDcfZ234ZK7EcdAcJxEzVcmSgrLUjz7x6W6qGF6jreB"

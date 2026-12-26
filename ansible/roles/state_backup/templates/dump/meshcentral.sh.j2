@@ -1,0 +1,39 @@
+#!/bin/bash
+# Managed by Ansible (state_backup role). Do not edit by hand.
+set -euo pipefail
+
+out=$1
+root='{{ meshcentral_data_root }}'
+
+# MeshCentral zips its database, configuration and certificates once a day.
+newest=$(find "$root/meshcentral-backups" -maxdepth 1 -name 'meshcentral-autobackup-*.zip' \
+  -mmin '-{{ state_backup_meshcentral_max_age_minutes }}' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
+if [[ -z $newest ]]; then
+  echo "MeshCentral has not written a recent autobackup" >&2
+  exit 1
+fi
+cp "$newest" "$out/meshcentral.zip"
+# Reject an unfinished, damaged or incomplete archive. "python3 -m zipfile -t" exits
+# 0 on CRC errors.
+python3 -I - "$out/meshcentral.zip" <<'EOF'
+import sys
+import zipfile
+
+archive = zipfile.ZipFile(sys.argv[1])
+damaged = archive.testzip()
+if damaged:
+    sys.exit(f"Damaged file in the autobackup: {damaged}")
+sizes = {entry.filename: entry.file_size for entry in archive.infolist()}
+for name in (
+    "meshcentral.db",
+    "config.json",
+    "root-cert-public.crt",
+    "root-cert-private.key",
+    "agentserver-cert-public.crt",
+    "agentserver-cert-private.key",
+):
+    if not sizes.get(f"meshcentral-data/{name}"):
+        sys.exit(f"Missing or empty in the autobackup: {name}")
+EOF
+
+tar -C "$root" -cf "$out/files.tar" meshcentral-files meshcentral-web

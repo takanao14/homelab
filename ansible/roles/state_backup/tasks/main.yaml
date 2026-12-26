@@ -1,0 +1,109 @@
+---
+- name: Validate the backup settings
+  ansible.builtin.assert:
+    that:
+      - state_backup_service in ['forgejo', 'netbox', 'meshcentral']
+      - state_backup_server | length > 0
+      - state_backup_server_host_key is match('^(ssh|ecdsa)-[a-z0-9-]+ [A-Za-z0-9+/=]+$')
+    quiet: true
+
+- name: Require the textfile writer group from playbooks/bootstrap.yaml
+  ansible.builtin.getent:
+    database: group
+    key: "{{ state_backup_metrics_group }}"
+
+- name: Install the SQLite client
+  become: true
+  ansible.builtin.apt:
+    name: sqlite3
+    state: present
+    update_cache: true
+  when: state_backup_service == 'forgejo'
+
+- name: Create the backup configuration directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ state_backup_config_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+
+# The private key never leaves the host; a rebuilt host registers a new one.
+- name: Generate the transfer key
+  become: true
+  ansible.builtin.command:
+    argv:
+      - ssh-keygen
+      - -q
+      - -t
+      - ed25519
+      - -N
+      - ""
+      - -C
+      - "{{ state_backup_remote_user }}@{{ inventory_hostname }}"
+      - -f
+      - "{{ state_backup_key }}"
+    creates: "{{ state_backup_key }}"
+
+- name: Read the transfer public key
+  become: true
+  ansible.builtin.command:
+    argv:
+      - cat
+      - "{{ state_backup_key }}.pub"
+  register: state_backup_public_key
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Show the public key to register on the backup server
+  ansible.builtin.debug:
+    msg: "{{ state_backup_remote_user }}: {{ state_backup_public_key.stdout }}"
+  when: not ansible_check_mode
+
+- name: Pin the backup server host key
+  become: true
+  ansible.builtin.copy:
+    dest: "{{ state_backup_config_dir }}/known_hosts"
+    content: "{{ state_backup_server }} {{ state_backup_server_host_key }}\n"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Deploy the backup scripts
+  become: true
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: '0755'
+  loop:
+    - src: "dump/{{ state_backup_service }}.sh.j2"
+      dest: "{{ state_backup_dump_script }}"
+    - src: state-backup.sh.j2
+      dest: "{{ state_backup_script }}"
+  loop_control:
+    label: "{{ item.dest }}"
+
+- name: Deploy the backup units
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - state-backup.service
+    - state-backup.timer
+  notify: Reload systemd
+
+- name: Ensure the backup timer is started and enabled
+  become: true
+  ansible.builtin.systemd:
+    name: state-backup.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: not ansible_check_mode

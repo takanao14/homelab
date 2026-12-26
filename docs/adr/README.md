@@ -196,3 +196,4 @@ follow those links for the changed parts.
 | [0045](0045-deploy-slack-bot-from-its-own-repository.md) | Deploy slack-bot from its own repository into prd only | Accepted |
 | [0046](0046-netbox-containers-on-a-node3-vm.md) | Run NetBox as Podman containers on a node3 VM | Accepted |
 | [0056](0056-butaco-reads-football-data-from-espn.md) | Butaco reads football data from ESPN's unofficial API | Accepted |
+| [0098](0098-daily-service-state-backups-on-truenas.md) | Copy service state to TrueNAS every day | Accepted |
