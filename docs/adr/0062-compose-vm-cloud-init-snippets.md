@@ -4,6 +4,9 @@
 - **Category:** Provisioning
 - **Date:** 2026-10-03
 - **Related:** [Terraform README](../../tf/README.md)
+- **Correction (2026-12-27):** A changed snippet does reach an initialized Linux
+  guest at its next start from Proxmox and reruns cloud-init. The lifecycle policy
+  is unchanged; see the README for the effects.
 
 ## Context
 
