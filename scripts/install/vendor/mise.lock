@@ -122,17 +122,17 @@ url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258101"
 provenance = "github-attestations"
 
 [[tools."aqua:aws/aws-cli"]]
-version = "2.44.7"
+version = "2.44.8"
 backend = "aqua:aws/aws-cli"
-specifiers = ["2.44.7"]
+specifiers = ["2.44.8"]
 
 [tools."aqua:aws/aws-cli"."platforms.linux-arm64"]
-checksum = "sha256:82cba68b676b33949cc3e5ba864e3f0f0aaf46609e18a267cbb0ee4dc641b6be"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.7.zip"
+checksum = "sha256:6310548fa94e90bfa2a789495d841076a5997ae484ede67dca89c7e649a8e348"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.8.zip"
 
 [tools."aqua:aws/aws-cli"."platforms.linux-x64"]
-checksum = "sha256:814ff4b326b77832924082ce5b23a562795d56972db977a6fe0a64ff683c7129"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.7.zip"
+checksum = "sha256:26bcf80dd4a42ea441b4d0e6a993bc517814e4aa2af56d9b943996148cbeae32"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.8.zip"
 
 [[tools."aqua:bootandy/dust"]]
 version = "1.2.8"
@@ -401,21 +401,21 @@ url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912761"
 provenance = "cosign"
 
 [[tools."aqua:opentofu/opentofu"]]
-version = "1.13.12"
+version = "1.13.13"
 backend = "aqua:opentofu/opentofu"
-specifiers = ["1.13.12"]
+specifiers = ["1.13.13"]
 
 [tools."aqua:opentofu/opentofu"."platforms.linux-arm64"]
-checksum = "sha256:527353c62e14b9204064511e0b41edf01891e920f4ae916bf729513ac850ddc1"
+checksum = "sha256:379df860e3b0961bb78d25762a6ef2b670a461cf40df4da9684221b4d9625a8e"
 checksum_source = "mise-versions"
-url = "https://github.com/opentofu/opentofu/releases/download/v1.13.12/tofu_1.13.12_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/896042692"
+url = "https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/922255874"
 
 [tools."aqua:opentofu/opentofu"."platforms.linux-x64"]
-checksum = "sha256:febcebe26ebe2929634b30af516666aa37ca41a96d327c05282180e3f135eaa7"
+checksum = "sha256:a3abfbe70027d0fe860b3c47d8fb4cdc7c306a74cc7ffaf1761cd7a99234088f"
 checksum_source = "mise-versions"
-url = "https://github.com/opentofu/opentofu/releases/download/v1.13.12/tofu_1.13.12_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/896042155"
+url = "https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/922254670"
 
 [[tools."aqua:prometheus/prometheus"]]
 version = "3.17.0"
@@ -584,21 +584,21 @@ url = "https://github.com/sxyazi/yazi/releases/download/v26.9.1/yazi-x86_64-unkn
 url_api = "https://api.github.com/repos/sxyazi/yazi/releases/assets/539261400"
 
 [[tools."aqua:zellij-org/zellij"]]
-version = "0.46.1"
+version = "0.46.2"
 backend = "aqua:zellij-org/zellij"
-specifiers = ["0.46.1"]
+specifiers = ["0.46.2"]
 
 [tools."aqua:zellij-org/zellij"."platforms.linux-arm64"]
-checksum = "sha256:f2ff1bc9dddda79d7c019dfb17f95b3c8a180b1fb2011ee339c6882711ae9bbd"
+checksum = "sha256:962af63592b6fe2779fb2a0341ceb34c64957c5eaea04521b58930bf707a29da"
 checksum_source = "mise-versions"
-url = "https://github.com/zellij-org/zellij/releases/download/v0.46.1/zellij-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/zellij-org/zellij/releases/assets/786102743"
+url = "https://github.com/zellij-org/zellij/releases/download/v0.46.2/zellij-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/zellij-org/zellij/releases/assets/927015971"
 
 [tools."aqua:zellij-org/zellij"."platforms.linux-x64"]
-checksum = "sha256:5bbfb977f383b78e9c3cc9342511f9a84d05f2283fb53f158737dcea2d59e2a6"
+checksum = "sha256:dee6c1c6d0b22200f6e1dac1a35aef7417e4a67dcfcf1eb2f8b74c818224f810"
 checksum_source = "mise-versions"
-url = "https://github.com/zellij-org/zellij/releases/download/v0.46.1/zellij-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/zellij-org/zellij/releases/assets/786116478"
+url = "https://github.com/zellij-org/zellij/releases/download/v0.46.2/zellij-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/zellij-org/zellij/releases/assets/927019398"
 
 [[tools."github:DNSControl/dnscontrol"]]
 version = "5.13.0"
