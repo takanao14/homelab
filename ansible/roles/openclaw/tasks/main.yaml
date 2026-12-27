@@ -132,18 +132,6 @@
   loop: [openclaw, openclaw-tui]
   tags: [openclaw_cli, openclaw_tui]
 
-- name: Deploy OpenClaw systemd unit
-  become: true
-  ansible.builtin.template:
-    src: openclaw.service.j2
-    dest: /etc/systemd/system/openclaw.service
-    owner: root
-    group: root
-    mode: '0644'
-  notify:
-    - Reload systemd
-    - Restart openclaw
-
 - name: Deploy OpenClaw firewall rules
   become: true
   ansible.builtin.template:
@@ -160,6 +148,18 @@
   vars:
     nftables_table_name: openclaw
     nftables_table_rules_file: "{{ openclaw_config_dir }}/firewall.nft"
+
+- name: Deploy OpenClaw systemd unit
+  become: true
+  ansible.builtin.template:
+    src: openclaw.service.j2
+    dest: /etc/systemd/system/openclaw.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd
+    - Restart openclaw
 
 - name: Remove the superseded OpenClaw firewall unit
   become: true
