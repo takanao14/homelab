@@ -24,6 +24,7 @@ Installs and configures [Vector](https://vector.dev/) on Debian-based systems. M
 |----------|---------|-------------|
 | `vector_repo_url` | `https://apt.vector.dev/` | Vector apt repository URL |
 | `vector_repo_key_url` | `https://install.datadoghq.com/vector/keys/vector-packages.asc` | Repository signing key |
+| `vector_repo_key_sha256` | see defaults | Pinned checksum of the signing key; update it when Vector rotates the key |
 | `vector_journald_units` | `[]` | Units the standard pipeline collects |
 | `vector_loki_extra_labels` | `{}` | Labels merged into the standard `host`/`unit` pair |
 | `vector_internal_metrics_enabled` | `false` | Add an `internal_metrics` source and Prometheus exporter sink |

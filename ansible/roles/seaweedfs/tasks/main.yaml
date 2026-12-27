@@ -219,12 +219,14 @@
   when: (seaweedfs_public_buckets | length > 0) or (seaweedfs_backup_enabled | bool)
 
 - name: Ensure SeaweedFS buckets exist
-  become: true
-  ansible.builtin.command:
-    argv:
-      - rclone
-      - mkdir
-      - "seaweedfs:{{ item }}"
+  when:
+    - not ansible_check_mode
+    - seaweedfs_managed_buckets | length > 0
+  vars:
+    seaweedfs_managed_buckets: >-
+      {{ seaweedfs_public_buckets +
+         ([seaweedfs_backup_dest_bucket, seaweedfs_backup_history_bucket]
+          if seaweedfs_backup_enabled | bool else []) }}
   environment:
     RCLONE_CONFIG_SEAWEEDFS_TYPE: s3
     RCLONE_CONFIG_SEAWEEDFS_PROVIDER: Other
@@ -232,25 +234,27 @@
     RCLONE_CONFIG_SEAWEEDFS_SECRET_ACCESS_KEY: "{{ seaweedfs_s3_secret_key }}"
     RCLONE_CONFIG_SEAWEEDFS_ENDPOINT: "http://127.0.0.1:{{ seaweedfs_s3_port }}"
     RCLONE_CONFIG_SEAWEEDFS_REGION: us-east-1
-  loop: "{{ seaweedfs_managed_buckets }}"
-  loop_control:
-    label: "{{ item }}"
-  register: seaweedfs_bucket_create
-  vars:
-    seaweedfs_managed_buckets: >-
-      {{ seaweedfs_public_buckets +
-         ([seaweedfs_backup_dest_bucket, seaweedfs_backup_history_bucket]
-          if seaweedfs_backup_enabled | bool else []) }}
-    seaweedfs_bucket_create_output: "{{ (seaweedfs_bucket_create.stdout ~ ' ' ~ seaweedfs_bucket_create.stderr) | lower }}"
-  changed_when: "'already' not in seaweedfs_bucket_create_output and 'exists' not in seaweedfs_bucket_create_output"
-  failed_when: >
-    seaweedfs_bucket_create.rc != 0 and
-    'already' not in seaweedfs_bucket_create_output and
-    'exists' not in seaweedfs_bucket_create_output
   no_log: true
-  when:
-    - not ansible_check_mode
-    - seaweedfs_managed_buckets | length > 0
+  block:
+    # rclone mkdir reports nothing for a bucket that already exists.
+    - name: List SeaweedFS buckets
+      ansible.builtin.command:
+        argv:
+          - rclone
+          - lsf
+          - --dirs-only
+          - "seaweedfs:"
+      register: seaweedfs_bucket_list
+      changed_when: false
+
+    - name: Create missing SeaweedFS buckets
+      ansible.builtin.command:
+        argv:
+          - rclone
+          - mkdir
+          - "seaweedfs:{{ item }}"
+      loop: "{{ seaweedfs_managed_buckets | reject('in', seaweedfs_bucket_list.stdout_lines | map('regex_replace', '/$', '')) }}"
+      changed_when: true
 
 - name: Configure SeaweedFS admin UI
   when: seaweedfs_admin_enabled | bool
