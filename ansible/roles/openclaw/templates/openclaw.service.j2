@@ -2,8 +2,8 @@
 Description=OpenClaw Gateway
 Wants=network-online.target
 After=network-online.target
-Requires=openclaw-firewall.service
-After=openclaw-firewall.service
+Requires=nftables.service
+After=nftables.service
 
 Requires=user@{{ openclaw_rootless_uid }}.service
 After=user@{{ openclaw_rootless_uid }}.service

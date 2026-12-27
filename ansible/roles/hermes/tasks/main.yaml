@@ -106,33 +106,39 @@
     owner: root
     group: root
     mode: '0600'
-  notify: Restart hermes firewall
+    validate: /usr/sbin/nft -c -f %s
 
-- name: Deploy Hermes systemd units
+- name: Load Hermes firewall rules
+  ansible.builtin.import_role:
+    name: nftables_table
+  vars:
+    nftables_table_name: hermes
+    nftables_table_rules_file: "{{ hermes_config_dir }}/firewall.nft"
+
+- name: Deploy Hermes systemd unit
   become: true
   ansible.builtin.template:
-    src: "{{ item }}.j2"
-    dest: "/etc/systemd/system/{{ item }}"
+    src: hermes-dashboard.service.j2
+    dest: /etc/systemd/system/hermes-dashboard.service
     owner: root
     group: root
     mode: '0644'
-  loop: [hermes-firewall.service, hermes-dashboard.service]
   notify:
     - Reload hermes systemd
-    - Restart hermes firewall
     - Restart hermes dashboard
+
+- name: Remove the superseded Hermes firewall unit
+  become: true
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item }}"
+    state: absent
+  loop:
+    - multi-user.target.wants/hermes-firewall.service
+    - hermes-firewall.service
+  notify: Reload hermes systemd
 
 - name: Apply Hermes configuration handlers before ensuring service state
   ansible.builtin.meta: flush_handlers
-
-- name: Ensure Hermes firewall is enabled and started
-  become: true
-  ansible.builtin.systemd:
-    name: hermes-firewall
-    state: started
-    enabled: true
-    daemon_reload: true
-  when: not ansible_check_mode
 
 - name: Ensure Hermes dashboard is enabled and started
   become: true

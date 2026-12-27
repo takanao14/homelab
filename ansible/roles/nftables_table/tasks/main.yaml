@@ -1,0 +1,65 @@
+---
+- name: Create the nftables drop-in directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/systemd/system/nftables.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+# Processes outside the dependent units, such as SSH sessions, outlive a stop.
+- name: Keep the rules loaded when nftables stops
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/nftables.service.d/keep-rules.conf
+    content: |
+      [Service]
+      ExecStop=
+    owner: root
+    group: root
+    mode: '0644'
+
+# Loading this file flushes all tables, so it must also include these rules.
+- name: Include the rules in the nftables configuration
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/nftables.conf
+    line: 'include "{{ nftables_table_rules_file }}"'
+    create: true
+    owner: root
+    group: root
+    mode: '0755'
+    validate: /usr/sbin/nft -c -f %s
+
+- name: Enable nftables at boot
+  become: true
+  ansible.builtin.systemd:
+    name: nftables
+    enabled: true
+  when: not ansible_check_mode
+
+- name: Read the active rules before reload
+  become: true
+  ansible.builtin.command: "/usr/sbin/nft -s list table inet {{ nftables_table_name }}"
+  register: nftables_table_before
+  changed_when: false
+  failed_when: false
+  when: not ansible_check_mode
+
+# Reload on every run: unchanged files do not prove that the active rules are intact.
+- name: Reload nftables rules
+  become: true
+  ansible.builtin.systemd:
+    name: nftables
+    state: reloaded
+    daemon_reload: true
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Report rules changed by the reload
+  become: true
+  ansible.builtin.command: "/usr/sbin/nft -s list table inet {{ nftables_table_name }}"
+  register: nftables_table_after
+  changed_when: nftables_table_after.stdout != nftables_table_before.stdout
+  when: not ansible_check_mode
