@@ -51,7 +51,7 @@
   environment:
     BAO_ADDR: "{{ openbao_local_addr }}"
     BAO_TOKEN: "{{ openbao_root_token }}"
-  when: openbao_admin_policy_check.rc != 0 or openbao_admin_policy_check.stdout != openbao_admin_policy
+  when: openbao_admin_policy_check.rc != 0 or (openbao_admin_policy_check.stdout | trim) != (openbao_admin_policy | trim)
   changed_when: true
   no_log: true
 

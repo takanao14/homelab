@@ -12,6 +12,16 @@
     owner: root
     group: root
     mode: "0600"
+    # Check the resulting file set in a scratch root: an invalid file already in
+    # /etc/netplan would drop the interface at the next reboot.
+    validate: >-
+      sh -c 'root=$(mktemp -d) && trap "rm -rf $root" EXIT &&
+      mkdir -p "$root/etc/netplan" &&
+      find /etc/netplan -name "*.yaml" -exec cp -p -t "$root/etc/netplan" {} + &&
+      cd "$root/etc/netplan" &&
+      rm -f {{ netplan_obsolete_files | map('quote') | join(' ') }} &&
+      install -m 0600 %s {{ netplan_file | quote }} &&
+      netplan generate --root-dir "$root"'
   notify:
     - Apply netplan
     - Wait for the host to come back
@@ -39,7 +49,7 @@
     mode: "0644"
   when: netplan_disable_cloud_init_network
 
-# Validate before applying changes to avoid losing networking on reboot.
+# Also covers a run that only removed superseded files.
 - name: Validate the netplan configuration
   become: true
   ansible.builtin.command: netplan generate

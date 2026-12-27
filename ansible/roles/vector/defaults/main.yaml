@@ -5,6 +5,8 @@ vector_binary_path: /usr/bin/vector
 
 vector_repo_url: "https://apt.vector.dev/"
 vector_repo_key_url: "https://install.datadoghq.com/vector/keys/vector-packages.asc"
+vector_repo_key_sha256: "7d48a7cf9516a530f482194e08afca5e18f91a928c922c99e8f92f9abb699168"
+vector_repo_key_path: /etc/apt/keyrings/vector.asc
 
 # Units collected by the standard pipeline below; set per group or host.
 vector_journald_units: []

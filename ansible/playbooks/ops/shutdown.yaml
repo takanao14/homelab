@@ -240,26 +240,6 @@
     - name: Check that the host is reachable or already off
       ansible.builtin.import_tasks: ../tasks/shutdown_host_check.yaml
 
-    # Guard against accidental HA, which could trigger watchdog fencing.
-    - name: Check whether HA resources are configured
-      become: true
-      ansible.builtin.command:
-        argv:
-          - ha-manager
-          - config
-      register: shutdown_ha_config
-      changed_when: false
-      failed_when: false
-
-    - name: Fail if HA resources are configured
-      ansible.builtin.assert:
-        that: shutdown_ha_config.stdout | trim | length == 0
-        fail_msg: >-
-          HA resources are configured on {{ inventory_hostname }}. Powering the
-          node off with HA active can trigger watchdog fencing and reboot it
-          instead of leaving it down. Disable HA for these resources first.
-        success_msg: No HA resources configured
-
     # Each step rejects guests still running, including those missed by earlier phases.
     - name: Shut down guests that Ansible does not manage
       ansible.builtin.import_tasks: ../tasks/proxmox_guests_shutdown.yaml

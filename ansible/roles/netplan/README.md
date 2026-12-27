@@ -27,8 +27,8 @@ role there instead.
 
 ## Behavior
 
-`netplan generate` runs as a regular task so an invalid configuration fails the
-play instead of surviving until the next boot.
+`netplan generate` checks the new file in a scratch root before it is installed, so
+an invalid configuration fails the play and leaves the working one in place.
 
 ## Usage
 

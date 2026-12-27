@@ -39,6 +39,12 @@
     owner: root
     group: root
     mode: "0644"
+    # AppArmor lets kea-dhcp4 read only /etc/kea, and only as _kea.
+    validate: >-
+      sh -c 'candidate=/etc/kea/.kea-dhcp4.candidate;
+      trap "rm -f $candidate" EXIT;
+      install -o _kea -g _kea -m 0600 %s "$candidate" &&
+      runuser -u _kea -- kea-dhcp4 -t "$candidate"'
   notify: Restart kea-dhcp4
 
 - name: Ensure kea-dhcp4-server is enabled and started

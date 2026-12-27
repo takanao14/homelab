@@ -34,6 +34,7 @@
   become: true
   ansible.builtin.get_url:
     url: https://repo.radeon.com/rocm/rocm.gpg.key
+    checksum: "sha256:{{ rocm_repo_key_sha256 }}"
     dest: /tmp/rocm.gpg.key
     mode: '0644'
   register: rocm_gpg_key_download
@@ -113,6 +114,7 @@
   become: true
   ansible.builtin.get_url:
     url: https://stable.repo.amd.com/rocm/gpg/packages.gpg
+    checksum: "sha256:{{ rocm_amd_repo_key_sha256 }}"
     dest: /tmp/amdrocm.gpg.key
     mode: '0644'
   register: rocm_amd_gpg_key_download

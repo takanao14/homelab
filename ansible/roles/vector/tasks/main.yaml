@@ -20,6 +20,28 @@
     update_cache: true
   when: vector_python_debian.rc != 0
 
+- name: Ensure apt keyrings directory exists
+  become: true
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Add Vector GPG key
+  become: true
+  ansible.builtin.get_url:
+    url: "{{ vector_repo_key_url }}"
+    checksum: "sha256:{{ vector_repo_key_sha256 }}"
+    dest: "{{ vector_repo_key_path }}"
+    owner: root
+    group: root
+    mode: '0644'
+  register: vector_repo_key
+  retries: 3
+  delay: 5
+
 - name: Add Vector apt repository
   become: true
   ansible.builtin.deb822_repository:
@@ -27,7 +49,7 @@
     uris: "{{ vector_repo_url }}"
     suites: stable
     components: vector-0
-    signed_by: "{{ vector_repo_key_url }}"
+    signed_by: "{{ vector_repo_key_path }}"
     architectures: "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"
   register: vector_repo
   when: not ansible_check_mode or vector_python_debian.rc == 0
@@ -46,7 +68,7 @@
   become: true
   ansible.builtin.apt:
     update_cache: true
-  when: vector_repo.changed | default(false)
+  when: vector_repo_key.changed or vector_repo.changed | default(false)
 
 - name: Install Vector
   become: true
