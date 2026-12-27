@@ -178,5 +178,5 @@ belongs to the k0s lifecycle. Reboots of serving clusters belong in Ansible.
   and the "guests are still running" assert is what makes their absence loud
   rather than silent.
 - Hypervisor shutdown order matters only for the guests each node carries;
-  there is no quorum consideration. The `ha-manager` check is kept as cheap
-  insurance should a cluster ever be formed.
+  there is no quorum consideration. Forming a cluster or enabling HA requires
+  revisiting this procedure.
