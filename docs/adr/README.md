@@ -44,9 +44,6 @@ deleting it:
 
 ## Index
 
-Pending proposal: [ADR-0034](0034-hubble-ui-for-service-traffic-visibility.md)
-(review by 2026-11-14).
-
 `Accepted` entries with amendment links retain decisions that still apply;
 follow those links for the changed parts.
 
@@ -54,11 +51,12 @@ follow those links for the changed parts.
 
 | ADR | Title | Status |
 |-----|-------|--------|
-| [0005](0005-renovate-native-automerge-over-branch-protection.md) | Renovate-native automerge instead of branch protection | Accepted; amended by [ADR-0017](0017-renovate-automerge-golive-adjustments.md) |
+| [0005](0005-renovate-native-automerge-over-branch-protection.md) | Renovate-native automerge instead of branch protection | Accepted; amended by [ADR-0017](0017-renovate-automerge-golive-adjustments.md), [ADR-0099](0099-require-pull-requests-for-non-admins.md) |
 | [0017](0017-renovate-automerge-golive-adjustments.md) | Renovate automerge go-live adjustments | Accepted |
 | [0022](0022-commit-terraform-provider-lock-files.md) | Commit Terraform provider lock files | Accepted |
 | [0069](0069-track-dotfiles-vendor-with-renovate.md) | Track dotfiles vendor with Renovate | Accepted |
 | [0090](0090-refresh-non-github-release-checksums.md) | Refresh non-GitHub release checksums on Renovate PRs | Accepted |
+| [0099](0099-require-pull-requests-for-non-admins.md) | Require pull requests on main for everyone but admins | Accepted |
 
 ### Provisioning
 
@@ -103,7 +101,7 @@ follow those links for the changed parts.
 | [0019](0019-merge-gpu-worker-into-prd-retire-dev-cluster.md) | Merge the GPU worker into prd and retire the dev cluster | Accepted |
 | [0021](0021-relocate-prd-control-plane-to-node4.md) | Relocate the prd control plane to node4 via k0s backup/restore | Accepted |
 | [0033](0033-sandbox-storage-openebs-localpv-and-truenas-nfs.md) | Use OpenEBS LocalPV and TrueNAS NFS for sandbox storage | Accepted |
-| [0034](0034-hubble-ui-for-service-traffic-visibility.md) | Visualize service-to-service traffic with Hubble UI | Proposed |
+| [0034](0034-hubble-ui-for-service-traffic-visibility.md) | Visualize service-to-service traffic with Hubble UI | Rejected |
 | [0044](0044-external-dns-syncs-owned-record-lifecycle.md) | ExternalDNS synchronizes its owned DNS record lifecycle | Accepted |
 | [0070](0070-no-staging-sandbox-validates-the-cluster-platform.md) | No staging environment; sandbox validates the cluster platform | Accepted |
 | [0071](0071-reloader-with-explicit-namespace-scope.md) | Scope one Reloader per cluster to explicit namespaces | Accepted |
