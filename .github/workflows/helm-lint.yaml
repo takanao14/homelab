@@ -7,7 +7,10 @@ on:
       - "k8s/**"
       - "scripts/check-k8s-charts.py"
       - "scripts/tests/test-check-k8s-charts.py"
+      - "scripts/tests/test-k0sctl-config.py"
       - "k0s/helmfile.yaml.gotmpl"
+      - "k0s/template_lib.sh"
+      - "k0s/hook/**"
       - "k0s/env/*.sh"
       - "k0s/values/**"
       - "k0s/charts/**"
@@ -111,6 +114,9 @@ jobs:
 
       - name: Test the chart check script
         run: python scripts/tests/test-check-k8s-charts.py
+
+      - name: Test the generated k0sctl configurations
+        run: python scripts/tests/test-k0sctl-config.py
 
       - name: Lint charts and render every Argo CD Application
         run: python scripts/check-k8s-charts.py --output-dir "${RUNNER_TEMP}/rendered"

@@ -1,0 +1,49 @@
+name: Workflow Lint
+
+on:
+  pull_request:
+    paths:
+      - ".github/**"
+      - "renovate.json"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: workflow-lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # actionlint runs ShellCheck on every run block.
+      - uses: ./.github/actions/setup-shellcheck
+
+      - name: Install actionlint
+        env:
+          # renovate: datasource=github-release-attachments depName=rhysd/actionlint
+          ACTIONLINT_VERSION: "v1.7.12"
+          ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/actionlint.tar.gz"
+          curl -fsSL -o "$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION#v}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  ${archive}" | sha256sum --check -
+          tar -xzf "$archive" -C "${RUNNER_TEMP}" actionlint
+
+      - name: Lint workflows
+        run: '"${RUNNER_TEMP}/actionlint" -color'
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # renovate: datasource=github-releases depName=astral-sh/uv
+          version: "0.14.0"
+
+      - name: Validate the Renovate configuration
+        env:
+          # renovate: datasource=pypi depName=check-jsonschema
+          CHECK_JSONSCHEMA_VERSION: "0.40.0"
+        run: >-
+          uvx "check-jsonschema@${CHECK_JSONSCHEMA_VERSION}"
+          --builtin-schema vendor.renovate renovate.json

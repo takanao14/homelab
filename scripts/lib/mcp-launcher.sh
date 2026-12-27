@@ -36,6 +36,11 @@ mcp_load_sops_env() {
     decrypted="$(env -u SOPS_AGE_KEY_CMD SOPS_AGE_KEY_FILE="${key_file}" sops --decrypt "${secret_file}")"
     eval "${decrypted}"
   fi
+
+  if [ -z "${!guard_var:-}" ]; then
+    mcp_warn "${guard_var} is not set; expected in ${secret_file}."
+    return 1
+  fi
 }
 
 mcp_resolve_container_runtime() {

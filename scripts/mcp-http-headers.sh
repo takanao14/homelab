@@ -21,10 +21,6 @@ case "${1:-}" in
 esac
 
 mcp_load_sops_env "${token_var}"
-if [ -z "${!token_var:-}" ]; then
-  mcp_warn "${token_var} is not set."
-  exit 1
-fi
 
 # Restricting the charset keeps the hand-built JSON valid without escaping.
 if [[ ! "${!token_var}" =~ ^[A-Za-z0-9._~+/=-]+$ ]]; then

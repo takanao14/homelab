@@ -5,7 +5,6 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source-path=SCRIPTDIR source=lib/mcp-launcher.sh
 source "${script_dir}/lib/mcp-launcher.sh"
 
-# An empty token would leave the server running against Grafana with a 401.
 mcp_load_sops_env GRAFANA_SERVICE_ACCOUNT_TOKEN
 
 : "${GRAFANA_URL:=https://grafana.prd.butaco.net}"

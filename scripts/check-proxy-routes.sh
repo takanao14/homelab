@@ -41,7 +41,7 @@ check_subset() {
     local label="$1" defined="$2" items="$3" message="$4" item
     while IFS= read -r item; do
         [ -n "$item" ] || continue
-        if ! printf '%s\n' "$defined" | grep -qFx "$item"; then
+        if ! grep -qFx "$item" <<< "$defined"; then
             echo "ERROR: ${label}: '${item}' ${message}" >&2
             status=1
         fi
