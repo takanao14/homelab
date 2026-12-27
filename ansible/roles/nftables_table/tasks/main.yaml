@@ -1,5 +1,26 @@
 ---
-# The stock unit flushes all tables on restart, so it must also load these rules.
+- name: Create the nftables drop-in directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/systemd/system/nftables.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+# Processes outside the dependent units, such as SSH sessions, outlive a stop.
+- name: Keep the rules loaded when nftables stops
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/nftables.service.d/keep-rules.conf
+    content: |
+      [Service]
+      ExecStop=
+    owner: root
+    group: root
+    mode: '0644'
+
+# Loading this file flushes all tables, so it must also include these rules.
 - name: Include the rules in the nftables configuration
   become: true
   ansible.builtin.lineinfile:
@@ -32,6 +53,7 @@
   ansible.builtin.systemd:
     name: nftables
     state: reloaded
+    daemon_reload: true
   changed_when: false
   when: not ansible_check_mode
 
