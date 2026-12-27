@@ -55,16 +55,13 @@
     group: root
     mode: '0600'
     validate: /usr/sbin/nft --check --file %s
-  notify: Apply toolbox agent firewall
 
-- name: Install toolbox agent firewall unit
-  ansible.builtin.template:
-    src: toolbox-agent-firewall.service.j2
-    dest: /etc/systemd/system/toolbox-agent-firewall.service
-    owner: root
-    group: root
-    mode: '0644'
-  notify: Apply toolbox agent firewall
+- name: Load toolbox agent firewall rules
+  ansible.builtin.import_role:
+    name: nftables_table
+  vars:
+    nftables_table_name: toolbox_agent
+    nftables_table_rules_file: /etc/toolbox-agent.nft
 
 - name: Create the agent user manager drop-in directory
   ansible.builtin.file:
@@ -79,23 +76,24 @@
     dest: "/etc/systemd/system/user@{{ toolbox_agent_uid }}.service.d/firewall.conf"
     content: |
       [Unit]
-      Requires=toolbox-agent-firewall.service
-      After=toolbox-agent-firewall.service
+      Requires=nftables.service
+      After=nftables.service
     owner: root
     group: root
     mode: '0644'
-  notify: Apply toolbox agent firewall
+  notify: Reload toolbox agent systemd
 
-- name: Apply firewall configuration before enabling account access
+- name: Remove the superseded toolbox agent firewall unit
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item }}"
+    state: absent
+  loop:
+    - multi-user.target.wants/toolbox-agent-firewall.service
+    - toolbox-agent-firewall.service
+  notify: Reload toolbox agent systemd
+
+- name: Apply unit changes before enabling account access
   ansible.builtin.meta: flush_handlers
-
-- name: Enable the toolbox agent firewall
-  ansible.builtin.systemd_service:
-    name: toolbox-agent-firewall.service
-    enabled: true
-    state: started
-    daemon_reload: true
-  when: not ansible_check_mode
 
 - name: Prepare the rootless agent account
   ansible.builtin.import_role:

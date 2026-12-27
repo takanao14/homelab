@@ -152,31 +152,27 @@
     owner: root
     group: root
     mode: '0600'
-  notify: Restart openclaw firewall
+    validate: /usr/sbin/nft -c -f %s
 
-- name: Deploy OpenClaw firewall unit
+- name: Load OpenClaw firewall rules
+  ansible.builtin.import_role:
+    name: nftables_table
+  vars:
+    nftables_table_name: openclaw
+    nftables_table_rules_file: "{{ openclaw_config_dir }}/firewall.nft"
+
+- name: Remove the superseded OpenClaw firewall unit
   become: true
-  ansible.builtin.template:
-    src: openclaw-firewall.service.j2
-    dest: /etc/systemd/system/openclaw-firewall.service
-    owner: root
-    group: root
-    mode: '0644'
-  notify:
-    - Reload systemd
-    - Restart openclaw firewall
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item }}"
+    state: absent
+  loop:
+    - multi-user.target.wants/openclaw-firewall.service
+    - openclaw-firewall.service
+  notify: Reload systemd
 
 - name: Apply OpenClaw configuration handlers before ensuring service state
   ansible.builtin.meta: flush_handlers
-
-- name: Ensure OpenClaw firewall is started and enabled
-  become: true
-  ansible.builtin.systemd:
-    name: openclaw-firewall
-    state: started
-    enabled: true
-    daemon_reload: true
-  when: not ansible_check_mode
 
 - name: Ensure OpenClaw is started and enabled
   become: true

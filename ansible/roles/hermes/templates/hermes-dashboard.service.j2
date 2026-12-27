@@ -2,8 +2,8 @@
 Description=Hermes Agent Web Dashboard
 Wants=network-online.target
 After=network-online.target
-Requires=hermes-firewall.service
-After=hermes-firewall.service
+Requires=nftables.service
+After=nftables.service
 
 Requires=user@{{ hermes_rootless_uid }}.service
 After=user@{{ hermes_rootless_uid }}.service

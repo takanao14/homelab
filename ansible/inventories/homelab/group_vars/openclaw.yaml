@@ -1,5 +1,5 @@
 ---
 vector_journald_units:
   - openclaw
-  - openclaw-firewall
+  - nftables
   - ssh
