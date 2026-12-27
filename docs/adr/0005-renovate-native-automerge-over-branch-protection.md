@@ -1,7 +1,7 @@
 # ADR-0005: Renovate-native automerge instead of branch protection
 
 - **Status:** Accepted
-- **Amended by:** [ADR-0017](0017-renovate-automerge-golive-adjustments.md)
+- **Amended by:** [ADR-0017](0017-renovate-automerge-golive-adjustments.md), [ADR-0099](0099-require-pull-requests-for-non-admins.md)
 - **Category:** Repository & delivery
 - **Date:** 2026-06-21
 - **Related:** `renovate.json`. The strategy plan
