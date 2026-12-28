@@ -2,10 +2,9 @@ openbao:
   adminPassword:
     key: k8s/argocd/prd/admin
 
+global:
+  domain: argocd.prd.butaco.net
+
 server:
   ingress:
-    hostname: argocd-ui.prd.butaco.net
-  service:
-    annotations:
-      external-dns.kubernetes.io/hostname: argocd.prd.butaco.net
-    type: LoadBalancer
+    hostname: argocd.prd.butaco.net
