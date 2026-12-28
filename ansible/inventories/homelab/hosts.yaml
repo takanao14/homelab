@@ -72,13 +72,13 @@ all:
     # PoC guests.
     sssdtest1:
       ansible_host: 192.168.10.176
-    ubuntu-server:
+    ubuntu24:
       ansible_host: 192.168.10.177
-    ubuntu-desktop:
+    ubuntu26:
       ansible_host: 192.168.10.178
-    rocky-server:
+    rocky9:
       ansible_host: 192.168.10.179
-    rocky-desktop:
+    rocky10:
       ansible_host: 192.168.10.180
     debian13:
       ansible_host: 192.168.10.181
