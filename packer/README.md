@@ -24,7 +24,7 @@ The apply host needs bucket access, and Proxmox nodes download the published art
 ### Build Requirements
 - Packer >= 1.15.0
 - QEMU tools (`qemu-img`)
-- Linux amd64 builder with KVM and libguestfs (see `setup.sh`)
+- Ubuntu amd64 builder with KVM and libguestfs, provisioned by the `imagebuilder` playbook
 - Internet access for downloading base images and packages
 - For upstream imports: `curl`, `xz`, and `sha256sum`
 
@@ -52,8 +52,7 @@ The apply host needs bucket access, and Proxmox nodes download the published art
 ├── image.pkr.hcl       # Shared template for every target
 ├── build.sh            # Main build script (selects the target's var file)
 ├── import-upstream.sh  # Download/verify/normalize upstream compressed images
-├── push.sh             # Upload built images + checksums to SeaweedFS S3
-└── setup.sh            # One-time build-host setup (QEMU/KVM + libguestfs)
+└── push.sh             # Upload built images + checksums to SeaweedFS S3
 ```
 
 ## Quick Start
