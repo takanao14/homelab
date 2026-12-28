@@ -12,7 +12,6 @@ inputs = {
     "sssdtest1" = merge(include.base.locals.base_vars, {
       cores      = 4
       memory     = 4096
-      on_boot    = true
       bridge     = include.base.locals.common.pve.net10.bridge
       ipv4       = "192.168.10.176/24"
       ipv4gw     = include.base.locals.common.pve.net10.ipv4gw
@@ -25,12 +24,11 @@ inputs = {
       }
     })
     "sssdtest2" = merge(include.base.locals.base_vars, {
-      cores   = 4
-      memory  = 4096
-      on_boot = true
-      bridge  = include.base.locals.common.pve.net10.bridge
-      ipv4    = "192.168.10.182/24"
-      ipv4gw  = include.base.locals.common.pve.net10.ipv4gw
+      cores  = 4
+      memory = 4096
+      bridge = include.base.locals.common.pve.net10.bridge
+      ipv4   = "192.168.10.182/24"
+      ipv4gw = include.base.locals.common.pve.net10.ipv4gw
       disks = {
         scsi0 = merge(include.base.locals.env.disk_defaults, {
           size    = 100
