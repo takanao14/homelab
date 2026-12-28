@@ -1,0 +1,61 @@
+# ADR-0101: Run Rex for the toolbox1 agent over SSH Unix socket forwarding
+
+- **Status:** Proposed
+- **Category:** AI agents & MCP
+- **Date:** 2026-12-29
+- **Review trigger:** When adding Rex to the toolbox_agent role on toolbox1
+- **Related:** [ADR-0091](0091-isolate-toolbox-agent-workloads.md),
+  [ADR-0100](0100-remote-operator-sops-via-1password-cli-sessions.md)
+
+## Context
+
+`toolbox1` isolates coding agents under the `agent` account with Herdr, a
+root-owned nftables egress policy blocking loopback and private networks, and
+`DisableForwarding yes` in `sshd` (ADR-0091). Connecting a local Rex client to
+agent sessions on `toolbox1` requires a remote transport that preserves account
+isolation and relies on existing authentication without custom auth glue.
+
+## Decision
+
+- Run Rex exclusively under the `agent` account on `toolbox1`, never under the
+  operator account, so Rex pane control (`rex send`, `rex capture`, `rex run`)
+  cannot reach operator shells or 1Password sessions (ADR-0100).
+- Pin the `rex` release version and SHA-256 in the `toolbox_agent` Ansible role,
+  following the same verification pattern as Herdr.
+- Keep `rex server` on its default `0600` local Unix socket only, with no TCP
+  or HTTP listener.
+- Connect from local macOS/Linux Rex clients using SSH Unix socket forwarding
+  (`ssh -L <local.sock>:<remote.sock> agent@toolbox1`) over `vpngw`.
+- Replace `DisableForwarding yes` in the `Match User agent` `sshd` block with
+  `AllowStreamLocalForwarding local` while explicitly keeping
+  `AllowTcpForwarding no`, `AllowAgentForwarding no`, `GatewayPorts no`, and
+  `X11Forwarding no`.
+- Keep the `toolbox_agent` nftables egress rules unchanged; loopback and
+  private networks remain blocked.
+- Do not forward the operator's SSH agent into `agent` sessions
+  (`rex forward ssh-agent`).
+
+## Alternatives considered
+
+- **Embedded Tailscale (`rex server --tailscale` / `tsnet`).** *Rejected:*
+  enables direct iOS/iPadOS Rex clients, but runs a userspace WireGuard tunnel
+  inside the `agent` process outside the host nftables filter, introducing
+  Tailscale operational overhead and requiring strict external ACLs to block
+  agent egress.
+- **Plain HTTP listener (`--extra-listen http://... --allow-anonymous`) behind
+  Caddy.** *Rejected:* Rex plain TCP listeners have no built-in authentication,
+  and native Rex clients cannot complete browser-based Authelia login flows.
+- **Run Rex under the operator account.** *Rejected:* any agent inside the same
+  Rex server could inject commands into or capture output from an `op signin`
+  shell.
+
+## Consequences
+
+- Remote Rex access uses existing VPN and SSH public-key authentication plus
+  Unix socket permissions, adding no new network listeners or custom auth layer.
+- Direct Rex client connections are limited to macOS/Linux hosts capable of SSH
+  Unix socket forwarding; iOS/iPadOS access continues to rely on `vscode-agent`
+  or interactive SSH.
+- `AllowStreamLocalForwarding local` permits forwarding any Unix socket
+  readable by `agent`, which remains bounded by `agent`'s OS permissions and
+  nftables egress policy.
