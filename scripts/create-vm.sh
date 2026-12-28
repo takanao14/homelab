@@ -98,11 +98,11 @@ esac
 
 SUBNET=$(echo "$IP" | cut -d. -f1-3)
 case "$SUBNET" in
-  192.168.10) NET_REF="local.common.locals.${NODE}.net10" ;;
-  192.168.20) NET_REF="local.common.locals.pve.net20" ;;
-  192.168.40) NET_REF="local.common.locals.node2.net40" ;;
-  192.168.50) NET_REF="local.common.locals.node3.net50" ;;
-  192.168.60) NET_REF="local.common.locals.node4.net60" ;;
+  192.168.10) NET_REF="include.base.locals.common.${NODE}.net10" ;;
+  192.168.20) NET_REF="include.base.locals.common.pve.net20" ;;
+  192.168.40) NET_REF="include.base.locals.common.node2.net40" ;;
+  192.168.50) NET_REF="include.base.locals.common.node3.net50" ;;
+  192.168.60) NET_REF="include.base.locals.common.node4.net60" ;;
   *) echo "Error: unrecognized subnet ${SUBNET}.0/24" >&2; exit 1 ;;
 esac
 
@@ -183,29 +183,20 @@ include "root" {
   path = find_in_parent_folders("root.hcl")
 }
 
-terraform {
-  source = "\${get_parent_terragrunt_dir()}/modules/proxmox-vm"
-}
-
-locals {
-  env    = read_terragrunt_config(find_in_parent_folders("env.hcl"))
-  common = read_terragrunt_config(find_in_parent_folders("common.hcl"))
-
-  base_vars = merge(local.env.locals.vm_defaults, {
-    dns_servers = local.common.locals.dns_internal
-    dns_domain  = local.common.locals.dns_domain
-  })
+include "base" {
+  path   = find_in_parent_folders("base.hcl")
+  expose = true
 }
 
 inputs = {
   vms = {
-    "${VM_NAME}" = merge(local.base_vars, {
+    "${VM_NAME}" = merge(include.base.locals.base_vars, {
       cores  = ${CORES}
       memory = ${MEMORY}
       bridge = ${NET_REF}.bridge
 ${NETWORK_CONFIG}
       disks = {
-        scsi0 = merge(local.env.locals.disk_defaults, {
+        scsi0 = merge(include.base.locals.env.disk_defaults, {
           size    = ${DISK}
           file_id = "${FILE_ID}"
         })

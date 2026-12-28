@@ -2,31 +2,22 @@ include "root" {
   path = find_in_parent_folders("root.hcl")
 }
 
-terraform {
-  source = "${get_parent_terragrunt_dir()}/modules/proxmox-vm"
-}
-
-locals {
-  env    = read_terragrunt_config(find_in_parent_folders("env.hcl"))
-  common = read_terragrunt_config(find_in_parent_folders("common.hcl"))
-
-  base_vars = merge(local.env.locals.vm_defaults, {
-    dns_servers = local.common.locals.dns_internal
-    dns_domain  = local.common.locals.dns_domain
-  })
+include "base" {
+  path   = find_in_parent_folders("base.hcl")
+  expose = true
 }
 
 inputs = {
   vms = {
-    "pdm1" = merge(local.base_vars, {
+    "pdm1" = merge(include.base.locals.base_vars, {
       os_recipe_audit = true
       cores           = 2
       memory          = 4096
-      bridge          = local.common.locals.node4.net10.bridge
+      bridge          = include.base.locals.common.node4.net10.bridge
       ipv4            = "192.168.10.249/24"
-      ipv4gw          = local.common.locals.node4.net10.ipv4gw
+      ipv4gw          = include.base.locals.common.node4.net10.ipv4gw
       disks = {
-        scsi0 = merge(local.env.locals.disk_defaults, {
+        scsi0 = merge(include.base.locals.env.disk_defaults, {
           size    = 40
           file_id = "local:iso/debian-13-base.img"
         })

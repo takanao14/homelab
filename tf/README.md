@@ -22,13 +22,14 @@ tf/
 ├── modules/          # proxmox-vm (cloudinit-snippets child), proxmox-container, proxmox-cloudimage
 ├── cloudimage/       # Stock images: images.hcl, base.hcl, <node>/
 ├── customimage/      # Packer images: images.hcl, base.hcl, <node>/
-├── vm/<host>/<service>/
-├── lxc/            # images.hcl (per-guest LXC release), <host>/<service>/
+├── vm/             # base.hcl, <host>/<service>/
+├── lxc/            # images.hcl (per-guest LXC release), base.hcl, <host>/<service>/
 └── k8s/<prd|sandbox>/<stack>/
 ```
 
 Each stack uses a thin `terragrunt.hcl`; `env.hcl` supplies host or cluster
-defaults. Image stacks use `node.hcl` for host binding and image selection.
+defaults. `base.hcl` holds the module source and shared locals of its tree. Image
+stacks use `node.hcl` for host binding and image selection.
 
 ## Environment Variables
 
