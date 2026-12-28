@@ -16,6 +16,14 @@ resource "proxmox_virtual_environment_vm" "vm" {
   on_boot = each.value.on_boot
   started = each.value.started
 
+  dynamic "startup" {
+    for_each = each.value.startup[*]
+    content {
+      order    = startup.value.order
+      up_delay = startup.value.up_delay
+    }
+  }
+
   cpu {
     cores = each.value.cores
     type  = "host"

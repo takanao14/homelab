@@ -8,6 +8,8 @@ locals {
     on_boot          = false
     os_type          = "l26"
   }
+  # Seconds before pve starts the next guest: concurrent boots saturate its HDD mirror (ADR-0032).
+  startup_delay = 240
   disk_defaults = {
     datastore_id = "local-zfs"
     cache        = "writeback"

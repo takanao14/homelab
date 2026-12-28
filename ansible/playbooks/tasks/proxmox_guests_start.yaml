@@ -1,6 +1,16 @@
 ---
 # Start reviewed guests by inventory name, resolving VMIDs dynamically.
 
+# Starting guests here would defeat the startup delays that Proxmox is applying.
+- name: Wait for Proxmox to finish starting its autostart guests
+  ansible.builtin.command: systemctl show --property ActiveState --value pve-guests.service
+  register: startup_autostart
+  until: startup_autostart.stdout != 'activating'
+  retries: 180
+  delay: 10
+  changed_when: false
+  check_mode: false
+
 - name: Start the guest if it is not already running
   become: true
   ansible.builtin.shell:

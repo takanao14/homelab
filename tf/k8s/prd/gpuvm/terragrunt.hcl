@@ -22,6 +22,7 @@ inputs = {
       os_recipe_audit = true
       cores           = 8
       memory          = 32768
+      startup         = { order = 2, up_delay = 240 } # Order shared with tf/vm/pve.
       bridge          = local.common.locals.pve.net20.bridge
       ipv4            = "192.168.20.22/24"
       ipv4gw          = local.common.locals.pve.net20.ipv4gw
