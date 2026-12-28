@@ -37,20 +37,20 @@ url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/875215893"
 provenance = "github-attestations"
 
 [[tools."aqua:ClementTsang/bottom"]]
-version = "0.16.0"
+version = "0.16.1"
 backend = "aqua:ClementTsang/bottom"
-specifiers = ["0.16.0"]
+specifiers = ["0.16.1"]
 
 [tools."aqua:ClementTsang/bottom"."platforms.linux-arm64"]
-checksum = "sha256:875cf8a077804e81ba5c8248bc06a88bf0afde434bb93d8accf00264d577c50c"
-url = "https://github.com/ClementTsang/bottom/releases/download/0.16.0/bottom_aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/ClementTsang/bottom/releases/assets/937212152"
+checksum = "sha256:0db49818f061daaf60883c22a3af9005d1a7cf7297130f0c6c3d326d1c274f7b"
+url = "https://github.com/ClementTsang/bottom/releases/download/0.16.1/bottom_aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/ClementTsang/bottom/releases/assets/942753942"
 provenance = "github-attestations"
 
 [tools."aqua:ClementTsang/bottom"."platforms.linux-x64"]
-checksum = "sha256:4d81e693b797f73e9c12afbf10d808ca03d0ebfc3d3c9ea0dfaae849508dcf2c"
-url = "https://github.com/ClementTsang/bottom/releases/download/0.16.0/bottom_x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/ClementTsang/bottom/releases/assets/937212593"
+checksum = "sha256:7e0b3307950d458a97dd0a764a1c9a9427d61eb43d8e314e092059149f325b16"
+url = "https://github.com/ClementTsang/bottom/releases/download/0.16.1/bottom_x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/ClementTsang/bottom/releases/assets/942754246"
 provenance = "github-attestations"
 
 [[tools."aqua:FiloSottile/age"]]
@@ -318,21 +318,21 @@ url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925
 provenance = "github-attestations"
 
 [[tools."aqua:jesseduffield/lazygit"]]
-version = "0.68.0"
+version = "0.69.0"
 backend = "aqua:jesseduffield/lazygit"
-specifiers = ["0.68.0"]
+specifiers = ["0.69.0"]
 
 [tools."aqua:jesseduffield/lazygit"."platforms.linux-arm64"]
-checksum = "sha256:13b33efd07da18bb72728c794aafbcd5a5f6dd21ad427a235e4edf161660ccce"
+checksum = "sha256:ab0770a6fc15f30642f0840b7fa36c50f718b153c4c1d5f81516249b8b3f6f93"
 checksum_source = "mise-versions"
-url = "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/870635471"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.69.0/lazygit_0.69.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/940846174"
 
 [tools."aqua:jesseduffield/lazygit"."platforms.linux-x64"]
-checksum = "sha256:a6d8b2b1e193f5a51cd69d7f33009d38842e57740a38099deb0a2865cd7c58a4"
+checksum = "sha256:d4455e225c3bf0647175fec5469ba0bd0e356f165d6606c0ea7691d7d1f08108"
 checksum_source = "mise-versions"
-url = "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/870635625"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.69.0/lazygit_0.69.0_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/940845985"
 
 [[tools."aqua:junegunn/fzf"]]
 version = "0.76.0"
