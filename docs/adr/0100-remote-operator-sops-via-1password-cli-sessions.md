@@ -29,12 +29,13 @@ keys on the VM disk.
   (`op read ...`) unchanged so macOS and Ubuntu share the same 1Password item.
 - Authenticate over VPN SSH only when running operator tasks using
   `eval "$(op signin)"`, and end sessions explicitly with `op signout`.
-  Sessions expire automatically after 30 minutes and remain scoped to the
-  invoking shell's `OP_SESSION_*` environment variable.
-- Keep AI agents and Rex off the operator account (ADR-0101). Never launch an
-  AI agent from a signed-in shell or from a directory whose `.envrc` loaded
-  decrypted credentials.
-- Keep the existing operator `code-server` instance (ADR-0031) unchanged.
+  Sessions expire after 30 minutes of inactivity, so continued use extends them.
+- Treat the whole operator account as the session boundary: 1Password warns that
+  any process of the same user may be able to access a manually signed-in account.
+- Stop running AI agents, including the `claude` and `codex` CLIs, under the
+  operator account, and keep Rex off it (ADR-0101). On acceptance, this amends
+  ADR-0031, which runs them in the operator `code-server` account.
+- Keep the operator `code-server` instance for operator work only.
 - Keep scoped local keys such as `mcp.txt` independent through
   `env -u SOPS_AGE_KEY_CMD`.
 
@@ -58,8 +59,9 @@ keys on the VM disk.
 
 - The operator AGE key never resides on `toolbox1`'s disk or VM snapshots.
 - Approval granularity widens from per-prompt desktop approval on macOS to a
-  30-minute shell session; operator discipline (`op signout` and keeping agents
-  off the operator account) enforces the boundary.
+  session with a 30-minute inactivity timeout, exposed to every process of the
+  operator account. Only operator discipline (`op signout` and keeping agents
+  off the account) enforces the boundary.
 - `~/.config/op/config` (`0600`) stores account metadata and the 1Password
   Secret Key under the operator account, though unlocking still requires the
   master password. Existing operator `code-server` access remains within that

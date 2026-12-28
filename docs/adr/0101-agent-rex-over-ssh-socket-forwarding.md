@@ -26,6 +26,9 @@ isolation and relies on existing authentication without custom auth glue.
   or HTTP listener.
 - Connect from local macOS/Linux Rex clients using SSH Unix socket forwarding
   (`ssh -L <local.sock>:<remote.sock> agent@toolbox1`) over `vpngw`.
+- Authorize a dedicated public key per Rex client host in the root-owned `agent`
+  `authorized_keys`, alongside the iPhone key and distinct from the admin keys.
+  Extend the `toolbox_agent` role, which accepts only the iPhone key today.
 - Replace `DisableForwarding yes` in the `Match User agent` `sshd` block with
   `AllowStreamLocalForwarding local` while explicitly keeping
   `AllowTcpForwarding no`, `AllowAgentForwarding no`, `GatewayPorts no`, and
@@ -51,11 +54,12 @@ isolation and relies on existing authentication without custom auth glue.
 
 ## Consequences
 
-- Remote Rex access uses existing VPN and SSH public-key authentication plus
-  Unix socket permissions, adding no new network listeners or custom auth layer.
+- Remote Rex access uses the existing VPN path and SSH public-key authentication
+  plus Unix socket permissions, adding no new network listeners or custom auth
+  layer. Each authorized client key grants full `agent` shell access.
 - Direct Rex client connections are limited to macOS/Linux hosts capable of SSH
   Unix socket forwarding; iOS/iPadOS access continues to rely on `vscode-agent`
   or interactive SSH.
-- `AllowStreamLocalForwarding local` permits forwarding any Unix socket
-  readable by `agent`, which remains bounded by `agent`'s OS permissions and
-  nftables egress policy.
+- `AllowStreamLocalForwarding local` permits forwarding to any Unix socket that
+  `agent` can connect to. Only OS permissions bound this; nftables does not
+  filter Unix socket connections.
