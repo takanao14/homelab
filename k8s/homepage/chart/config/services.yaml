@@ -207,7 +207,7 @@
 - CI/CD:
     - ArgoCD (Prod):
         icon: argo-cd.png
-        href: https://argocd-ui.prd.butaco.net
+        href: https://argocd.prd.butaco.net
         description: Continuous Delivery (prd)
 
     - ArgoCD (Sandbox):

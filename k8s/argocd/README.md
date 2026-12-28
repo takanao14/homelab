@@ -26,8 +26,21 @@ argocd/
 
 | Environment | Cluster | ArgoCD URL |
 |-------------|---------|------------|
-| prd | prd-homelab | `https://argocd-ui.prd.butaco.net` (LB: `argocd.prd.butaco.net`) |
+| prd | prd-homelab | `https://argocd.prd.butaco.net` |
 | sandbox | sandbox-homelab | `http://argocd.sandbox.butaco.net` |
+
+The CLI uses the same HTTPS route through gRPC-Web:
+
+```bash
+argocd login argocd.prd.butaco.net --grpc-web --name prd
+```
+
+If the Gateway is down, log in through the Kubernetes API instead, and pass the
+same flags to every later command. `--plaintext` applies only inside the cluster:
+
+```bash
+argocd login --port-forward --port-forward-namespace argocd --plaintext
+```
 
 ## Initial Deployment
 
