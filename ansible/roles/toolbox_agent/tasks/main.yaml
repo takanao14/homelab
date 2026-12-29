@@ -14,11 +14,24 @@
       - >-
         toolbox_agent_rex_public_keys | map('split') | map(attribute=1)
         | select('in', (admin_authorized_keys + [toolbox_agent_iphone_public_key]) | join(' ')) | list | length == 0
+      - >-
+        toolbox_agent_rex_public_keys | map('split') | map(attribute=1) | unique | length
+        == toolbox_agent_rex_public_keys | length
       - toolbox_agent_github_app_id | string is match('^[0-9]+$')
       - toolbox_agent_github_app_installation_id | string is match('^[0-9]+$')
       - toolbox_agent_github_app_private_key is search('-----BEGIN (RSA )?PRIVATE KEY-----')
       - toolbox_agent_github_repositories | length > 0
       - toolbox_agent_github_repositories | reject('match', '^[A-Za-z0-9._-]+$') | list | length == 0
+  no_log: true
+
+# ssh-keygen accepts a file with invalid lines if any key in it is valid.
+- name: Validate each agent SSH public key
+  ansible.builtin.command:
+    argv: [ssh-keygen, -l, -f, '-']
+    stdin: "{{ item | trim }}"
+  loop: "{{ [toolbox_agent_iphone_public_key] + toolbox_agent_rex_public_keys }}"
+  changed_when: false
+  check_mode: false
   no_log: true
 
 - name: Install firewall and launcher dependencies
@@ -177,13 +190,12 @@
     group: root
     mode: '0644'
     timeout: 60
-  register: toolbox_agent_rex_archive
   retries: 3
   delay: 5
 
-# Check mode skips the download, so there is no archive to extract or link.
+# Check mode may lack the archive or release directory that extraction needs.
 - name: Install Rex
-  when: not (ansible_check_mode and toolbox_agent_rex_archive is changed)
+  when: not ansible_check_mode
   block:
     - name: Create the Rex release directory
       ansible.builtin.file:
@@ -193,12 +205,12 @@
         group: root
         mode: '0755'
 
+    # Without creates, a changed archive or partial extraction is replaced.
     - name: Extract Rex
       ansible.builtin.unarchive:
-        src: "{{ toolbox_agent_rex_archive.dest }}"
+        src: "/var/cache/rex_{{ toolbox_agent_rex_version }}_linux_amd64.tar.gz"
         dest: "/opt/rex_{{ toolbox_agent_rex_version }}"
         remote_src: true
-        creates: "/opt/rex_{{ toolbox_agent_rex_version }}/rex"
         owner: root
         group: root
 
