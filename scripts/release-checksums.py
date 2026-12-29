@@ -84,6 +84,14 @@ TARGETS = [
         'version_re': r'v\d+\.\d+\.\d+',
         'url': lambda tag: f'https://github.com/cli/cli/releases/download/{tag}/gh_{tag[1:]}_linux_amd64.tar.gz',
     },
+    {
+        'name': 'toolbox_agent_rex',
+        'path': 'ansible/roles/toolbox_agent/defaults/main.yaml',
+        'version_key': 'toolbox_agent_rex_commit',
+        'sha_key': 'toolbox_agent_rex_sha256',
+        'version_re': r'[a-f0-9]{40}',
+        'url': lambda commit: f'https://blob.superlogical.com/download/rex/stable/{commit}/rex-linux-amd64.tar.gz',
+    },
 ]
 
 

@@ -10,6 +10,10 @@
       - toolbox_agent_git_name | trim | length > 0
       - toolbox_agent_git_email | trim | length > 0
       - toolbox_agent_iphone_public_key.split()[1] not in (admin_authorized_keys | join(' '))
+      - toolbox_agent_rex_public_keys | reject('match', '^[A-Za-z0-9@._-]+ [A-Za-z0-9+/]+=*( [^\r\n]+)?$') | list | length == 0
+      - >-
+        toolbox_agent_rex_public_keys | map('split') | map(attribute=1)
+        | select('in', (admin_authorized_keys + [toolbox_agent_iphone_public_key]) | join(' ')) | list | length == 0
       - toolbox_agent_github_app_id | string is match('^[0-9]+$')
       - toolbox_agent_github_app_installation_id | string is match('^[0-9]+$')
       - toolbox_agent_github_app_private_key is search('-----BEGIN (RSA )?PRIVATE KEY-----')
@@ -164,6 +168,48 @@
         - {src: github-app-token.j2, dest: github-app-token}
         - {src: gh-wrapper.j2, dest: gh}
 
+- name: Download pinned Rex
+  ansible.builtin.get_url:
+    url: "https://blob.superlogical.com/download/rex/stable/{{ toolbox_agent_rex_commit }}/rex-linux-amd64.tar.gz"
+    checksum: "sha256:{{ toolbox_agent_rex_sha256 }}"
+    dest: "/var/cache/rex_{{ toolbox_agent_rex_version }}_linux_amd64.tar.gz"
+    owner: root
+    group: root
+    mode: '0644'
+    timeout: 60
+  register: toolbox_agent_rex_archive
+  retries: 3
+  delay: 5
+
+# Check mode skips the download, so there is no archive to extract or link.
+- name: Install Rex
+  when: not (ansible_check_mode and toolbox_agent_rex_archive is changed)
+  block:
+    - name: Create the Rex release directory
+      ansible.builtin.file:
+        path: "/opt/rex_{{ toolbox_agent_rex_version }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Extract Rex
+      ansible.builtin.unarchive:
+        src: "{{ toolbox_agent_rex_archive.dest }}"
+        dest: "/opt/rex_{{ toolbox_agent_rex_version }}"
+        remote_src: true
+        creates: "/opt/rex_{{ toolbox_agent_rex_version }}/rex"
+        owner: root
+        group: root
+
+    # Rex terminals set BROWSER to rex-open.
+    - name: Link the Rex commands
+      ansible.builtin.file:
+        src: "/opt/rex_{{ toolbox_agent_rex_version }}/rex"
+        dest: "/usr/local/bin/{{ item }}"
+        state: link
+      loop: [rex, rex-open]
+
 - name: Configure the agent home as its owner
   become: true
   become_user: agent
@@ -228,10 +274,10 @@
     group: root
     mode: '0755'
 
-- name: Register the iPhone SSH public key
+- name: Register the agent SSH public keys
   ansible.builtin.copy:
     dest: /etc/ssh/toolbox-agent/authorized_keys
-    content: "{{ toolbox_agent_iphone_public_key | trim }}\n"
+    content: "{{ ([toolbox_agent_iphone_public_key] + toolbox_agent_rex_public_keys) | map('trim') | join('\n') }}\n"
     owner: root
     group: root
     mode: '0644'

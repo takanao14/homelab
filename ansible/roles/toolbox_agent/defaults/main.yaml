@@ -5,8 +5,14 @@ toolbox_agent_yq_release_tag: "v4.55.1"
 toolbox_agent_yq_sha256: "6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9"
 toolbox_agent_gh_release_tag: "v2.108.0"
 toolbox_agent_gh_sha256: "09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e"
+# Rex download URLs contain the release commit, not the version.
+toolbox_agent_rex_version: "1.0.1"
+toolbox_agent_rex_commit: "fd6318a2a8b1aeb29f554dc25d55aaaa8febbdb0"
+toolbox_agent_rex_sha256: "5edbd023e837b88cc376b547ac0c8408091930ba61cb941e5b429da1e22a19ac"
 
 toolbox_agent_iphone_public_key: ""
+# One dedicated key per Rex client host.
+toolbox_agent_rex_public_keys: []
 toolbox_agent_editor_password_hash: ""
 toolbox_agent_git_name: ""
 toolbox_agent_git_email: ""
