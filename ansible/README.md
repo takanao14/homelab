@@ -82,9 +82,9 @@ also be run independently for fleet updates.
 
 ### Toolbox agent
 
-Set `toolbox_agent_iphone_public_key`, `toolbox_agent_editor_password_hash`,
-`toolbox_agent_git_name`, `toolbox_agent_git_email`, and
-`toolbox_agent_github_app_private_key` in
+Set `toolbox_agent_iphone_public_key`, `toolbox_agent_rex_public_keys`,
+`toolbox_agent_editor_password_hash`, `toolbox_agent_git_name`,
+`toolbox_agent_git_email`, and `toolbox_agent_github_app_private_key` in
 `$HOMELAB_SECRETS_DIR/ansible/host_vars/toolbox1.sops.yaml`, and the App ID
 and installation ID in the toolbox1 host vars. The GitHub App is installed only
 on `toolbox_agent_github_repositories` with Contents and Pull requests write.
