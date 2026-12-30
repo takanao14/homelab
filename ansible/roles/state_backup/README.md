@@ -58,9 +58,25 @@ systemctl disable --now state-backup.timer
 systemctl stop state-backup.service
 ```
 
-Take the archive from the dataset, or an older one from `.zfs/snapshot/`, copy it to
-the host, and extract it as root into an empty directory with mode `0700`. Restore
-into the same or a newer service version. The steps below move the current data to a
+Fetch the archive as root into an empty directory with mode `0700`, and extract it
+there. The host's own transfer key can read the snapshots too:
+
+```bash
+service=netbox
+server=$(cut -d' ' -f1 /etc/state-backup/known_hosts)
+fetch=(sftp -F /dev/null -i /etc/state-backup/id_ed25519 -o IdentitiesOnly=yes
+  -o UserKnownHostsFile=/etc/state-backup/known_hosts -o GlobalKnownHostsFile=/dev/null
+  -o StrictHostKeyChecking=yes)
+"${fetch[@]}" "backup-$service@$server:/backup-$service/$service.tar.gz" .
+# Or an older one; list the names with: echo 'ls -1 /.zfs/snapshot' | "${fetch[@]}" "backup-$service@$server"
+"${fetch[@]}" "backup-$service@$server:/.zfs/snapshot/<name>/backup-$service/$service.tar.gz" .
+```
+
+A rebuilt host has a new key. The playbook in step 6 above also starts the timer, so
+disable the backup again before adding the new key to TrueNAS; until then nothing can
+be uploaded. Alternatively, copy the archive from the dataset on TrueNAS.
+
+Restore into the same or a newer service version. The steps below move the current data to a
 sibling `pre-restore` directory, so that newer files do not mix with the restored
 ones; delete it after checking the result.
 
