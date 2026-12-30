@@ -85,6 +85,15 @@
       "labels": ["dependencies", "renovate", "manual-review"]
     },
     {
+      "description": "Renovate updates the Rex version and commit together, but cannot update the archive checksum; release-checksums CI fails until it is refreshed.",
+      "matchPackageNames": ["superlogical/rex"],
+      "automerge": false,
+      "labels": ["dependencies", "renovate", "manual-review"],
+      "prBodyNotes": [
+        "Update `toolbox_agent_rex_sha256` to the `rex-linux-amd64.tar.gz` checksum listed at https://blob.superlogical.com/api/releases/rex/stable before merging."
+      ]
+    },
+    {
       "description": "The exporter image and its upstream configuration are updated together.",
       "matchPackageNames": ["docker.io/rocm/device-metrics-exporter"],
       "automerge": false,
@@ -190,6 +199,12 @@
     "amdgpu": {
       "defaultRegistryUrlTemplate": "https://repo.radeon.com/amdgpu/",
       "format": "html"
+    },
+    "rex": {
+      "defaultRegistryUrlTemplate": "https://blob.superlogical.com/api/releases/rex/stable",
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": version, \"digest\": commit, \"releaseTimestamp\": createdAt}]}"
+      ]
     }
   },
   "helm-values": {
@@ -245,6 +260,17 @@
       ],
       "depNameTemplate": "herdrdev/herdr",
       "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^ansible/roles/toolbox_agent/defaults/main\\.yaml$/"
+      ],
+      "matchStrings": [
+        "toolbox_agent_rex_version: \"(?<currentValue>[^\"]+)\"\\ntoolbox_agent_rex_commit: \"(?<currentDigest>[a-f0-9]{40})\""
+      ],
+      "depNameTemplate": "superlogical/rex",
+      "datasourceTemplate": "custom.rex"
     },
     {
       "customType": "regex",

@@ -1,8 +1,9 @@
 # toolbox_agent Role
 
-Configures the isolated `agent` account, browser editor, git identity, and
-GitHub App access on `toolbox1`
-([ADR-0091](../../../docs/adr/0091-isolate-toolbox-agent-workloads.md)).
+Configures the isolated `agent` account, browser editor, git identity, GitHub
+App access, and Rex on `toolbox1`
+([ADR-0091](../../../docs/adr/0091-isolate-toolbox-agent-workloads.md),
+[ADR-0101](../../../docs/adr/0101-agent-rex-over-ssh-socket-forwarding.md)).
 
 ## Configuration
 
@@ -22,6 +23,10 @@ remotes. Switch a host checkout that uses SSH with:
 git remote set-url origin https://github.com/<owner>/<repository>.git
 ```
 
+List one dedicated public key per Rex client host in
+`toolbox_agent_rex_public_keys`. The role rejects the iPhone SSH key and admin
+keys there. Each key grants a full `agent` shell.
+
 Verify `toolbox1` sees the `vpngw` address as the SSH source. Override
 `toolbox_agent_ssh_source` only with the verified VPN source address or
 dedicated VPN CIDR if it preserves client IPs.
@@ -37,6 +42,9 @@ ansible-playbook playbooks/services/toolbox_agent.yaml --limit toolbox1
 Publish `vscode-agent.home.butaco.net` through the separate Caddy play and its
 home DNS sync. Use the baseline admin key for Ansible because the toolbox agent
 play converges the admin account's keys and moves iPhone access to `agent`.
+
+Connect Rex clients to `ssh://agent@toolbox1`. The first connection starts the
+server. After a Rex update, a running server keeps the old version until it stops.
 
 ## Herdr updates
 
