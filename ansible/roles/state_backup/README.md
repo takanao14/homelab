@@ -64,14 +64,16 @@ there. The host's own transfer key can read the snapshots too:
 ```bash
 service=netbox
 server=$(cut -d' ' -f1 /etc/state-backup/known_hosts)
-fetch=(sftp -i /etc/state-backup/id_ed25519 -o UserKnownHostsFile=/etc/state-backup/known_hosts)
+fetch=(sftp -F /dev/null -i /etc/state-backup/id_ed25519 -o IdentitiesOnly=yes
+  -o UserKnownHostsFile=/etc/state-backup/known_hosts -o GlobalKnownHostsFile=/dev/null
+  -o StrictHostKeyChecking=yes)
 "${fetch[@]}" "backup-$service@$server:/backup-$service/$service.tar.gz" .
 # Or an older one; list the names with: echo 'ls -1 /.zfs/snapshot' | "${fetch[@]}" "backup-$service@$server"
 "${fetch[@]}" "backup-$service@$server:/.zfs/snapshot/<name>/backup-$service/$service.tar.gz" .
 ```
 
-A rebuilt host has a new key: register it first (step 6 above), or copy the archive
-from the dataset on TrueNAS.
+A rebuilt host has a new key: register it (step 6 above), or copy the archive from the
+dataset on TrueNAS. Step 6 starts the timer, so disable the backup again right after it.
 
 Restore into the same or a newer service version. The steps below move the current data to a
 sibling `pre-restore` directory, so that newer files do not mix with the restored
