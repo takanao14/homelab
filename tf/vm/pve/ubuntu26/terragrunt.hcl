@@ -12,7 +12,6 @@ inputs = {
     "ubuntu26" = merge(include.base.locals.base_vars, {
       cores      = 4
       memory     = 8192
-      on_boot    = true
       bridge     = include.base.locals.common.pve.net10.bridge
       ipv4       = "192.168.10.178/24"
       ipv4gw     = include.base.locals.common.pve.net10.ipv4gw

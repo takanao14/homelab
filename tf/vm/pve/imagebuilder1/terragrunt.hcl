@@ -13,6 +13,7 @@ inputs = {
       cores      = 4
       memory     = 8192
       on_boot    = true
+      startup    = { order = 6 }
       bridge     = include.base.locals.common.pve.net20.bridge
       ipv4       = "192.168.20.25/24"
       ipv4gw     = include.base.locals.common.pve.net20.ipv4gw

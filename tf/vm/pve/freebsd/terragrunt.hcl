@@ -22,7 +22,6 @@ inputs = {
     "freebsd" = merge(include.base.locals.env.vm_defaults, {
       cores            = 2
       memory           = 4096
-      on_boot          = true
       started          = true
       qemu_guest_agent = false
       os_type          = "other"

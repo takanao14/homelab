@@ -108,6 +108,12 @@ tags (`prd` and `sandbox`) select the corresponding guest-start, readiness and
 workload-restore path. Full recovery then waits for the remaining guests in
 reverse shutdown order before restoring the workloads.
 
+**Stagger autostart on `pve` only.** Its guests share an HDD mirror, and starting
+them together saturated it for about 15 minutes; concurrent reboots also left
+services failed. `startup { order, up_delay }` in tf spaces them, and
+`ops-startup.yaml` waits for Proxmox to finish before starting guests itself.
+`truenas` is outside tf, so its order 1 and 120-second delay are set in Proxmox.
+
 **Scope this to running clusters.** `k0s/create_cluster.sh <env> reset` still
 reboots after `k0sctl reset` to clear Cilium, nftables and mount residue before
 bootstrap. At that point no cluster remains to drain or restore, so the reboot
@@ -132,10 +138,9 @@ belongs to the k0s lifecycle. Reboots of serving clusters belong in Ansible.
 - **Drive OS upgrades through k0sctl.** *Not applicable.* k0sctl upgrades k0s,
   not the operating system. Its drain options were copied so both paths
   disrupt the cluster identically.
-- **Add Proxmox `startup { order, up_delay }`.** *Rejected.* Ordering is per
-  hypervisor, but DNS and k0s dependencies span six independent hosts. Ansible
-  can wait across the fleet; per-host staggering alone does not justify shared
-  module changes.
+- **Order the whole fleet with Proxmox `startup { order, up_delay }`.**
+  *Rejected.* Ordering is per hypervisor, but DNS and k0s dependencies span six
+  independent hosts. Ansible can wait across the fleet.
 
 ## Consequences
 

@@ -167,7 +167,8 @@ enabled, a probe Pod on that worker successfully mounts the export. The
 
 Shutdown phase tags are `workloads`, `k8s`, `guests`, and `hypervisors`, in that
 order. Startup uses the same tags to wait for hypervisors, start guests, check
-cluster readiness, and restore workloads.
+cluster readiness, and restore workloads. Guest starts first wait for Proxmox to
+finish its own autostart, which takes about 20 minutes after `pve` boots.
 Both the default startup and `--tags prd` start the prd cluster and selected
 shared guests, wait for managed shared guests over SSH, and restore workloads
 through Argo CD. The default run also waits for all hypervisors before

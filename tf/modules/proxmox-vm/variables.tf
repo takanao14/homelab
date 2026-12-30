@@ -18,6 +18,10 @@ variable "vms" {
     dns_servers      = optional(list(string), [])
     os_type          = optional(string)
     scsi_hardware    = optional(string)
+    startup = optional(object({
+      order    = number
+      up_delay = optional(number)
+    }))
     disks = map(object({
       datastore_id = string
       size         = number
