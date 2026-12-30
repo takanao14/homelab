@@ -185,7 +185,7 @@ follow those links for the changed parts.
 | [0065](0065-agent-mcp-caller-credentials.md) | Connect VM agents to shared read-only MCP servers | Accepted |
 | [0066](0066-hermes-dashboard-through-caddy.md) | Expose Hermes Dashboard through Caddy | Accepted |
 | [0091](0091-isolate-toolbox-agent-workloads.md) | Isolate toolbox1 agent workloads under a dedicated account | Accepted |
-| [0101](0101-agent-rex-over-ssh-socket-forwarding.md) | Run Rex for the toolbox1 agent over SSH Unix socket forwarding | Proposed |
+| [0101](0101-agent-rex-over-ssh-socket-forwarding.md) | Run Rex for the toolbox1 agent over SSH | Accepted |
 
 ### Services
 

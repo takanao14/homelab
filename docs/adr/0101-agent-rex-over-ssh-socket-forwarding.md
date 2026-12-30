@@ -1,9 +1,9 @@
-# ADR-0101: Run Rex for the toolbox1 agent over SSH Unix socket forwarding
+# ADR-0101: Run Rex for the toolbox1 agent over SSH
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Category:** AI agents & MCP
 - **Date:** 2026-12-29
-- **Review trigger:** When adding Rex to the toolbox_agent role on toolbox1
+- **Validated:** 2026-12-31 (Rex for macOS and iOS)
 - **Related:** [ADR-0091](0091-isolate-toolbox-agent-workloads.md),
   [ADR-0100](0100-remote-operator-sops-via-1password-cli-sessions.md)
 
@@ -29,13 +29,9 @@ isolation and relies on existing authentication without custom auth glue.
   `toolbox1` itself does not join the tailnet.
 - Authorize a dedicated public key per Rex client host in the root-owned `agent`
   `authorized_keys`, alongside the iPhone key and distinct from the admin keys.
-  Extend the `toolbox_agent` role, which accepts only the iPhone key today.
-- Before acceptance, test the macOS and iOS clients separately against the
-  current `DisableForwarding yes`, because they use different SSH
-  implementations. Keep it if both connect. Otherwise replace it in the
-  `Match User agent` `sshd` block with `AllowStreamLocalForwarding local` while
-  explicitly keeping `AllowTcpForwarding no`, `AllowAgentForwarding no`,
-  `GatewayPorts no`, and `X11Forwarding no`.
+- Keep `DisableForwarding yes` in the `Match User agent` `sshd` block. The macOS
+  and iOS clients use different SSH implementations, and both connect without
+  forwarding.
 - Keep the `toolbox_agent` nftables egress rules unchanged; loopback and
   private networks remain blocked.
 - Do not forward the operator's SSH agent into `agent` sessions
@@ -54,13 +50,15 @@ isolation and relies on existing authentication without custom auth glue.
 - **Run Rex under the operator account.** *Rejected:* any agent inside the same
   Rex server could inject commands into or capture output from an `op signin`
   shell.
+- **Allow Unix socket forwarding (`AllowStreamLocalForwarding local`).**
+  *Rejected:* neither tested client needs it, and it would permit forwarding to
+  any Unix socket that `agent` can connect to, which nftables does not filter.
 
 ## Consequences
 
 - Remote Rex access uses the existing VPN path and SSH public-key authentication
   plus Unix socket permissions, adding no new network listeners or custom auth
   layer. Each authorized client key grants full `agent` shell access.
+- Clients on the home LAN must also connect through Tailscale, because `sshd`
+  accepts `agent` only from the `vpngw` address.
 - Rex for iOS offers only classical SSH key exchanges.
-- If enabled, `AllowStreamLocalForwarding local` permits forwarding to any Unix
-  socket that `agent` can connect to. Only OS permissions bound this; nftables
-  does not filter Unix socket connections.
