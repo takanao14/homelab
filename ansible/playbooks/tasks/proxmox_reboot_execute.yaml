@@ -43,7 +43,7 @@
   vars:
     dns_query_dnsdist: "{{ proxmox_reboot_surviving_dnsdist }}"
     dns_query_resolvers: "{{ proxmox_reboot_surviving_resolvers }}"
-    dns_query_secondaries: "{{ proxmox_reboot_surviving_secondaries }}"
+    dns_query_authoritative: "{{ proxmox_reboot_surviving_secondaries }}"
     dns_query_retries: 3
   when: proxmox_reboot_checks_dns
 

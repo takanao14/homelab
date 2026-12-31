@@ -5,3 +5,8 @@ vector_journald_units:
   - forgejo
   - state-backup
   - ssh
+
+# Queried on the guest after a reboot of its Proxmox node.
+guest_health_urls:
+  - http://127.0.0.1:3000/api/healthz
+  - https://forgejo.home.butaco.net/api/healthz  # through internal DNS and Caddy

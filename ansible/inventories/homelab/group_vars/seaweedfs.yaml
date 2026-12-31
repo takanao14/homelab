@@ -23,7 +23,7 @@ vector_journald_units:
 # Checked on the guest around a reboot of its Proxmox node.
 guest_health_urls:
   - http://127.0.0.1:8333/healthz
-guest_mountpoints:
-  - /var/lib/seaweedfs
+guest_health_commands:
+  - mountpoint -q /var/lib/seaweedfs
 guest_busy_units:
   - seaweedfs-backup.service

@@ -3,3 +3,10 @@
 vector_journald_units:
   - forgejo-runner
   - ssh
+
+# Checked on the guest around a reboot of its Proxmox node.
+guest_health_commands:
+  - systemctl is-active --quiet forgejo-runner
+# Jobs run in containers, and nothing else does on this host.
+guest_idle_commands:
+  - containers=$(docker ps --quiet) && test -z "$containers"

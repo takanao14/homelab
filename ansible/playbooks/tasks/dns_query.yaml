@@ -35,7 +35,7 @@
       - +tries=2
       - +short
   delegate_to: "{{ dns_query_dnsdist | first }}"
-  loop: "{{ dns_query_dnsdist + dns_query_secondaries }}"
+  loop: "{{ dns_query_dnsdist + dns_query_authoritative }}"
   register: dns_query_internal
   until: answered or not dns_query_required | default(true)
   failed_when: not answered and dns_query_required | default(true)

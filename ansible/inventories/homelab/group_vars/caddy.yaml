@@ -48,3 +48,8 @@ caddy_upstreams:
 vector_journald_units:
   - caddy
   - ssh
+
+# Checked on the guest after a reboot of its Proxmox node. Caddy uses external DNS and
+# cannot resolve its own sites, so forgejo1 checks the proxying.
+guest_health_commands:
+  - systemctl is-active --quiet caddy

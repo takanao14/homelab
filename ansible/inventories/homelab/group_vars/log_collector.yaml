@@ -179,3 +179,7 @@ vector_log_config:
           conditions:
             - type: vrl
               source: '.appname == "sshd" && .message == "session opened" && !exists(.app) && !exists(.level)'
+
+# Vector exits if it cannot bind the syslog ports.
+guest_health_commands:
+  - systemctl is-active --quiet vector
