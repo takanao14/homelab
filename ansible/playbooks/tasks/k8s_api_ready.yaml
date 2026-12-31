@@ -1,0 +1,18 @@
+---
+- name: Query API server readiness
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - "--kubeconfig={{ k8s_kubeconfig | expanduser }}"
+      - --request-timeout=10s
+      - get
+      - --raw=/readyz
+  register: k8s_api_ready
+  until: k8s_api_ready.stdout == 'ok' or not k8s_api_required | default(true)
+  failed_when: k8s_api_ready.stdout != 'ok' and k8s_api_required | default(true)
+  retries: 60
+  delay: 10
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  changed_when: false

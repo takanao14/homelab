@@ -1,0 +1,44 @@
+---
+# Verify a restarted controller before serial maintenance continues.
+- name: Wait for the API
+  ansible.builtin.import_tasks: k8s_api_ready.yaml
+
+- name: Read the node leases kept from before the restart
+  ansible.builtin.command: &node_leases
+    argv:
+      - kubectl
+      - "--kubeconfig={{ k8s_kubeconfig | expanduser }}"
+      - --request-timeout=30s
+      - --namespace=kube-node-lease
+      - get
+      - nodes,leases
+      - -o
+      - jsonpath={range .items[*]}{.kind}/{.metadata.name}/{.spec.renewTime}{"\n"}{end}
+  register: k8s_node_leases_before
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  failed_when: k8s_node_leases_before.rc != 0 or k8s_node_leases_before.stdout_lines | length == 0
+
+# k0s keeps leader election leases of old versions here, so consider only those named after nodes.
+# The stored Ready conditions predate the outage; a renewed lease proves that kubelet is back.
+- name: Wait for every node to renew its lease
+  ansible.builtin.command: *node_leases
+  register: k8s_node_leases
+  until:
+    - k8s_node_leases.rc == 0
+    - nodes | length > 0
+    - nodes | difference(renewed) | length == 0
+  retries: 30
+  delay: 10
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  vars:
+    nodes: "{{ k8s_node_leases.stdout_lines | select('match', 'Node/') | map('split', '/') | map(attribute=1) | list }}"
+    renewed: >-
+      {{ k8s_node_leases.stdout_lines | select('match', 'Lease/') | difference(k8s_node_leases_before.stdout_lines)
+         | map('split', '/') | map(attribute=1) | list }}
+
+- name: Wait for every node to report Ready
+  ansible.builtin.import_tasks: k8s_cluster_wait_ready.yaml

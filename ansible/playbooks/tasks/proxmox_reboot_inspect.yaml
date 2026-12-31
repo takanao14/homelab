@@ -117,6 +117,19 @@
   changed_when: false
   when: startup_prd_guests | length > 0
 
+- name: Query prd API readiness
+  ansible.builtin.import_tasks: k8s_api_ready.yaml
+  vars:
+    k8s_kubeconfig: "{{ hostvars[groups['prd_k8s_controller'][0]].k8s_kubeconfig }}"
+    k8s_api_required: false
+  when: startup_prd_guests | length > 0
+
+- name: Query PDM
+  ansible.builtin.import_tasks: pdm_ready.yaml
+  vars:
+    pdm_hosts: "{{ proxmox_reboot_pdm_guests }}"
+    pdm_required: false
+
 - name: Read ready replicas of prd workloads
   ansible.builtin.import_tasks: k8s_workload_ready_list.yaml
   vars:
@@ -202,6 +215,12 @@
       {% for guest in groups['vpn_gateway'] | intersect(expected_vms) if hostvars[guest].ansible_host == ssh_source %}
       the management connection passes through {{ guest }}, which this reboot stops
       {% endfor %}
+      {% if startup_prd_guests and k8s_api_ready.stdout != 'ok' %}
+      the prd API is not ready
+      {% endif %}
+      {% for query in pdm_ready.results if query.status | default(0) != 200 %}
+      {{ query.item }} does not answer over HTTPS
+      {% endfor %}
       {% if startup_prd_guests and not proxmox_reboot_k8s_listed.stdout_lines %}
       prd returned no nodes
       {% endif %}
@@ -226,8 +245,11 @@
       stage: pending
       boot_id: "{{ proxmox_reboot_boot_id.stdout }}"
       expected_kernel: "{{ reboot_expected_kernel }}"
-      guests: "{{ proxmox_reboot_guests | selectattr('status', 'equalto', 'running') | map(attribute='name') | list }}"
+      # Shutdown order: shared guests first, then the prd guest.
+      guests: "{{ groups['guest_shutdown_order'] | intersect(running) + running | difference(groups['guest_shutdown_order']) }}"
       cordoned: "{{ proxmox_reboot_k8s_listed.stdout_lines | default([]) | select('search', ' true$') | map('split') | map('first') | list }}"
       failed_units: "{{ proxmox_reboot_failed_units.stdout_lines | map('split') | map('first') | list }}"
       storages: "{{ proxmox_reboot_storages.stdout_lines }}"
       workloads: "{{ k8s_workload_ready.stdout_lines | default([]) }}"
+  vars:
+    running: "{{ proxmox_reboot_guests | selectattr('status', 'equalto', 'running') | map(attribute='name') | list }}"

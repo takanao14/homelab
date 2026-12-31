@@ -1,0 +1,15 @@
+---
+# PDM serves a self-signed certificate; Caddy terminates the public one.
+- name: Query the PDM web interface
+  ansible.builtin.uri:
+    url: "https://{{ hostvars[item].ansible_host }}:8443/"
+    validate_certs: false
+  register: pdm_ready
+  until: pdm_ready.status | default(0) == 200 or not pdm_required | default(true)
+  failed_when: pdm_ready.status | default(0) != 200 and pdm_required | default(true)
+  retries: 30
+  delay: 10
+  loop: "{{ pdm_hosts }}"
+  delegate_to: localhost
+  become: false
+  check_mode: false

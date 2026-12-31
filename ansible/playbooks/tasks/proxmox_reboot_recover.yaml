@@ -47,7 +47,7 @@
 - name: Start guests that were running before and did not autostart
   ansible.builtin.import_tasks: proxmox_guests_start.yaml
   vars:
-    startup_guests: "{{ proxmox_reboot_state.guests }}"
+    startup_guests: "{{ proxmox_reboot_state.guests | reverse | list }}"
 
 - name: List guests after the reboot
   ansible.builtin.import_tasks: proxmox_guests_list.yaml
@@ -83,27 +83,39 @@
       {{ proxmox_reboot_failed_after.stdout_lines | map('split') | map('first')
          | difference(proxmox_reboot_state.failed_units) }}
 
-- name: Wait for the worker to accept connections
+- name: Wait for the prd guest to accept connections
   ansible.builtin.wait_for_connection:
     timeout: "{{ host_startup_timeout }}"
-  delegate_to: "{{ proxmox_reboot_worker }}"
+  delegate_to: "{{ proxmox_reboot_k8s_guest }}"
 
 - name: Verify the worker and restore its scheduling state
   ansible.builtin.import_tasks: k8s_node_restore.yaml
   vars:
-    k8s_node_name: "{{ proxmox_reboot_worker }}"
-    k8s_kubeconfig: "{{ hostvars[proxmox_reboot_worker].k8s_kubeconfig }}"
-    k8s_storage_providers: "{{ hostvars[proxmox_reboot_worker].k8s_storage_providers }}"
-    k8s_storage_mountpoint: "{{ hostvars[proxmox_reboot_worker].k8s_storage_mountpoint }}"
-    k8s_nfs_server: "{{ hostvars[proxmox_reboot_worker].k8s_nfs_server }}"
-    k8s_nfs_share: "{{ hostvars[proxmox_reboot_worker].k8s_nfs_share }}"
-    k8s_node_uncordon: "{{ proxmox_reboot_worker not in proxmox_reboot_state.cordoned }}"
+    k8s_node_name: "{{ proxmox_reboot_k8s_guest }}"
+    k8s_kubeconfig: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_kubeconfig }}"
+    k8s_storage_providers: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_storage_providers }}"
+    k8s_storage_mountpoint: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_storage_mountpoint }}"
+    k8s_nfs_server: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_nfs_server }}"
+    k8s_nfs_share: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_nfs_share }}"
+    k8s_node_uncordon: "{{ proxmox_reboot_k8s_guest not in proxmox_reboot_state.cordoned }}"
+  when: proxmox_reboot_is_worker
+
+- name: Verify the API and that every node reports to it
+  ansible.builtin.import_tasks: k8s_controller_restore.yaml
+  vars:
+    k8s_kubeconfig: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_kubeconfig }}"
+  when: not proxmox_reboot_is_worker
 
 # Evicted pods bound to a node that stays cordoned cannot come back.
 - name: Wait for workloads to regain their ready replicas
   ansible.builtin.import_tasks: k8s_workload_ready_list.yaml
   vars:
-    k8s_kubeconfig: "{{ hostvars[proxmox_reboot_worker].k8s_kubeconfig }}"
+    k8s_kubeconfig: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_kubeconfig }}"
     k8s_workload_baseline: "{{ proxmox_reboot_state.workloads }}"
     k8s_workload_retries: 90
-  when: proxmox_reboot_worker not in proxmox_reboot_state.cordoned
+  when: proxmox_reboot_k8s_guest not in proxmox_reboot_state.cordoned
+
+- name: Wait for PDM to answer
+  ansible.builtin.import_tasks: pdm_ready.yaml
+  vars:
+    pdm_hosts: "{{ proxmox_reboot_pdm_guests }}"
