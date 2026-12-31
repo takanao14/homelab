@@ -1,17 +1,25 @@
 ---
 # Restore a drained worker and verify storage before serial maintenance continues.
 
-- name: Wait for node to report Ready
+- name: Read the current boot ID of the node
+  ansible.builtin.command: cat /proc/sys/kernel/random/boot_id
+  register: k8s_node_boot_id
+  delegate_to: "{{ k8s_node_name | default(inventory_hostname) }}"
+  become: false
+  changed_when: false
+
+# Ready can be left over from before a reboot; kubelet reports the boot ID with it.
+- name: Wait for node to report Ready since its current boot
   ansible.builtin.command:
     argv:
       - kubectl
       - "--kubeconfig={{ k8s_kubeconfig | expanduser }}"
       - get
-      - "node/{{ inventory_hostname }}"
+      - "node/{{ k8s_node_name | default(inventory_hostname) }}"
       - -o
-      - jsonpath={.status.conditions[?(@.type=="Ready")].status}
+      - jsonpath={.status.conditions[?(@.type=="Ready")].status} {.status.nodeInfo.bootID}
   register: k8s_node_ready
-  until: k8s_node_ready.stdout == "True"
+  until: k8s_node_ready.stdout == "True " ~ k8s_node_boot_id.stdout
   retries: 30
   delay: 10
   delegate_to: localhost
@@ -25,6 +33,7 @@
       - mountpoint
       - -q
       - "{{ k8s_storage_mountpoint }}"
+  delegate_to: "{{ k8s_node_name | default(inventory_hostname) }}"
   become: false
   changed_when: false
   when: "'openebs' in k8s_storage_providers"
@@ -32,7 +41,7 @@
 - name: Verify the NFS export is mountable from the restored node
   ansible.builtin.import_tasks: k8s_nfs_ready.yaml
   vars:
-    k8s_nfs_probe_node: "{{ inventory_hostname }}"
+    k8s_nfs_probe_node: "{{ k8s_node_name | default(inventory_hostname) }}"
   when: "'nfs' in k8s_storage_providers"
 
 - name: Uncordon node
@@ -41,7 +50,8 @@
       - kubectl
       - "--kubeconfig={{ k8s_kubeconfig | expanduser }}"
       - uncordon
-      - "{{ inventory_hostname }}"
+      - "{{ k8s_node_name | default(inventory_hostname) }}"
   delegate_to: localhost
   become: false
   changed_when: true
+  when: k8s_node_uncordon | default(true)

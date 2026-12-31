@@ -1,0 +1,85 @@
+---
+# The run may have started long before this node's turn.
+- name: Repeat the checks on an untouched node
+  when: proxmox_reboot_state.stage == 'pending'
+  vars:
+    reboot_expected_kernel: "{{ proxmox_reboot_state.expected_kernel }}"
+  block:
+    - name: Inspect the node again
+      ansible.builtin.include_tasks: proxmox_reboot_inspect.yaml
+
+    - name: Fail if the node is no longer safe to reboot
+      ansible.builtin.assert:
+        that: proxmox_reboot_problems | length == 0
+        fail_msg: "{{ proxmox_reboot_problems }}"
+        success_msg: No blocking problems found
+
+- name: Read readiness of the other prd nodes
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - "--kubeconfig={{ hostvars[proxmox_reboot_worker].k8s_kubeconfig | expanduser }}"
+      - --request-timeout=30s
+      - get
+      - nodes
+      - -o
+      - jsonpath={range .items[*]}{.metadata.name}{" "}{.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}
+  register: proxmox_reboot_other_nodes
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  failed_when: >-
+    proxmox_reboot_other_nodes.rc != 0
+    or proxmox_reboot_other_nodes.stdout_lines | length < 2
+    or proxmox_reboot_other_nodes.stdout_lines | reject('match', proxmox_reboot_worker ~ ' ')
+       | reject('search', ' True$') | list | length > 0
+
+# Once stopping has begun the worker may be off, and a drain would wait for its kubelet.
+- name: Drain the worker
+  when: proxmox_reboot_state.stage in ['pending', 'preparing']
+  block:
+    - name: Record that preparation started
+      ansible.builtin.import_tasks: proxmox_reboot_stage.yaml
+      vars:
+        proxmox_reboot_stage: preparing
+
+    - name: Cordon and drain
+      ansible.builtin.import_tasks: k8s_node_drain.yaml
+      vars:
+        k8s_node_name: "{{ proxmox_reboot_worker }}"
+        k8s_kubeconfig: "{{ hostvars[proxmox_reboot_worker].k8s_kubeconfig }}"
+
+- name: Record that guests are stopping
+  ansible.builtin.import_tasks: proxmox_reboot_stage.yaml
+  vars:
+    proxmox_reboot_stage: stopping
+
+- name: Shut down guests and require that none is left running
+  ansible.builtin.import_tasks: proxmox_guests_shutdown.yaml
+  vars:
+    proxmox_guests_to_stop: "{{ proxmox_reboot_state.guests }}"
+
+- name: Record the reboot request
+  ansible.builtin.import_tasks: proxmox_reboot_stage.yaml
+  vars:
+    proxmox_reboot_stage: reboot_requested
+
+- name: Reboot the node
+  become: true
+  ansible.builtin.reboot:
+    reboot_timeout: "{{ host_startup_timeout }}"
+
+- name: Read the boot ID after the reboot
+  ansible.builtin.command: cat /proc/sys/kernel/random/boot_id
+  register: proxmox_reboot_live_boot_id
+  changed_when: false
+
+- name: Require a new boot ID
+  ansible.builtin.assert:
+    that: proxmox_reboot_live_boot_id.stdout != proxmox_reboot_state.boot_id
+    fail_msg: "{{ inventory_hostname }} did not reboot"
+    success_msg: The node rebooted
+
+- name: Record the reboot in this run
+  ansible.builtin.set_fact:
+    proxmox_reboot_rebooted: true

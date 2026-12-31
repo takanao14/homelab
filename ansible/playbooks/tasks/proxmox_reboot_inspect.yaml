@@ -59,6 +59,22 @@
   check_mode: false
   changed_when: false
 
+- name: Read the current boot ID
+  ansible.builtin.command: cat /proc/sys/kernel/random/boot_id
+  register: proxmox_reboot_boot_id
+  check_mode: false
+  changed_when: false
+
+- name: List active storages
+  become: true
+  ansible.builtin.shell:
+    cmd: |
+      set -o pipefail
+      pvesm status | awk '$3 == "active" {print $1}'
+  register: proxmox_reboot_storages
+  check_mode: false
+  changed_when: false
+
 - name: Look for the expected kernel image
   ansible.builtin.stat:
     path: "/boot/vmlinuz-{{ reboot_expected_kernel }}"
@@ -99,6 +115,12 @@
   become: false
   check_mode: false
   changed_when: false
+  when: startup_prd_guests | length > 0
+
+- name: Read ready replicas of prd workloads
+  ansible.builtin.import_tasks: k8s_workload_ready_list.yaml
+  vars:
+    k8s_kubeconfig: "{{ hostvars[groups['prd_k8s_controller'][0]].k8s_kubeconfig }}"
   when: startup_prd_guests | length > 0
 
 # Resolvers accept queries only from the dnsdist hosts, so query from a surviving one.
@@ -197,3 +219,15 @@
       {{ query.item }} does not resolve internal names
       {% endfor %}
       {% endif %}
+
+- name: Record the state to restore after a reboot
+  ansible.builtin.set_fact:
+    proxmox_reboot_state:
+      stage: pending
+      boot_id: "{{ proxmox_reboot_boot_id.stdout }}"
+      expected_kernel: "{{ reboot_expected_kernel }}"
+      guests: "{{ proxmox_reboot_guests | selectattr('status', 'equalto', 'running') | map(attribute='name') | list }}"
+      cordoned: "{{ proxmox_reboot_k8s_listed.stdout_lines | default([]) | select('search', ' true$') | map('split') | map('first') | list }}"
+      failed_units: "{{ proxmox_reboot_failed_units.stdout_lines | map('split') | map('first') | list }}"
+      storages: "{{ proxmox_reboot_storages.stdout_lines }}"
+      workloads: "{{ k8s_workload_ready.stdout_lines | default([]) }}"

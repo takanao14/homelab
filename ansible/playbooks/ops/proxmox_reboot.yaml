@@ -1,40 +1,115 @@
 ---
-# Read-only checks before rolling Proxmox reboots (ADR-0102); nothing here reboots.
-- name: Check Proxmox nodes before a rolling reboot
+# Rolling reboots of named Proxmox nodes (ADR-0102). The default action only checks.
+- name: Check Proxmox nodes and prepare the run record
   hosts: proxmox_reboot_order
   gather_facts: false
   any_errors_fatal: true
   max_fail_percentage: 0
   # A tag selection must not skip the validation below.
   tags: always
-  vars:
+  vars: &reboot_vars
     reboot_action: preflight
     reboot_targets: ""
     reboot_expected_kernel: ""
-    reboot_target_list: "{{ reboot_targets | split(',') }}"
+    reboot_not_pending: false
+    proxmox_reboot_record_dir: "{{ '~/.local/state/homelab/proxmox-reboot' | expanduser }}"
+    # An interrupted run already names its targets.
+    reboot_continues: "{{ reboot_action in ['resume', 'abort'] }}"
+    reboot_target_list: >-
+      {{ query('ansible.builtin.fileglob', proxmox_reboot_record_dir ~ '/*.json')
+         | map('basename') | map('splitext') | map('first') | list
+         if reboot_continues else reboot_targets | split(',') }}
+    proxmox_reboot_worker: "{{ startup_prd_guests | first }}"
     proxmox_reboot_checks_dns: "{{ startup_shared_containers | intersect(groups['dns']) | length > 0 }}"
     proxmox_reboot_surviving_dnsdist: "{{ groups['dnsdist'] | difference(startup_shared_containers) }}"
     proxmox_reboot_surviving_resolvers: "{{ groups['dns_resolver'] | difference(startup_shared_containers) }}"
     proxmox_reboot_surviving_secondaries: "{{ groups['dns_secondary'] | difference(startup_shared_containers) }}"
   tasks:
-    - name: Validate the action and targets
+    - name: Validate the action
       ansible.builtin.assert:
         that:
-          - reboot_action == 'preflight'
+          - reboot_action in ['preflight', 'reboot', 'resume', 'abort']
+          - reboot_action == 'preflight' or not ansible_check_mode
+        fail_msg: >-
+          reboot_action must be preflight, reboot, resume or abort. Only preflight
+          supports check mode.
+        success_msg: The action is valid
+
+    - name: Validate the targets
+      ansible.builtin.assert:
+        that:
           - reboot_targets is string
-          - reboot_targets | length > 0
+          - (reboot_targets | length > 0) != reboot_continues
           - reboot_target_list | difference(groups['proxmox_reboot_order']) | length == 0
           - reboot_target_list | length == reboot_target_list | unique | length
           - reboot_target_list | difference(ansible_play_hosts_all) | length == 0
         fail_msg: >-
           Pass -e reboot_targets=<node>[,<node>] with unique names from
           {{ groups['proxmox_reboot_order'] | join(', ') }}, without a --limit that
-          excludes them. The only supported reboot_action is preflight.
-        success_msg: Action and targets are valid
+          excludes them. For resume and abort omit reboot_targets.
+        success_msg: The targets are valid
 
-    - name: Leave nodes that are not targeted
+    # Recovery checks exist only for nodes whose sole guest is a prd worker.
+    - name: Refuse to reboot unsupported nodes
+      ansible.builtin.assert:
+        that:
+          - startup_shared_vms + startup_shared_containers == []
+          - startup_prd_guests | length == 1
+          - startup_prd_guests | difference(groups['prd_k8s_worker']) | length == 0
+        fail_msg: "Rebooting {{ inventory_hostname }} is not supported; only preflight is"
+        success_msg: The node is supported
+      when:
+        - reboot_action != 'preflight'
+        - inventory_hostname in reboot_target_list
+
+    - name: Look for other runs on this control node
+      ansible.builtin.shell:
+        cmd: |
+          set -o pipefail
+          ps -axww -o pid=,ppid=,command= | awk -v self=$$ '
+            {parent[$1] = $2}
+            # Match the program itself, not a shell that mentions it in its arguments.
+            ($3 ~ /ansible-playbook$/ || $4 ~ /ansible-playbook$/) && /proxmox_reboot\.yaml/ {run[$1] = 1}
+            function top(pid, found) {
+              found = 0
+              while (pid > 1 && pid in parent) {
+                if (pid in run) found = pid
+                pid = parent[pid]
+              }
+              return found
+            }
+            END {
+              mine = top(self)
+              for (pid in run) if (top(pid) != mine) busy = 1
+              print (busy ? "busy" : "free")
+            }'
+      register: proxmox_reboot_other_runs
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      failed_when: proxmox_reboot_other_runs.stdout != 'free'
+      when:
+        - reboot_action != 'preflight'
+        - inventory_hostname == groups['proxmox_reboot_order'] | intersect(ansible_play_hosts_all) | first
+
+    - name: Require a run record only when continuing
+      ansible.builtin.assert:
+        that: (proxmox_reboot_record_dir is directory) == reboot_continues
+        fail_msg: >-
+          {{ 'There is no interrupted run to continue.' if reboot_continues else
+             'An interrupted run exists. Use -e reboot_action=resume to finish it or
+             -e reboot_action=abort to restore its nodes without further reboots.' }}
+        success_msg: The run record matches the action
+      when: reboot_action != 'preflight'
+
+    # The list shrinks as nodes finish, so keep the targets this run started with.
+    - name: Fix the targets of this run
+      ansible.builtin.set_fact:
+        proxmox_reboot_selected: "{{ reboot_action != 'preflight' and inventory_hostname in reboot_target_list }}"
+
+    - name: Leave nodes that need no checks now
       ansible.builtin.meta: end_host
-      when: inventory_hostname not in reboot_target_list
+      when: reboot_continues or inventory_hostname not in reboot_target_list
 
     - name: Inspect the node
       ansible.builtin.import_tasks: ../tasks/proxmox_reboot_inspect.yaml
@@ -55,3 +130,54 @@
         that: proxmox_reboot_problems | length == 0
         fail_msg: "{{ proxmox_reboot_problems }}"
         success_msg: No blocking problems found
+
+    - name: Create the run record
+      ansible.builtin.import_tasks: ../tasks/proxmox_reboot_record_create.yaml
+      when: reboot_action == 'reboot'
+
+- name: Reboot the selected nodes one at a time
+  hosts: proxmox_reboot_order
+  serial: 1
+  order: inventory
+  gather_facts: false
+  any_errors_fatal: true
+  max_fail_percentage: 0
+  tags: always
+  vars: *reboot_vars
+  tasks:
+    - name: Leave nodes that are not selected
+      ansible.builtin.meta: end_host
+      when: not proxmox_reboot_selected | default(false)
+
+    - name: Process the node
+      block:
+        - name: Reboot, continue or undo
+          ansible.builtin.include_tasks: ../tasks/proxmox_reboot_node.yaml
+      rescue:
+        - name: Report where the run stopped
+          ansible.builtin.fail:
+            msg: >-
+              {{ inventory_hostname }} stopped at stage
+              {{ proxmox_reboot_state.stage | default('unknown') }} in task
+              "{{ ansible_failed_task.name }}". Later nodes were not touched. Fix the
+              cause, then use -e reboot_action=resume, or -e reboot_action=abort to
+              restore the node without rebooting it.
+
+- name: Close the run record
+  hosts: proxmox_reboot_order
+  gather_facts: false
+  tags: always
+  vars: *reboot_vars
+  tasks:
+    # rmdir keeps a record that still lists nodes.
+    - name: Remove the empty record directory
+      ansible.builtin.command:
+        argv:
+          - rmdir
+          - "{{ proxmox_reboot_record_dir }}"
+      delegate_to: localhost
+      become: false
+      changed_when: true
+      when:
+        - reboot_action != 'preflight'
+        - inventory_hostname == ansible_play_hosts_all | first
