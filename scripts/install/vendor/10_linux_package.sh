@@ -130,22 +130,24 @@ update_package_cache() {
     esac
 }
 
-refresh_hashicorp_apt_key_if_configured() {
+refresh_apt_key_if_configured() {
+    local name="$1" repo_host="$2" key_url="$3" keyring_path="$4"
     [[ "$OS_ID" == "ubuntu" || "$OS_ID" == "debian" ]] || return 0
 
-    local source_file
+    local source_file tmp_dir
     for source_file in \
         /etc/apt/sources.list \
         /etc/apt/sources.list.d/*.list \
         /etc/apt/sources.list.d/*.sources; do
         [[ -r "$source_file" ]] || continue
-        grep -qF 'apt.releases.hashicorp.com' "$source_file" || continue
+        grep -qF "$repo_host" "$source_file" || continue
 
-        log_info "Refreshing HashiCorp APT signing key..."
-        curl -fsSL https://apt.releases.hashicorp.com/gpg \
-            | gpg --dearmor \
-            | sudo tee /usr/share/keyrings/hashicorp-archive-keyring.gpg > /dev/null
-        sudo chmod 644 /usr/share/keyrings/hashicorp-archive-keyring.gpg
+        log_info "Refreshing ${name} APT signing key..."
+        # Replace the keyring only after the download and conversion succeed.
+        make_tmp_dir tmp_dir
+        curl -fsSL "$key_url" -o "${tmp_dir}/key.asc"
+        gpg --dearmor -o "${tmp_dir}/keyring.gpg" "${tmp_dir}/key.asc"
+        sudo install -m 644 "${tmp_dir}/keyring.gpg" "$keyring_path"
         return 0
     done
 }
@@ -431,8 +433,13 @@ main() {
         exit 1
     fi
 
-    # Repair a rotated key before any apt operation uses an existing repo.
-    refresh_hashicorp_apt_key_if_configured
+    # Repair a rotated or expired key before any apt operation uses an existing repo.
+    refresh_apt_key_if_configured "HashiCorp" "apt.releases.hashicorp.com" \
+        "https://apt.releases.hashicorp.com/gpg" \
+        "/usr/share/keyrings/hashicorp-archive-keyring.gpg"
+    refresh_apt_key_if_configured "Kubernetes" "pkgs.k8s.io" \
+        "https://pkgs.k8s.io/core:/stable:/v${KUBECTL_VERSION}/deb/Release.key" \
+        "/etc/apt/keyrings/kubernetes-apt-keyring.gpg"
     install_base_dependencies
 
     if ! command -v terraform >/dev/null 2>&1 || \
