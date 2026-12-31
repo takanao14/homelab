@@ -1,9 +1,9 @@
 # ADR-0102: Reboot Proxmox nodes one at a time with a local run record
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Category:** Configuration & operations
 - **Date:** 2026-12-31
-- **Review trigger:** After the first real reboot of node1
+- **Validated:** 2026-12-31, real reboots of node1 and node5
 - **Related:** [ADR-0032](0032-reboot-and-planned-shutdown-orchestration.md),
   [ADR-0036](0036-planned-shutdown-restores-via-argocd-selfheal.md),
   [ADR-0086](0086-manage-vpn-gateway-host-baseline.md)
