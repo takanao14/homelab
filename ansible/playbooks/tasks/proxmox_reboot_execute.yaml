@@ -34,10 +34,21 @@
     or proxmox_reboot_other_nodes.stdout_lines | reject('match', proxmox_reboot_k8s_guest ~ ' ')
        | reject('search', ' True$') | list | length > 0
   # The API may already be down once a controller has begun stopping.
-  when: proxmox_reboot_is_worker or proxmox_reboot_state.stage in ['pending', 'preparing']
+  when: >-
+    proxmox_reboot_is_worker
+    or (proxmox_reboot_is_controller and proxmox_reboot_state.stage in ['pending', 'preparing'])
+
+- name: Require the DNS servers that stay up to answer
+  ansible.builtin.import_tasks: dns_query.yaml
+  vars:
+    dns_query_dnsdist: "{{ proxmox_reboot_surviving_dnsdist }}"
+    dns_query_resolvers: "{{ proxmox_reboot_surviving_resolvers }}"
+    dns_query_secondaries: "{{ proxmox_reboot_surviving_secondaries }}"
+    dns_query_retries: 3
+  when: proxmox_reboot_checks_dns
 
 # Once stopping has begun the worker may be off, and a drain would wait for its kubelet.
-- name: Prepare the prd guest
+- name: Prepare the guests
   when: proxmox_reboot_state.stage in ['pending', 'preparing']
   block:
     - name: Record that preparation started
@@ -61,6 +72,7 @@
   ansible.builtin.import_tasks: proxmox_guests_shutdown.yaml
   vars:
     proxmox_guests_to_stop: "{{ proxmox_reboot_state.guests }}"
+    proxmox_guests_ordered: true
 
 - name: Record the reboot request
   ansible.builtin.import_tasks: proxmox_reboot_stage.yaml

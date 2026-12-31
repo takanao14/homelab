@@ -124,11 +124,33 @@
     k8s_api_required: false
   when: startup_prd_guests | length > 0
 
-- name: Query PDM
-  ansible.builtin.import_tasks: pdm_ready.yaml
+- name: Query the health of shared guests
+  ansible.builtin.import_tasks: guest_health.yaml
   vars:
-    pdm_hosts: "{{ proxmox_reboot_pdm_guests }}"
-    pdm_required: false
+    guest_health_hosts: "{{ proxmox_reboot_health_guests }}"
+    guest_health_required: false
+
+- name: Look for guest jobs that a reboot would interrupt
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - show
+      - --property=ActiveState
+      - --value
+      - "{{ item.1 }}"
+  register: proxmox_reboot_guest_jobs
+  # Loop over names and units only; whole hostvars would put secrets in the results.
+  loop: "{{ dict(job_hosts | zip(job_hosts | map('extract', hostvars, 'guest_busy_units'))) | dict2items | subelements('value') }}"
+  loop_control:
+    label: "{{ item.0.key }} {{ item.1 }}"
+  delegate_to: "{{ item.0.key }}"
+  become: false
+  check_mode: false
+  changed_when: false
+  vars:
+    job_hosts: >-
+      {{ proxmox_reboot_shared_guests | map('extract', hostvars) | selectattr('guest_busy_units', 'defined')
+         | map(attribute='inventory_hostname') | list }}
 
 - name: Read ready replicas of prd workloads
   ansible.builtin.import_tasks: k8s_workload_ready_list.yaml
@@ -136,43 +158,13 @@
     k8s_kubeconfig: "{{ hostvars[groups['prd_k8s_controller'][0]].k8s_kubeconfig }}"
   when: startup_prd_guests | length > 0
 
-# Resolvers accept queries only from the dnsdist hosts, so query from a surviving one.
-- name: Query external DNS on the servers that stay up
-  ansible.builtin.command:
-    argv:
-      - dig
-      - "@{{ hostvars[item].ansible_host }}"
-      - dnssec.works
-      - A
-      - +time=3
-      - +tries=2
-      - +noall
-      - +comments
-      - +answer
-  delegate_to: "{{ proxmox_reboot_surviving_dnsdist | first }}"
-  loop: "{{ proxmox_reboot_surviving_dnsdist + proxmox_reboot_surviving_resolvers }}"
-  register: proxmox_reboot_dns_external
-  check_mode: false
-  changed_when: false
-  failed_when: false
-  when: proxmox_reboot_checks_dns
-
-- name: Query internal DNS on the servers that stay up
-  ansible.builtin.command:
-    argv:
-      - dig
-      - "@{{ hostvars[item].ansible_host }}"
-      - ns1.home.butaco.net
-      - A
-      - +time=3
-      - +tries=2
-      - +short
-  delegate_to: "{{ proxmox_reboot_surviving_dnsdist | first }}"
-  loop: "{{ proxmox_reboot_surviving_dnsdist + proxmox_reboot_surviving_secondaries }}"
-  register: proxmox_reboot_dns_internal
-  check_mode: false
-  changed_when: false
-  failed_when: false
+- name: Query the DNS servers that stay up
+  ansible.builtin.import_tasks: dns_query.yaml
+  vars:
+    dns_query_dnsdist: "{{ proxmox_reboot_surviving_dnsdist }}"
+    dns_query_resolvers: "{{ proxmox_reboot_surviving_resolvers }}"
+    dns_query_secondaries: "{{ proxmox_reboot_surviving_secondaries }}"
+    dns_query_required: false
   when: proxmox_reboot_checks_dns
 
 - name: Collect blocking problems
@@ -218,8 +210,14 @@
       {% if startup_prd_guests and k8s_api_ready.stdout != 'ok' %}
       the prd API is not ready
       {% endif %}
-      {% for query in pdm_ready.results if query.status | default(0) != 200 %}
-      {{ query.item }} does not answer over HTTPS
+      {% for query in guest_health.results if query.status | default(0) != 200 %}
+      {{ query.item.0.key }} does not answer on {{ query.item.1 }}
+      {% endfor %}
+      {% for mount in guest_mounts.results if mount.rc != 0 %}
+      {{ mount.item.1 }} is not mounted on {{ mount.item.0.key }}
+      {% endfor %}
+      {% for job in proxmox_reboot_guest_jobs.results if job.stdout not in ['inactive', 'failed'] %}
+      {{ job.item.1 }} is {{ job.stdout }} on {{ job.item.0.key }}
       {% endfor %}
       {% if startup_prd_guests and not proxmox_reboot_k8s_listed.stdout_lines %}
       prd returned no nodes
@@ -231,10 +229,10 @@
       {% if not (proxmox_reboot_surviving_resolvers and proxmox_reboot_surviving_secondaries) %}
       no DNS resolver or authoritative server stays up
       {% endif %}
-      {% for query in proxmox_reboot_dns_external.results if 'status: NOERROR' not in query.stdout or 'ANSWER: 0' in query.stdout %}
+      {% for query in dns_query_external.results if 'status: NOERROR' not in query.stdout or 'ANSWER: 0' in query.stdout %}
       {{ query.item }} does not resolve external names
       {% endfor %}
-      {% for query in proxmox_reboot_dns_internal.results if hostvars['ns1'].ansible_host not in query.stdout_lines %}
+      {% for query in dns_query_internal.results if hostvars['ns1'].ansible_host not in query.stdout_lines %}
       {{ query.item }} does not resolve internal names
       {% endfor %}
       {% endif %}
@@ -245,8 +243,10 @@
       stage: pending
       boot_id: "{{ proxmox_reboot_boot_id.stdout }}"
       expected_kernel: "{{ reboot_expected_kernel }}"
-      # Shutdown order: shared guests first, then the prd guest.
-      guests: "{{ groups['guest_shutdown_order'] | intersect(running) + running | difference(groups['guest_shutdown_order']) }}"
+      # Shutdown order: shared guests first, then the prd guest. Set filters would lose the order.
+      guests: >-
+        {{ groups['guest_shutdown_order'] | select('in', running) | list
+           + running | reject('in', groups['guest_shutdown_order']) | list }}
       cordoned: "{{ proxmox_reboot_k8s_listed.stdout_lines | default([]) | select('search', ' true$') | map('split') | map('first') | list }}"
       failed_units: "{{ proxmox_reboot_failed_units.stdout_lines | map('split') | map('first') | list }}"
       storages: "{{ proxmox_reboot_storages.stdout_lines }}"

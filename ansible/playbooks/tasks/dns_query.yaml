@@ -1,0 +1,47 @@
+---
+# Resolvers accept queries only from the dnsdist hosts, so query from one of them.
+- name: Query external names
+  ansible.builtin.command:
+    argv:
+      - dig
+      - "@{{ hostvars[item].ansible_host }}"
+      - dnssec.works
+      - A
+      - +time=3
+      - +tries=2
+      - +noall
+      - +comments
+      - +answer
+  delegate_to: "{{ dns_query_dnsdist | first }}"
+  loop: "{{ dns_query_dnsdist + dns_query_resolvers }}"
+  register: dns_query_external
+  until: answered or not dns_query_required | default(true)
+  failed_when: not answered and dns_query_required | default(true)
+  retries: "{{ dns_query_retries | default(30) }}"
+  delay: 10
+  check_mode: false
+  changed_when: false
+  vars:
+    answered: "{{ 'status: NOERROR' in dns_query_external.stdout and 'ANSWER: 0' not in dns_query_external.stdout }}"
+
+- name: Query internal names
+  ansible.builtin.command:
+    argv:
+      - dig
+      - "@{{ hostvars[item].ansible_host }}"
+      - ns1.home.butaco.net
+      - A
+      - +time=3
+      - +tries=2
+      - +short
+  delegate_to: "{{ dns_query_dnsdist | first }}"
+  loop: "{{ dns_query_dnsdist + dns_query_secondaries }}"
+  register: dns_query_internal
+  until: answered or not dns_query_required | default(true)
+  failed_when: not answered and dns_query_required | default(true)
+  retries: "{{ dns_query_retries | default(30) }}"
+  delay: 10
+  check_mode: false
+  changed_when: false
+  vars:
+    answered: "{{ hostvars['ns1'].ansible_host in dns_query_internal.stdout_lines }}"

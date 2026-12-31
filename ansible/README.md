@@ -184,15 +184,18 @@ phases do not stop; `--tags preflight` runs only this read-only check.
 
 `proxmox_reboot.yaml` checks the named Proxmox nodes and reports what a reboot
 would stop. With `-e reboot_action=reboot` it then reboots and restores them one
-at a time, draining k0s workers first. Only node1, node5 and node4 are supported,
-and `pve` is always rejected. Rebooting node4 takes the prd API down. Pass `-e reboot_expected_kernel=<version>` to require that kernel
-before and after the reboot.
+at a time, draining k0s workers first. Every shared guest needs
+`guest_health_urls` in the inventory unless it is a DNS server, so node2 is not
+supported yet; `pve` is always rejected. Rebooting node4 takes the prd API down,
+and node3 the identity provider, NetBox and SeaweedFS. Pass
+`-e reboot_expected_kernel=<version>` to require that kernel before and after
+the reboot.
 
 An interrupted run leaves its record in `~/.local/state/homelab/proxmox-reboot`
 and blocks new runs from that control node. Use `reboot_action=resume` to
 continue it, or `reboot_action=abort` to restore its nodes without further
 reboots; both take their targets from the record. If a node does not come back,
-recover it by hand (AMT on node1 and node4, on site for node5), then resume.
+recover it by hand (on site for node5, AMT otherwise), then resume.
 
 ```bash
 # Upgrade OS packages, or resume one phase.
