@@ -18,7 +18,7 @@
   ansible.builtin.command:
     argv:
       - kubectl
-      - "--kubeconfig={{ hostvars[proxmox_reboot_worker].k8s_kubeconfig | expanduser }}"
+      - "--kubeconfig={{ hostvars[proxmox_reboot_k8s_guest].k8s_kubeconfig | expanduser }}"
       - --request-timeout=30s
       - get
       - nodes
@@ -31,11 +31,13 @@
   failed_when: >-
     proxmox_reboot_other_nodes.rc != 0
     or proxmox_reboot_other_nodes.stdout_lines | length < 2
-    or proxmox_reboot_other_nodes.stdout_lines | reject('match', proxmox_reboot_worker ~ ' ')
+    or proxmox_reboot_other_nodes.stdout_lines | reject('match', proxmox_reboot_k8s_guest ~ ' ')
        | reject('search', ' True$') | list | length > 0
+  # The API may already be down once a controller has begun stopping.
+  when: proxmox_reboot_is_worker or proxmox_reboot_state.stage in ['pending', 'preparing']
 
 # Once stopping has begun the worker may be off, and a drain would wait for its kubelet.
-- name: Drain the worker
+- name: Prepare the prd guest
   when: proxmox_reboot_state.stage in ['pending', 'preparing']
   block:
     - name: Record that preparation started
@@ -46,8 +48,9 @@
     - name: Cordon and drain
       ansible.builtin.import_tasks: k8s_node_drain.yaml
       vars:
-        k8s_node_name: "{{ proxmox_reboot_worker }}"
-        k8s_kubeconfig: "{{ hostvars[proxmox_reboot_worker].k8s_kubeconfig }}"
+        k8s_node_name: "{{ proxmox_reboot_k8s_guest }}"
+        k8s_kubeconfig: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_kubeconfig }}"
+      when: proxmox_reboot_is_worker
 
 - name: Record that guests are stopping
   ansible.builtin.import_tasks: proxmox_reboot_stage.yaml
