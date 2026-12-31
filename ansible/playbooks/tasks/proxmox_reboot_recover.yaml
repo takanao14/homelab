@@ -44,10 +44,18 @@
   delay: 10
   changed_when: false
 
-- name: Start guests that were running before and did not autostart
+# DNS runs in containers, so start those first; both lists reverse the shutdown order.
+- name: Start containers that were running before and did not autostart
   ansible.builtin.import_tasks: proxmox_guests_start.yaml
   vars:
-    startup_guests: "{{ proxmox_reboot_state.guests | reverse | list }}"
+    startup_guests: "{{ proxmox_reboot_state.guests | reverse | select('in', startup_shared_containers) | list }}"
+    startup_guest_manager: pct
+    startup_guest_name_column: 0
+
+- name: Start VMs that were running before and did not autostart
+  ansible.builtin.import_tasks: proxmox_guests_start.yaml
+  vars:
+    startup_guests: "{{ proxmox_reboot_state.guests | reverse | reject('in', startup_shared_containers) | list }}"
 
 - name: List guests after the reboot
   ansible.builtin.import_tasks: proxmox_guests_list.yaml
@@ -83,10 +91,24 @@
       {{ proxmox_reboot_failed_after.stdout_lines | map('split') | map('first')
          | difference(proxmox_reboot_state.failed_units) }}
 
-- name: Wait for the prd guest to accept connections
+- name: Wait for the guests to accept connections
   ansible.builtin.wait_for_connection:
     timeout: "{{ host_startup_timeout }}"
-  delegate_to: "{{ proxmox_reboot_k8s_guest }}"
+  loop: "{{ proxmox_reboot_state.guests | reverse | list }}"
+  delegate_to: "{{ item }}"
+
+- name: Wait for the restarted DNS servers to answer
+  ansible.builtin.import_tasks: dns_query.yaml
+  vars:
+    dns_query_dnsdist: "{{ groups['dnsdist'] | intersect(startup_shared_containers) }}"
+    dns_query_resolvers: "{{ groups['dns_resolver'] | intersect(startup_shared_containers) }}"
+    dns_query_secondaries: "{{ groups['dns_secondary'] | intersect(startup_shared_containers) }}"
+  when: proxmox_reboot_checks_dns
+
+- name: Wait for the shared guests to become healthy
+  ansible.builtin.import_tasks: guest_health.yaml
+  vars:
+    guest_health_hosts: "{{ proxmox_reboot_health_guests }}"
 
 - name: Verify the worker and restore its scheduling state
   ansible.builtin.import_tasks: k8s_node_restore.yaml
@@ -104,7 +126,7 @@
   ansible.builtin.import_tasks: k8s_controller_restore.yaml
   vars:
     k8s_kubeconfig: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_kubeconfig }}"
-  when: not proxmox_reboot_is_worker
+  when: proxmox_reboot_is_controller
 
 # Evicted pods bound to a node that stays cordoned cannot come back.
 - name: Wait for workloads to regain their ready replicas
@@ -113,9 +135,6 @@
     k8s_kubeconfig: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_kubeconfig }}"
     k8s_workload_baseline: "{{ proxmox_reboot_state.workloads }}"
     k8s_workload_retries: 90
-  when: proxmox_reboot_k8s_guest not in proxmox_reboot_state.cordoned
-
-- name: Wait for PDM to answer
-  ansible.builtin.import_tasks: pdm_ready.yaml
-  vars:
-    pdm_hosts: "{{ proxmox_reboot_pdm_guests }}"
+  when:
+    - startup_prd_guests | length > 0
+    - proxmox_reboot_k8s_guest not in proxmox_reboot_state.cordoned

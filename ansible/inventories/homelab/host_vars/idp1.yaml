@@ -4,3 +4,8 @@ vector_journald_units:
   - lldap
   - authelia
   - ssh
+
+# LLDAP and Authelia, queried on the guest after a reboot of its Proxmox node.
+guest_health_urls:
+  - http://127.0.0.1:17170/
+  - http://127.0.0.1:9091/api/health

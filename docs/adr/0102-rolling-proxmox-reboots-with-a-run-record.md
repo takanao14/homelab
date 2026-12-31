@@ -3,8 +3,8 @@
 - **Status:** Accepted
 - **Category:** Configuration & operations
 - **Date:** 2026-12-31
-- **Validated:** 2026-12-31, real reboots of node1, node5 and node4, the last
-  one finished with `resume`
+- **Validated:** 2026-12-31, real reboots of node1, node5, node4 (finished with
+  `resume`) and node3
 - **Related:** [ADR-0032](0032-reboot-and-planned-shutdown-orchestration.md),
   [ADR-0036](0036-planned-shutdown-restores-via-argocd-selfheal.md),
   [ADR-0086](0086-manage-vpn-gateway-host-baseline.md)

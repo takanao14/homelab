@@ -1,21 +1,28 @@
 ---
-- name: Shut down guests via ACPI
+- name: Shut down guests cleanly
   become: true
   ansible.builtin.shell:
     cmd: |
       set -o pipefail
+      manager=qm
       vmid=$(qm list | awk -v n="{{ item }}" '$2 == n {print $1}') || exit 1
+      if [ -z "$vmid" ]; then
+        manager=pct
+        vmid=$(pct list | awk -v n="{{ item }}" '$NF == n {print $1}') || exit 1
+      fi
       if [ -z "$vmid" ]; then
         echo absent
         exit 0
       fi
-      status=$(qm status "$vmid") || exit 1
+      status=$("$manager" status "$vmid") || exit 1
       case "$status" in
         "status: stopped") echo already-stopped ;;
-        "status: running") qm shutdown "$vmid" --timeout {{ shutdown_unmanaged_timeout }} >/dev/null && echo stopped ;;
+        "status: running") "$manager" shutdown "$vmid" --timeout {{ shutdown_unmanaged_timeout }} >/dev/null && echo stopped ;;
         *) echo "unexpected status of {{ item }} (VMID $vmid): $status" >&2; exit 1 ;;
       esac
   loop: "{{ proxmox_guests_to_stop }}"
+  loop_control:
+    break_when: proxmox_guests_ordered | default(false) and proxmox_guests_shutdown is failed
   register: proxmox_guests_shutdown
   changed_when: proxmox_guests_shutdown.stdout == "stopped"
 

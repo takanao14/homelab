@@ -3,3 +3,7 @@ vector_journald_units:
   - proxmox-datacenter-api
   - proxmox-datacenter-privileged-api
   - ssh
+
+# Queried on the guest after a reboot of its Proxmox node.
+guest_health_urls:
+  - https://127.0.0.1:8443/

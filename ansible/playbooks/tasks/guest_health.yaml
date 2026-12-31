@@ -1,0 +1,40 @@
+---
+- name: Query guest health endpoints
+  ansible.builtin.uri:
+    url: "{{ item.1 }}"
+    # Guests serve self-signed certificates; Caddy terminates the public ones.
+    validate_certs: false
+  register: guest_health
+  until: guest_health.status | default(0) == 200 or not guest_health_required | default(true)
+  failed_when: guest_health.status | default(0) != 200 and guest_health_required | default(true)
+  # NetBox can take several minutes to start.
+  retries: 90
+  delay: 10
+  loop: >-
+    {{ dict(guest_health_hosts | zip(guest_health_hosts | map('extract', hostvars, 'guest_health_urls')))
+       | dict2items | subelements('value') }}
+  loop_control:
+    label: "{{ item.0.key }} {{ item.1 }}"
+  delegate_to: "{{ item.0.key }}"
+  become: false
+  check_mode: false
+
+- name: Check guest data mounts
+  ansible.builtin.command:
+    argv:
+      - mountpoint
+      - -q
+      - "{{ item.1 }}"
+  register: guest_mounts
+  failed_when: guest_mounts.rc != 0 and guest_health_required | default(true)
+  loop: "{{ dict(mount_hosts | zip(mount_hosts | map('extract', hostvars, 'guest_mountpoints'))) | dict2items | subelements('value') }}"
+  loop_control:
+    label: "{{ item.0.key }} {{ item.1 }}"
+  delegate_to: "{{ item.0.key }}"
+  become: false
+  check_mode: false
+  changed_when: false
+  vars:
+    mount_hosts: >-
+      {{ guest_health_hosts | map('extract', hostvars) | selectattr('guest_mountpoints', 'defined')
+         | map(attribute='inventory_hostname') | list }}
