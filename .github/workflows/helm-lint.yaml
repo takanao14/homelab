@@ -31,7 +31,7 @@ jobs:
       - name: Install Helmfile and promtool
         env:
           # renovate: datasource=github-releases depName=helmfile/helmfile
-          HELMFILE_VERSION: "1.9.0"
+          HELMFILE_VERSION: "1.10.0"
           # renovate: datasource=github-releases depName=prometheus/prometheus
           PROMETHEUS_VERSION: "3.17.0"
         run: |
