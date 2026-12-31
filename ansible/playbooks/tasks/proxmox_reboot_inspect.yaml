@@ -152,6 +152,23 @@
       {{ proxmox_reboot_shared_guests | map('extract', hostvars) | selectattr('guest_busy_units', 'defined')
          | map(attribute='inventory_hostname') | list }}
 
+- name: Run guest idle commands  # noqa command-instead-of-shell
+  become: true
+  ansible.builtin.shell:
+    cmd: "{{ item.1 }}"
+  register: proxmox_reboot_guest_idle
+  loop: "{{ dict(idle_hosts | zip(idle_hosts | map('extract', hostvars, 'guest_idle_commands'))) | dict2items | subelements('value') }}"
+  loop_control:
+    label: "{{ item.0.key }} {{ item.1 }}"
+  delegate_to: "{{ item.0.key }}"
+  check_mode: false
+  changed_when: false
+  failed_when: false
+  vars:
+    idle_hosts: >-
+      {{ proxmox_reboot_shared_guests | map('extract', hostvars) | selectattr('guest_idle_commands', 'defined')
+         | map(attribute='inventory_hostname') | list }}
+
 - name: Read ready replicas of prd workloads
   ansible.builtin.import_tasks: k8s_workload_ready_list.yaml
   vars:
@@ -163,7 +180,7 @@
   vars:
     dns_query_dnsdist: "{{ proxmox_reboot_surviving_dnsdist }}"
     dns_query_resolvers: "{{ proxmox_reboot_surviving_resolvers }}"
-    dns_query_secondaries: "{{ proxmox_reboot_surviving_secondaries }}"
+    dns_query_authoritative: "{{ proxmox_reboot_surviving_secondaries }}"
     dns_query_required: false
   when: proxmox_reboot_checks_dns
 
@@ -204,7 +221,10 @@
       {% if reboot_expected_kernel and not proxmox_reboot_kernel_image.stat.exists %}
       expected kernel {{ reboot_expected_kernel }} is not installed
       {% endif %}
-      {% for guest in groups['vpn_gateway'] | intersect(expected_vms) if hostvars[guest].ansible_host == ssh_source %}
+      {# Tailscale clients appear with the gateway address or, without SNAT, with their 100.64.0.0/10 one. #}
+      {% for guest in groups['vpn_gateway'] | intersect(expected_vms)
+         if hostvars[guest].ansible_host == ssh_source
+         or ssh_source is match('100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.') %}
       the management connection passes through {{ guest }}, which this reboot stops
       {% endfor %}
       {% if startup_prd_guests and k8s_api_ready.stdout != 'ok' %}
@@ -213,8 +233,11 @@
       {% for query in guest_health.results if query.status | default(0) != 200 %}
       {{ query.item.0.key }} does not answer on {{ query.item.1 }}
       {% endfor %}
-      {% for mount in guest_mounts.results if mount.rc != 0 %}
-      {{ mount.item.1 }} is not mounted on {{ mount.item.0.key }}
+      {% for check in guest_health_command.results if check.rc != 0 %}
+      {{ check.item.0.key }} fails the check "{{ check.item.1 }}"
+      {% endfor %}
+      {% for check in proxmox_reboot_guest_idle.results if check.rc != 0 %}
+      {{ check.item.0.key }} is busy or cannot be checked with "{{ check.item.1 }}"
       {% endfor %}
       {% for job in proxmox_reboot_guest_jobs.results if job.stdout not in ['inactive', 'failed'] %}
       {{ job.item.1 }} is {{ job.stdout }} on {{ job.item.0.key }}

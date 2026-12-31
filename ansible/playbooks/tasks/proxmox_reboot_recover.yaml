@@ -102,7 +102,7 @@
   vars:
     dns_query_dnsdist: "{{ groups['dnsdist'] | intersect(startup_shared_containers) }}"
     dns_query_resolvers: "{{ groups['dns_resolver'] | intersect(startup_shared_containers) }}"
-    dns_query_secondaries: "{{ groups['dns_secondary'] | intersect(startup_shared_containers) }}"
+    dns_query_authoritative: "{{ groups['dns_auth'] | intersect(startup_shared_containers) }}"
   when: proxmox_reboot_checks_dns
 
 - name: Wait for the shared guests to become healthy

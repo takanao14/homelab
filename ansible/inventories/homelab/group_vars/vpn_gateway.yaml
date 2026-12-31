@@ -3,3 +3,8 @@
 vector_journald_units:
   - ssh
   - prometheus-node-exporter
+
+# Checked on the guest after a reboot of its Proxmox node.
+guest_health_commands:
+  - >-
+    tailscale status --json | grep -q '"BackendState": "Running"'

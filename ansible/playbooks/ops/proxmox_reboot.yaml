@@ -24,8 +24,10 @@
     proxmox_reboot_is_controller: "{{ startup_prd_guests | intersect(groups['prd_k8s_controller']) | length > 0 }}"
     proxmox_reboot_shared_guests: "{{ startup_shared_vms + startup_shared_containers }}"
     proxmox_reboot_health_guests: >-
-      {{ proxmox_reboot_shared_guests | map('extract', hostvars) | selectattr('guest_health_urls', 'defined')
-         | map(attribute='inventory_hostname') | list }}
+      {{ (proxmox_reboot_shared_guests | map('extract', hostvars) | selectattr('guest_health_urls', 'defined')
+          | map(attribute='inventory_hostname') | list
+          + proxmox_reboot_shared_guests | map('extract', hostvars) | selectattr('guest_health_commands', 'defined')
+          | map(attribute='inventory_hostname') | list) | unique }}
     proxmox_reboot_checks_dns: "{{ startup_shared_containers | intersect(groups['dns']) | length > 0 }}"
     proxmox_reboot_surviving_dnsdist: "{{ groups['dnsdist'] | difference(startup_shared_containers) }}"
     proxmox_reboot_surviving_resolvers: "{{ groups['dns_resolver'] | difference(startup_shared_containers) }}"
@@ -55,7 +57,7 @@
           excludes them. For resume and abort omit reboot_targets.
         success_msg: The targets are valid
 
-    # Shared guests need guest_health_urls, except DNS servers, which are queried directly.
+    # Shared guests need health checks in the inventory, except DNS servers, which are queried directly.
     - name: Refuse to reboot unsupported nodes
       ansible.builtin.assert:
         that:

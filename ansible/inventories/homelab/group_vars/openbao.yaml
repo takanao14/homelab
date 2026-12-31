@@ -19,3 +19,7 @@ openbao_secret_refs:
 vector_journald_units:
   - openbao
   - ssh
+
+# Queried on the guest after a reboot of its Proxmox node; 200 means initialized and unsealed.
+guest_health_urls:
+  - http://127.0.0.1:8200/v1/sys/health

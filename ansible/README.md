@@ -184,12 +184,15 @@ phases do not stop; `--tags preflight` runs only this read-only check.
 
 `proxmox_reboot.yaml` checks the named Proxmox nodes and reports what a reboot
 would stop. With `-e reboot_action=reboot` it then reboots and restores them one
-at a time, draining k0s workers first. Every shared guest needs
-`guest_health_urls` in the inventory unless it is a DNS server, so node2 is not
-supported yet; `pve` is always rejected. Rebooting node4 takes the prd API down,
-and node3 the identity provider, NetBox and SeaweedFS. Pass
-`-e reboot_expected_kernel=<version>` to require that kernel before and after
-the reboot.
+at a time, draining k0s workers first. `pve` is always rejected. A shared guest
+other than a DNS server needs `guest_health_urls` or `guest_health_commands` in
+the inventory; `guest_busy_units` and `guest_idle_commands` name work that must
+not be interrupted. Pass `-e reboot_expected_kernel=<version>` to require that
+kernel before and after the reboot.
+
+Rebooting node4 takes the prd API down, node3 the identity provider, NetBox and
+SeaweedFS, and node2 the VPN, OpenBao, Caddy, Forgejo and log collection. Run
+node2 from the home LAN; a connection through the VPN is rejected.
 
 An interrupted run leaves its record in `~/.local/state/homelab/proxmox-reboot`
 and blocks new runs from that control node. Use `reboot_action=resume` to
