@@ -88,6 +88,7 @@ follow those links for the changed parts.
 | [0079](0079-minimize-container-service-privileges.md) | Minimize container service privileges without changing engines | Accepted |
 | [0082](0082-proxmox-datacenter-manager-on-a-debian-vm.md) | Run Proxmox Datacenter Manager on a Debian service VM | Accepted |
 | [0092](0092-drop-caddy-build-hash-pin.md) | Drop the Caddy build hash pin | Accepted |
+| [0102](0102-rolling-proxmox-reboots-with-a-run-record.md) | Reboot Proxmox nodes one at a time with a local run record | Proposed |
 
 ### Kubernetes platform
 

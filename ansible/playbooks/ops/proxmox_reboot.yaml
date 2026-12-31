@@ -1,0 +1,57 @@
+---
+# Read-only checks before rolling Proxmox reboots (ADR-0102); nothing here reboots.
+- name: Check Proxmox nodes before a rolling reboot
+  hosts: proxmox_reboot_order
+  gather_facts: false
+  any_errors_fatal: true
+  max_fail_percentage: 0
+  # A tag selection must not skip the validation below.
+  tags: always
+  vars:
+    reboot_action: preflight
+    reboot_targets: ""
+    reboot_expected_kernel: ""
+    reboot_target_list: "{{ reboot_targets | split(',') }}"
+    proxmox_reboot_checks_dns: "{{ startup_shared_containers | intersect(groups['dns']) | length > 0 }}"
+    proxmox_reboot_surviving_dnsdist: "{{ groups['dnsdist'] | difference(startup_shared_containers) }}"
+    proxmox_reboot_surviving_resolvers: "{{ groups['dns_resolver'] | difference(startup_shared_containers) }}"
+    proxmox_reboot_surviving_secondaries: "{{ groups['dns_secondary'] | difference(startup_shared_containers) }}"
+  tasks:
+    - name: Validate the action and targets
+      ansible.builtin.assert:
+        that:
+          - reboot_action == 'preflight'
+          - reboot_targets is string
+          - reboot_targets | length > 0
+          - reboot_target_list | difference(groups['proxmox_reboot_order']) | length == 0
+          - reboot_target_list | length == reboot_target_list | unique | length
+          - reboot_target_list | difference(ansible_play_hosts_all) | length == 0
+        fail_msg: >-
+          Pass -e reboot_targets=<node>[,<node>] with unique names from
+          {{ groups['proxmox_reboot_order'] | join(', ') }}, without a --limit that
+          excludes them. The only supported reboot_action is preflight.
+        success_msg: Action and targets are valid
+
+    - name: Leave nodes that are not targeted
+      ansible.builtin.meta: end_host
+      when: inventory_hostname not in reboot_target_list
+
+    - name: Inspect the node
+      ansible.builtin.import_tasks: ../tasks/proxmox_reboot_inspect.yaml
+
+    - name: Report the node state
+      ansible.builtin.debug:
+        msg:
+          order: "{{ groups['proxmox_reboot_order'] | select('in', reboot_target_list) | list }}"
+          running_kernel: "{{ proxmox_reboot_kernel.stdout }}"
+          guests_to_stop: "{{ proxmox_reboot_guests | selectattr('status', 'equalto', 'running') | map(attribute='name') | list }}"
+          guests_already_stopped: "{{ proxmox_reboot_guests | selectattr('status', 'equalto', 'stopped') | map(attribute='name') | list }}"
+          cordoned_nodes: "{{ proxmox_reboot_k8s_listed.stdout_lines | default([]) | select('search', ' true$') | map('split') | map('first') | list }}"
+          failed_units: "{{ proxmox_reboot_failed_units.stdout_lines | map('split') | map('first') | list }}"
+          problems: "{{ proxmox_reboot_problems }}"
+
+    - name: Fail if any node is not safe to reboot
+      ansible.builtin.assert:
+        that: proxmox_reboot_problems | length == 0
+        fail_msg: "{{ proxmox_reboot_problems }}"
+        success_msg: No blocking problems found
