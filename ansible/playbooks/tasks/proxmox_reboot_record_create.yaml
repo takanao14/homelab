@@ -1,0 +1,37 @@
+---
+# Build the record aside and rename it, so an interruption cannot leave a partial one.
+- name: Discard an incomplete record
+  ansible.builtin.file:
+    path: "{{ proxmox_reboot_record_dir }}.new"
+    state: absent
+  delegate_to: localhost
+  become: false
+  when: inventory_hostname == reboot_target_list | first
+
+- name: Create the record directory
+  ansible.builtin.file:
+    path: "{{ proxmox_reboot_record_dir }}.new"
+    state: directory
+    mode: "0700"
+  delegate_to: localhost
+  become: false
+  when: inventory_hostname == reboot_target_list | first
+
+- name: Write the initial state of every target
+  ansible.builtin.copy:
+    content: "{{ proxmox_reboot_state | to_nice_json }}"
+    dest: "{{ proxmox_reboot_record_dir }}.new/{{ inventory_hostname }}.json"
+    mode: "0600"
+  delegate_to: localhost
+  become: false
+
+- name: Activate the record
+  ansible.builtin.command:
+    argv:
+      - mv
+      - "{{ proxmox_reboot_record_dir }}.new"
+      - "{{ proxmox_reboot_record_dir }}"
+  delegate_to: localhost
+  become: false
+  changed_when: true
+  when: inventory_hostname == reboot_target_list | first

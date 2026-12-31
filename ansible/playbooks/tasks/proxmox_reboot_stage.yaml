@@ -1,0 +1,13 @@
+---
+# Write the stage before acting on it, so an interrupted run never understates its progress.
+- name: Set the stage
+  ansible.builtin.set_fact:
+    proxmox_reboot_state: "{{ proxmox_reboot_state | combine({'stage': proxmox_reboot_stage}) }}"
+
+- name: Write the run record
+  ansible.builtin.copy:
+    content: "{{ proxmox_reboot_state | to_nice_json }}"
+    dest: "{{ proxmox_reboot_record_dir }}/{{ inventory_hostname }}.json"
+    mode: "0600"
+  delegate_to: localhost
+  become: false

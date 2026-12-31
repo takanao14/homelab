@@ -1,0 +1,49 @@
+---
+# Reboot one node, or continue or undo an interrupted reboot, based on its record.
+- name: Wait for the node to answer
+  ansible.builtin.wait_for_connection:
+    timeout: "{{ host_startup_timeout }}"
+
+- name: Load the run record
+  ansible.builtin.set_fact:
+    proxmox_reboot_state: >-
+      {{ lookup('ansible.builtin.file', proxmox_reboot_record_dir ~ '/' ~ inventory_hostname ~ '.json') | from_json }}
+
+- name: Read the live boot ID
+  ansible.builtin.command: cat /proc/sys/kernel/random/boot_id
+  register: proxmox_reboot_live_boot_id
+  changed_when: false
+
+- name: Decide whether the node has rebooted since the record was made
+  ansible.builtin.set_fact:
+    proxmox_reboot_rebooted: "{{ proxmox_reboot_live_boot_id.stdout != proxmox_reboot_state.boot_id }}"
+
+- name: Refuse to repeat a reboot request with an unknown outcome
+  ansible.builtin.assert:
+    that: >-
+      proxmox_reboot_rebooted
+      or proxmox_reboot_state.stage != 'reboot_requested'
+      or (reboot_action == 'abort' and reboot_not_pending | bool)
+    fail_msg: >-
+      A reboot of {{ inventory_hostname }} was requested but its boot ID has not
+      changed. Resume again after it reboots. Only after confirming on the node
+      that no shutdown is pending, undo with -e reboot_action=abort
+      -e reboot_not_pending=true
+    success_msg: The reboot state is known
+
+- name: Stop guests and reboot
+  ansible.builtin.include_tasks: proxmox_reboot_execute.yaml
+  when:
+    - not proxmox_reboot_rebooted
+    - reboot_action != 'abort'
+
+- name: Restore the node to service
+  ansible.builtin.include_tasks: proxmox_reboot_recover.yaml
+  when: reboot_action != 'abort' or proxmox_reboot_state.stage != 'pending'
+
+- name: Remove the finished node from the run record
+  ansible.builtin.file:
+    path: "{{ proxmox_reboot_record_dir }}/{{ inventory_hostname }}.json"
+    state: absent
+  delegate_to: localhost
+  become: false

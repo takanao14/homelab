@@ -3,7 +3,7 @@
 - **Status:** Proposed
 - **Category:** Configuration & operations
 - **Date:** 2026-12-31
-- **Review trigger:** When the reboot phase is ready to run against node1
+- **Review trigger:** After the first real reboot of node1
 - **Related:** [ADR-0032](0032-reboot-and-planned-shutdown-orchestration.md),
   [ADR-0036](0036-planned-shutdown-restores-via-argocd-selfheal.md),
   [ADR-0086](0086-manage-vpn-gateway-host-baseline.md)
@@ -19,12 +19,14 @@ before, which nodes were already cordoned, or whether a reboot was requested.
 
 - Reboot only explicitly named nodes, serially, in the inventory order
   `proxmox_reboot_order`. Exclude `pve`, whose TrueNAS guest serves other nodes.
-- Check every target before changing any. The checks are read-only and are the
-  only action until the reboot phase is implemented.
+- Check every target before changing any. The read-only checks are the default
+  action.
+- Allow reboots only of nodes whose recovery checks exist, starting with the
+  nodes that host a single prd worker.
 - Take each node's expected guests from the existing `startup_*` lists.
 - Keep a run record on the control node, outside the repository and readable only
-  by its owner: targets, initial guest and cordon state, boot ID and last
-  completed step. An unfinished record blocks new runs. If the outcome of a
+  by its owner: targets, initial guest and cordon state, boot ID and the
+  step in progress. An unfinished record blocks new runs. If the outcome of a
   reboot request is unknown, never resend it automatically.
 
 ADR-0036 removed the replica snapshot because Git declares replica counts.

@@ -8,7 +8,7 @@
       - "--kubeconfig={{ k8s_kubeconfig | expanduser }}"
       - get
       - node
-      - "{{ inventory_hostname }}"
+      - "{{ k8s_node_name | default(inventory_hostname) }}"
       - -o
       - jsonpath={.spec.unschedulable}
   register: k8s_node_cordon_state
@@ -22,7 +22,7 @@
       - kubectl
       - "--kubeconfig={{ k8s_kubeconfig | expanduser }}"
       - cordon
-      - "{{ inventory_hostname }}"
+      - "{{ k8s_node_name | default(inventory_hostname) }}"
   delegate_to: localhost
   become: false
   changed_when: k8s_node_cordon_state.stdout != 'true'
@@ -33,7 +33,7 @@
       - kubectl
       - "--kubeconfig={{ k8s_kubeconfig | expanduser }}"
       - drain
-      - "{{ inventory_hostname }}"
+      - "{{ k8s_node_name | default(inventory_hostname) }}"
       - --ignore-daemonsets
       - --delete-emptydir-data
       - --force

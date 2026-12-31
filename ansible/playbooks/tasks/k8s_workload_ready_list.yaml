@@ -1,0 +1,33 @@
+---
+# Each line is kind/namespace/name|ready replicas|desired replicas.
+# With k8s_workload_baseline, wait until no listed workload has fewer ready replicas.
+- name: List ready replicas of Deployments and StatefulSets
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - "--kubeconfig={{ k8s_kubeconfig | expanduser }}"
+      - --request-timeout=30s
+      - get
+      - deployments,statefulsets
+      - --all-namespaces
+      - -o
+      - jsonpath={range .items[*]}{.kind}/{.metadata.namespace}/{.metadata.name}|{.status.readyReplicas}|{.spec.replicas}{"\n"}{end}
+  register: k8s_workload_ready
+  until:
+    - k8s_workload_ready.rc == 0
+    - lagging | default('', true) | trim | length == 0
+  retries: "{{ k8s_workload_retries | default(0) }}"
+  delay: 10
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  changed_when: false
+  vars:
+    # A workload removed or scaled down meanwhile must not block the wait.
+    lagging: >-
+      {% set before = dict(k8s_workload_baseline | default([]) | map('split', '|') | map('first')
+         | zip(k8s_workload_baseline | default([]) | map('split', '|') | map(attribute=1) | map('int'))) %}
+      {% for name, ready, desired in k8s_workload_ready.stdout_lines | map('split', '|')
+         if ready | int < [before[name] | default(0), desired | int] | min %}
+      {{ name }}
+      {% endfor %}
