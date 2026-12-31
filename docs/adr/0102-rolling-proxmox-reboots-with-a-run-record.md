@@ -1,0 +1,45 @@
+# ADR-0102: Reboot Proxmox nodes one at a time with a local run record
+
+- **Status:** Proposed
+- **Category:** Configuration & operations
+- **Date:** 2026-12-31
+- **Review trigger:** When the reboot phase is ready to run against node1
+- **Related:** [ADR-0032](0032-reboot-and-planned-shutdown-orchestration.md),
+  [ADR-0036](0036-planned-shutdown-restores-via-argocd-selfheal.md),
+  [ADR-0086](0086-manage-vpn-gateway-host-baseline.md)
+
+## Context
+
+ADR-0032 covers rolling reboots of k0s nodes and a shutdown of the whole fleet,
+but not rebooting an updated Proxmox node while the others keep serving. An
+interrupted run cannot tell from live state alone which guests were running
+before, which nodes were already cordoned, or whether a reboot was requested.
+
+## Decision
+
+- Reboot only explicitly named nodes, serially, in the inventory order
+  `proxmox_reboot_order`. Exclude `pve`, whose TrueNAS guest serves other nodes.
+- Check every target before changing any. The checks are read-only and are the
+  only action until the reboot phase is implemented.
+- Take each node's expected guests from the existing `startup_*` lists.
+- Keep a run record on the control node, outside the repository and readable only
+  by its owner: targets, initial guest and cordon state, boot ID and last
+  completed step. An unfinished record blocks new runs. If the outcome of a
+  reboot request is unknown, never resend it automatically.
+
+ADR-0036 removed the replica snapshot because Git declares replica counts.
+Nothing declares the state in this record, so that reasoning does not apply.
+
+## Alternatives considered
+
+- **Extend `shutdown.yaml` and `startup.yaml`.** *Rejected*: they stop whole
+  clusters, while a rolling reboot must keep the remaining nodes serving.
+- **Resume from live state only.** *Rejected*: it could reboot a node twice or
+  uncordon a node that the operator had cordoned.
+
+## Consequences
+
+- Workloads on LocalPV and single-instance guests are down while their node
+  reboots.
+- Losing the record means restoring guest and cordon state by hand.
+- A guest missing from the `startup_*` lists blocks the run while it is running.

@@ -1,0 +1,199 @@
+---
+# Collect every blocking problem in proxmox_reboot_problems instead of stopping at the first.
+
+# Guest configurations can hold credentials; emit only the listed fields.
+- name: List guests with their autostart and lock state
+  become: true
+  ansible.builtin.shell:
+    cmd: |
+      for manager in qm pct; do
+        case "$manager" in
+          qm) dir=/etc/pve/qemu-server; key=name: ;;
+          pct) dir=/etc/pve/lxc; key=hostname: ;;
+        esac
+        [ -d "$dir" ] || { echo "missing $dir" >&2; exit 1; }
+        for conf in "$dir"/*.conf; do
+          [ -e "$conf" ] || continue
+          vmid=$(basename "$conf" .conf)
+          status=$("$manager" status "$vmid") || exit 1
+          # Snapshot sections repeat the same keys after the current configuration.
+          fields=$(awk -v key="$key" '
+            /^\[/ {exit}
+            $1 == key {name = $2}
+            $1 == "onboot:" {onboot = $2}
+            $1 == "lock:" {lock = $2}
+            END {printf "\"name\":\"%s\",\"onboot\":%d,\"lock\":\"%s\"", name, onboot, lock}
+          ' "$conf") || exit 1
+          printf '{"manager":"%s","vmid":%s,"status":"%s",%s}\n' \
+            "$manager" "$vmid" "${status#status: }" "$fields"
+        done
+      done
+  register: proxmox_reboot_guests_listed
+  check_mode: false
+  changed_when: false
+
+- name: Record guest states
+  ansible.builtin.set_fact:
+    proxmox_reboot_guests: "{{ proxmox_reboot_guests_listed.stdout_lines | map('from_json') | list }}"
+
+# Task records include user names and IDs.
+- name: List active Proxmox tasks
+  become: true
+  ansible.builtin.command:
+    argv:
+      - pvesh
+      - get
+      - /nodes/localhost/tasks
+      - --source
+      - active
+      - --output-format
+      - json
+  register: proxmox_reboot_tasks
+  check_mode: false
+  changed_when: false
+  no_log: true
+
+- name: Read the running kernel
+  ansible.builtin.command: uname -r
+  register: proxmox_reboot_kernel
+  check_mode: false
+  changed_when: false
+
+- name: Look for the expected kernel image
+  ansible.builtin.stat:
+    path: "/boot/vmlinuz-{{ reboot_expected_kernel }}"
+    get_checksum: false
+  register: proxmox_reboot_kernel_image
+  when: reboot_expected_kernel | length > 0
+
+- name: List failed units
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - list-units
+      - --state=failed
+      - --no-legend
+      - --plain
+  register: proxmox_reboot_failed_units
+  check_mode: false
+  changed_when: false
+
+- name: Read the management connection source
+  ansible.builtin.command: printenv SSH_CONNECTION
+  register: proxmox_reboot_ssh_connection
+  check_mode: false
+  changed_when: false
+
+- name: Read prd node readiness
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - "--kubeconfig={{ hostvars[groups['prd_k8s_controller'][0]].k8s_kubeconfig | expanduser }}"
+      - --request-timeout=30s
+      - get
+      - nodes
+      - -o
+      - jsonpath={range .items[*]}{.metadata.name}{" "}{.status.conditions[?(@.type=="Ready")].status}{" "}{.spec.unschedulable}{"\n"}{end}
+  register: proxmox_reboot_k8s_listed
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  changed_when: false
+  when: startup_prd_guests | length > 0
+
+# Resolvers accept queries only from the dnsdist hosts, so query from a surviving one.
+- name: Query external DNS on the servers that stay up
+  ansible.builtin.command:
+    argv:
+      - dig
+      - "@{{ hostvars[item].ansible_host }}"
+      - dnssec.works
+      - A
+      - +time=3
+      - +tries=2
+      - +noall
+      - +comments
+      - +answer
+  delegate_to: "{{ proxmox_reboot_surviving_dnsdist | first }}"
+  loop: "{{ proxmox_reboot_surviving_dnsdist + proxmox_reboot_surviving_resolvers }}"
+  register: proxmox_reboot_dns_external
+  check_mode: false
+  changed_when: false
+  failed_when: false
+  when: proxmox_reboot_checks_dns
+
+- name: Query internal DNS on the servers that stay up
+  ansible.builtin.command:
+    argv:
+      - dig
+      - "@{{ hostvars[item].ansible_host }}"
+      - ns1.home.butaco.net
+      - A
+      - +time=3
+      - +tries=2
+      - +short
+  delegate_to: "{{ proxmox_reboot_surviving_dnsdist | first }}"
+  loop: "{{ proxmox_reboot_surviving_dnsdist + proxmox_reboot_surviving_secondaries }}"
+  register: proxmox_reboot_dns_internal
+  check_mode: false
+  changed_when: false
+  failed_when: false
+  when: proxmox_reboot_checks_dns
+
+- name: Collect blocking problems
+  ansible.builtin.set_fact:
+    proxmox_reboot_problems: "{{ problems | default('', true) | trim | split('\n') | map('trim') | select | list }}"
+  vars:
+    vm_names: "{{ proxmox_reboot_guests | selectattr('manager', 'equalto', 'qm') | map(attribute='name') | list }}"
+    container_names: "{{ proxmox_reboot_guests | selectattr('manager', 'equalto', 'pct') | map(attribute='name') | list }}"
+    expected_vms: "{{ startup_shared_vms + startup_prd_guests }}"
+    active_tasks: "{{ proxmox_reboot_tasks.stdout | from_json | rejectattr('endtime', 'defined') | map(attribute='type') | list }}"
+    ssh_source: "{{ proxmox_reboot_ssh_connection.stdout.split() | first }}"
+    problems: |
+      {% for name in expected_vms if vm_names | select('equalto', name) | length != 1 %}
+      {{ name }}: expected exactly one VM with this name
+      {% endfor %}
+      {% for name in startup_shared_containers if container_names | select('equalto', name) | length != 1 %}
+      {{ name }}: expected exactly one container with this name
+      {% endfor %}
+      {% for guest in proxmox_reboot_guests %}
+      {% set label = guest.name ~ ' (' ~ guest.vmid ~ ')' %}
+      {% if guest.status not in ['running', 'stopped'] %}
+      {{ label }}: unexpected status {{ guest.status }}
+      {% endif %}
+      {% if guest.lock %}
+      {{ label }}: locked by {{ guest.lock }}
+      {% endif %}
+      {% if guest.status == 'stopped' and guest.onboot %}
+      {{ label }}: stopped but would autostart after the reboot
+      {% endif %}
+      {% if guest.status != 'stopped' and guest.name not in expected_vms + startup_shared_containers %}
+      {{ label }}: running but absent from the startup_* lists of {{ inventory_hostname }}
+      {% endif %}
+      {% endfor %}
+      {% if active_tasks %}
+      active Proxmox tasks: {{ active_tasks | join(', ') }}
+      {% endif %}
+      {% if reboot_expected_kernel and not proxmox_reboot_kernel_image.stat.exists %}
+      expected kernel {{ reboot_expected_kernel }} is not installed
+      {% endif %}
+      {% for guest in groups['vpn_gateway'] | intersect(expected_vms) if hostvars[guest].ansible_host == ssh_source %}
+      the management connection passes through {{ guest }}, which this reboot stops
+      {% endfor %}
+      {% if startup_prd_guests and not proxmox_reboot_k8s_listed.stdout_lines %}
+      prd returned no nodes
+      {% endif %}
+      {% for node in proxmox_reboot_k8s_listed.stdout_lines | default([]) | map('split') if node[1] | default('') != 'True' %}
+      prd node {{ node[0] }} is not Ready
+      {% endfor %}
+      {% if proxmox_reboot_checks_dns %}
+      {% if not (proxmox_reboot_surviving_resolvers and proxmox_reboot_surviving_secondaries) %}
+      no DNS resolver or authoritative server stays up
+      {% endif %}
+      {% for query in proxmox_reboot_dns_external.results if 'status: NOERROR' not in query.stdout or 'ANSWER: 0' in query.stdout %}
+      {{ query.item }} does not resolve external names
+      {% endfor %}
+      {% for query in proxmox_reboot_dns_internal.results if hostvars['ns1'].ansible_host not in query.stdout_lines %}
+      {{ query.item }} does not resolve internal names
+      {% endfor %}
+      {% endif %}

@@ -504,5 +504,14 @@ all:
         pve: null
         node2: null
 
+    # Rolling reboots exclude pve because it carries the shared storage.
+    proxmox_reboot_order:
+      hosts:
+        node1: null
+        node5: null
+        node4: null
+        node3: null
+        node2: null
+
     shared_vms:
       hosts: {}
