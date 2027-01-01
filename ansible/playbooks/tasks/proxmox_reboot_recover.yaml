@@ -91,10 +91,14 @@
       {{ proxmox_reboot_failed_after.stdout_lines | map('split') | map('first')
          | difference(proxmox_reboot_state.failed_units) }}
 
+- name: Wait for the storage guest to serve
+  ansible.builtin.import_tasks: storage_guest_ready.yaml
+  when: shutdown_storage_guests | length > 0
+
 - name: Wait for the guests to accept connections
   ansible.builtin.wait_for_connection:
     timeout: "{{ host_startup_timeout }}"
-  loop: "{{ proxmox_reboot_state.guests | reverse | list }}"
+  loop: "{{ proxmox_reboot_state.guests | reverse | reject('in', shutdown_storage_guests) | list }}"
   delegate_to: "{{ item }}"
 
 - name: Wait for the restarted DNS servers to answer
@@ -121,6 +125,10 @@
     k8s_nfs_share: "{{ hostvars[proxmox_reboot_k8s_guest].k8s_nfs_share }}"
     k8s_node_uncordon: "{{ proxmox_reboot_k8s_guest not in proxmox_reboot_state.cordoned }}"
   when: proxmox_reboot_is_worker
+
+- name: Wait for the GPU to become allocatable
+  ansible.builtin.import_tasks: k8s_gpu_ready.yaml
+  when: startup_prd_guests | intersect(groups['gpuvm']) | length > 0
 
 - name: Verify the API and that every node reports to it
   ansible.builtin.import_tasks: k8s_controller_restore.yaml

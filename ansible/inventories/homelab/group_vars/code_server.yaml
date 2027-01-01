@@ -3,3 +3,8 @@
 vector_journald_units:
   - "code-server@{{ code_server_user }}"
   - ssh
+
+# Checked on the guest after a reboot of its Proxmox node.
+guest_health_commands:
+  # The full unit name contains the user from SOPS, which task output would show.
+  - systemctl list-units 'code-server@*' --state=active --no-legend | grep -q .

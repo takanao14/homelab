@@ -476,6 +476,8 @@ all:
       hosts:
         imagebuilder1: null
         runner1: null
+        hermes1: null
+        openclaw1: null
         toolbox1: null
         pdm1: null
         idp1: null
@@ -504,7 +506,7 @@ all:
         pve: null
         node2: null
 
-    # Rolling reboots exclude pve because it carries the shared storage.
+    # pve carries the shared storage and is only rebooted in a run of its own.
     proxmox_reboot_order:
       hosts:
         node1: null
@@ -512,6 +514,7 @@ all:
         node4: null
         node3: null
         node2: null
+        pve: null
 
     shared_vms:
       hosts: {}

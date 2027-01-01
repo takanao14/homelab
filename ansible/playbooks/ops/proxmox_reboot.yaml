@@ -22,7 +22,8 @@
     proxmox_reboot_k8s_guest: "{{ startup_prd_guests | first }}"
     proxmox_reboot_is_worker: "{{ startup_prd_guests | intersect(groups['prd_k8s_worker']) | length > 0 }}"
     proxmox_reboot_is_controller: "{{ startup_prd_guests | intersect(groups['prd_k8s_controller']) | length > 0 }}"
-    proxmox_reboot_shared_guests: "{{ startup_shared_vms + startup_shared_containers }}"
+    # Storage guests are probed on their ports instead.
+    proxmox_reboot_shared_guests: "{{ (startup_shared_vms + startup_shared_containers) | reject('in', shutdown_storage_guests) | list }}"
     proxmox_reboot_health_guests: >-
       {{ (proxmox_reboot_shared_guests | map('extract', hostvars) | selectattr('guest_health_urls', 'defined')
           | map(attribute='inventory_hostname') | list
@@ -56,6 +57,14 @@
           {{ groups['proxmox_reboot_order'] | join(', ') }}, without a --limit that
           excludes them. For resume and abort omit reboot_targets.
         success_msg: The targets are valid
+
+    - name: Require a run of its own for a node with shared storage
+      ansible.builtin.assert:
+        that: >-
+          reboot_target_list | length == 1
+          or reboot_target_list | map('extract', hostvars, 'shutdown_storage_guests') | select | length == 0
+        fail_msg: A node that hosts shared storage must be the only target
+        success_msg: No target shares the run with a storage node
 
     # Shared guests need health checks in the inventory, except DNS servers, which are queried directly.
     - name: Refuse to reboot unsupported nodes
