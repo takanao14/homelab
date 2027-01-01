@@ -439,6 +439,26 @@ all:
       hosts:
         rpi4: null
 
+    # Concurrent upgrades saturate the shared HDD mirror on pve.
+    hdd_guests:
+      hosts:
+        hermes1: null
+        imagebuilder1: null
+        openclaw1: null
+        toolbox1: null
+      children:
+        poc_guests: {}
+
+    poc_guests:
+      hosts:
+        debian13: null
+        rocky9: null
+        rocky10: null
+        sssdtest1: null
+        sssdtest2: null
+        ubuntu24: null
+        ubuntu26: null
+
     # Operational sequencing — do not sort.
     # Hosts managed here only for power sequencing.
     power_only:

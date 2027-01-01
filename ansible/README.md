@@ -160,10 +160,16 @@ ansible-playbook playbooks/services/<system>.yaml --limit <host>
 Use the [Playbooks](#playbooks) index to choose an entry point. Service-specific
 prerequisites and procedures live in the corresponding role README.
 
-Package upgrades run serially on DNS hosts and k0s nodes. Workers are drained
+Package upgrades run serially on DNS hosts and k0s workers. Workers are drained
 before reboot and uncordoned only after LocalPV is mounted and, where NFS is
 enabled, a probe Pod on that worker successfully mounts the export. The
 `dns`, `k8s`, and `others` phases can be resumed independently.
+The `others` phase gathers facts on `hdd_guests` together so unreachable
+guests remain visible in the recap without blocking serial upgrades.
+Reachable HDD guests run last with a 900-second reboot timeout.
+Ansible skips stopped `poc_guests` and absent `optional_test_guests` on `pve`.
+Duplicate names and missing required PoC guests fail the check.
+If the lookup fails, Ansible tries SSH directly.
 
 Shutdown phase tags are `workloads`, `k8s`, `guests`, and `hypervisors`, in that
 order. Startup uses the same tags to wait for hypervisors, start guests, check

@@ -37,10 +37,70 @@
     - name: Run package upgrade tasks
       ansible.builtin.import_tasks: ../tasks/package_upgrade.yaml
 
-- name: Upgrade OS packages on remaining hosts
-  hosts: all:!proxmox:!dns:!power_only:!prd_k8s:!sandbox_k8s
+- name: Upgrade OS packages on remaining hosts except HDD guests
+  hosts: all:!proxmox:!dns:!power_only:!prd_k8s:!sandbox_k8s:!hdd_guests
   any_errors_fatal: false
   tags: others
   tasks:
+    - name: Run package upgrade tasks
+      ansible.builtin.import_tasks: ../tasks/package_upgrade.yaml
+
+# An unreachable guest would fail its entire one-host batch and stop the play.
+- name: Gather facts on HDD guests before serial upgrades
+  hosts: &hdd_upgrade_hosts hdd_guests:!proxmox:!dns:!power_only:!prd_k8s:!sandbox_k8s
+  gather_facts: false
+  tags: others
+  tasks:
+    # Delegate so --limit can select guests without selecting the hypervisor.
+    - name: Check PoC guest power states before connecting
+      when:
+        - inventory_hostname == ansible_play_hosts_all | first
+        - ansible_play_hosts_all | intersect(groups['poc_guests']) | length > 0
+      block:
+        - name: Read guest states from pve
+          ansible.builtin.import_tasks: ../tasks/proxmox_guests_list.yaml
+          delegate_to: pve
+          delegate_facts: true
+          check_mode: false
+          ignore_unreachable: true
+          no_log: true
+      rescue:
+        - name: Fall back to checking guest connectivity
+          ansible.builtin.debug:
+            msg: Could not read guest states from pve. Checking all selected guests over SSH.
+
+    - name: Check PoC guest availability
+      vars:
+        pve_guests: "{{ hostvars['pve'].proxmox_guests }}"
+        guest_states: >-
+          {{ pve_guests | selectattr(1, 'equalto', inventory_hostname)
+             | map(attribute=2) | list }}
+      when: inventory_hostname in groups['poc_guests'] and pve_guests is defined
+      block:
+        - name: Reject duplicate names and missing required guests
+          ansible.builtin.assert:
+            that:
+              - guest_states | length <= 1
+              - guest_states | length == 1 or inventory_hostname in hostvars['pve'].optional_test_guests
+            fail_msg: Found {{ guest_states | length }} guests named {{ inventory_hostname }} on pve.
+
+        - name: Record whether to skip this guest
+          ansible.builtin.set_fact:
+            package_upgrade_skip: "{{ guest_states in [[], ['stopped']] }}"
+
+    - name: Gather facts on upgrade targets
+      ansible.builtin.setup:
+      when: not package_upgrade_skip | default(false)
+
+- name: Upgrade OS packages on HDD guests one at a time
+  hosts: *hdd_upgrade_hosts
+  gather_facts: false
+  serial: 1
+  tags: others
+  tasks:
+    - name: Skip stopped PoC guests and absent optional test VMs
+      ansible.builtin.meta: end_host
+      when: package_upgrade_skip | default(false)
+
     - name: Run package upgrade tasks
       ansible.builtin.import_tasks: ../tasks/package_upgrade.yaml
