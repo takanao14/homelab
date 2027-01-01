@@ -121,7 +121,7 @@ jobs:
       - name: Lint charts and render every Argo CD Application
         run: python scripts/check-k8s-charts.py --output-dir "${RUNNER_TEMP}/rendered"
 
-      - name: Test LED service rules
+      - name: Test monitoring rules
         run: >-
-          python k8s/monitoring/tests/test_led_service_rules.py
-          "${RUNNER_TEMP}/rendered/prd/node-exporter-external.yaml"
+          python k8s/monitoring/tests/test_rules.py
+          "${RUNNER_TEMP}/rendered/prd"

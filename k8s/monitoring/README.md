@@ -247,4 +247,4 @@ scrape alerts fire first. `LedServiceRestarting` detects crash loops that leave
 the unit active between restarts. Display-worker failures require the Loki
 rules above because probes do not verify display progress.
 
-After rendering with `python3 scripts/check-k8s-charts.py --output-dir <dir>`, run `python3 k8s/monitoring/tests/test_led_service_rules.py <dir>/prd/node-exporter-external.yaml` from the repository root (requires PyYAML and promtool). It checks healthy, failed, stale, missing and future-dated snapshots, host scrape failure, and both alerts' firing thresholds.
+After rendering with `python3 scripts/check-k8s-charts.py --output-dir <dir>`, run `python3 k8s/monitoring/tests/test_rules.py <dir>/prd` from the repository root (requires PyYAML and promtool). It checks healthy, failed, stale, missing and future-dated snapshots, host scrape failure, both LED alerts' firing thresholds, and dnsdist warning escalation.

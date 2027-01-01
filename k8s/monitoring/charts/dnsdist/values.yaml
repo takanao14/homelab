@@ -11,7 +11,10 @@ alerts:
   backendDownFor: 2m
   # No resolver remains to absorb failure.
   noResolverFor: 1m
-  # Client-impact alert: exceed both the fleet-wide ratio and absolute rate.
-  clientServfailRatioMax: 0.2
-  clientServfailRateMin: 0.5
-  clientServfailFor: 5m
+  clientServfailRatioMax: 0.1
+  clientServfailCountMin: 20
+  clientServfailFor: 2m
+  degradedRatioMin: 0.01
+  degradedServfailMin: 5
+  degradedTimeoutMin: 20
+  degradedFor: 2m
