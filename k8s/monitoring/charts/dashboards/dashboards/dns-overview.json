@@ -170,7 +170,7 @@
         "spec": {
           "id": 19,
           "title": "Authoritative DNS Probe Status",
-          "description": "Direct non-recursive root NS probes from each resolver. A UDP-only failure indicates a transport-specific path problem.",
+          "description": "Direct non-recursive root NS probes from each resolver. Compare transports when both are enabled.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -906,6 +906,69 @@
           }
         }
       },
+      "dnsdist-backend-timeouts": {
+        "kind": "Panel",
+        "spec": {
+          "id": 45,
+          "title": "dnsdist Downstream Timeouts (10m)",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "sum by (instance) (increase(dnsdist_downstream_timeouts{job=\"scrapeConfig/monitoring/dnsdist-external\"}[10m]))",
+                        "legendFormat": "{{instance}}"
+                      }
+                    },
+                    "refId": "query-0",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "calcs": []
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": ""
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "min": 0,
+                  "custom": {}
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
       "dnsdist-drop-rate": {
         "kind": "Panel",
         "spec": {
@@ -1499,6 +1562,88 @@
                     ]
                   }
                 ]
+              }
+            }
+          }
+        }
+      },
+      "dnsdist-servfail-share": {
+        "kind": "Panel",
+        "spec": {
+          "id": 44,
+          "title": "dnsdist Client SERVFAIL Share",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "sum(increase(dnsdist_frontend_servfail{job=\"scrapeConfig/monitoring/dnsdist-external\"}[5m])) / clamp_min(sum(increase(dnsdist_queries{job=\"scrapeConfig/monitoring/dnsdist-external\"}[5m])), 1)",
+                        "legendFormat": "5m"
+                      }
+                    },
+                    "refId": "query-0",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "sum(increase(dnsdist_frontend_servfail{job=\"scrapeConfig/monitoring/dnsdist-external\"}[10m])) / clamp_min(sum(increase(dnsdist_queries{job=\"scrapeConfig/monitoring/dnsdist-external\"}[10m])), 1)",
+                        "legendFormat": "10m"
+                      }
+                    },
+                    "refId": "query-1",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "calcs": []
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": ""
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percentunit",
+                  "min": 0,
+                  "custom": {}
+                },
+                "overrides": []
               }
             }
           }
@@ -2117,7 +2262,7 @@
         "spec": {
           "id": 22,
           "title": "Failed Authoritative DNS Probes",
-          "description": "Current failed direct root NS probes across both resolvers and transports.",
+          "description": "Current failed direct root NS probes across both resolvers and active transports.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2134,7 +2279,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum(probe_success{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"} == 0) or vector(0)",
+                        "expr": "sum(1 - probe_success{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"})",
                         "instant": true,
                         "legendFormat": "Failed",
                         "range": false
@@ -3743,6 +3888,41 @@
                         "element": {
                           "kind": "ElementReference",
                           "name": "dnsdist-response-codes"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "dnsdist Resolution Quality",
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "maxColumnCount": 2,
+                  "columnWidthMode": "standard",
+                  "rowHeightMode": "standard",
+                  "fillScreen": false,
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "dnsdist-servfail-share"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "dnsdist-backend-timeouts"
                         }
                       }
                     }
