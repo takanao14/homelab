@@ -9,6 +9,8 @@ dnsFrontends: []
 
 # Direct authoritative DNS probes made from each exporter host.
 authoritativeDns:
+  # ADR-0051 requires both transports at 1m during recursive-mode qualification.
+  qualifyRecursive: false
   exporters: []
   targets: []
 
@@ -31,7 +33,7 @@ dnsProbeAlerts:
 authoritativeDnsProbeAlerts:
   enabled: false
   failedFor: 5m
-  successWindow: 10m
+  successWindow: 30m
   successRatioMin: 0.8
 
 tcpProbeAlerts:

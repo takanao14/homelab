@@ -1,4 +1,4 @@
-{{- if and .Values.authoritativeDns.exporters .Values.authoritativeDns.targets }}
+{{- if and .Values.authoritativeDns.qualifyRecursive .Values.authoritativeDns.exporters .Values.authoritativeDns.targets }}
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: ScrapeConfig
 metadata:
@@ -33,5 +33,5 @@ spec:
     - action: replace
       sourceLabels: [__tmp_exporter]
       targetLabel: __address__
-  scrapeInterval: {{ .Values.scrapeInterval }}
+  scrapeInterval: 1m
 {{- end }}
