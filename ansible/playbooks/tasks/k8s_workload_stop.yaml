@@ -88,6 +88,23 @@
   changed_when: k8s_gitops_controller_current.stdout | default('0', true) != '0'
   when: k8s_gitops_controller_resource is defined
 
+# A controller that is still terminating can revert the first workloads scaled down.
+- name: Wait for the GitOps controller to exit
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - "--kubeconfig={{ k8s_kubeconfig | expanduser }}"
+      - "--namespace={{ k8s_gitops_controller_namespace }}"
+      - wait
+      - --for=delete
+      - pods
+      - "--selector={{ k8s_gitops_controller_selector }}"
+      - --timeout=120s
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  when: k8s_gitops_controller_resource is defined
+
 - name: Scale workloads to zero
   ansible.builtin.command:
     argv:
