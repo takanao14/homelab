@@ -16,14 +16,15 @@ startup_sandbox_guests:
   - sandbox-k0s-worker1
   - sandbox-k0s-worker2
 
-# Test VMs may be absent.
-shutdown_unmanaged_guests:
+optional_test_guests:
   - debian13
   - freebsd
   - rocky9
   - rocky10
   - ubuntu24
   - ubuntu26
+
+shutdown_unmanaged_guests: "{{ optional_test_guests }}"
 
 shutdown_storage_guests:
   - truenas

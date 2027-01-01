@@ -164,6 +164,12 @@ Package upgrades run serially on DNS hosts and k0s nodes. Workers are drained
 before reboot and uncordoned only after LocalPV is mounted and, where NFS is
 enabled, a probe Pod on that worker successfully mounts the export. The
 `dns`, `k8s`, and `others` phases can be resumed independently.
+The `others` phase gathers facts on `hdd_guests` together so unreachable
+guests remain visible in the recap without blocking serial upgrades.
+Reachable HDD guests run last with a 900-second reboot timeout.
+Ansible skips stopped `poc_guests` and absent `optional_test_guests` on `pve`.
+Duplicate names and missing required PoC guests fail the check.
+If the lookup fails, Ansible tries SSH directly.
 
 Shutdown phase tags are `workloads`, `k8s`, `guests`, and `hypervisors`, in that
 order. Startup uses the same tags to wait for hypervisors, start guests, check
@@ -295,7 +301,7 @@ Use the OpenBao role README for:
 | `playbooks/common/users.yaml` | `shared_vms` | cross-cutting |
 | `playbooks/common/netplan.yaml` | `netplan` | cross-cutting |
 | `playbooks/common/networkmanager.yaml` | `networkmanager` | cross-cutting |
-| `playbooks/ops/package_upgrade.yaml` | `dns` (serial), `prd_k8s_worker:sandbox_k8s_worker` (serial, drained), `prd_k8s_controller:sandbox_k8s_controller` (serial), then `all:!proxmox:!dns:!power_only:!prd_k8s:!sandbox_k8s` | ops |
+| `playbooks/ops/package_upgrade.yaml` | `dns` (serial), `prd_k8s_worker:sandbox_k8s_worker` (serial, drained), `prd_k8s_controller:sandbox_k8s_controller` (serial), `all:!proxmox:!dns:!power_only:!prd_k8s:!sandbox_k8s:!hdd_guests` (parallel), then `hdd_guests:!proxmox:!dns:!power_only:!prd_k8s:!sandbox_k8s` (serial) | ops |
 | `playbooks/ops/nfs_storage_check.yaml` | `prd_k8s:sandbox_k8s` (only clusters with NFS enabled) | ops |
 | `playbooks/ops/shutdown.yaml` | `sandbox_k8s_controller`, `sandbox_k8s`, `sandbox_k8s_worker`, `prd_k8s_controller`, `prd_k8s`, `prd_k8s_worker`, `guest_shutdown_order`, `proxmox_shutdown_order` | ops (planned outage) |
 | `playbooks/ops/startup.yaml` | `proxmox`, `prd_k8s_hypervisor`, `sandbox_k8s_hypervisor`, `guest_shutdown_order:&shared_startup_guests` (reversed), `prd_k8s_controller`, `sandbox_k8s_controller` | ops (planned outage / per-cluster recovery) |
