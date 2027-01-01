@@ -78,7 +78,7 @@ apps:
     upstream:
       repoURL: https://helm.openwebui.com/
       chart: open-webui
-      targetRevision: 20.2.0
+      targetRevision: 20.2.1
   pdns-ui:
     enabled: false
     wave: "1"
