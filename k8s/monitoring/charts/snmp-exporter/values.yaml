@@ -17,3 +17,5 @@ necIx:
     enabled: false
     utilizationPercent: 80
     utilizationFor: 15m
+    ipOutDiscardsMin: 20
+    ipOutDiscardsFor: 2m
