@@ -150,35 +150,21 @@
     daemon_reload: true
   when: not ansible_check_mode
 
-# Podman joins the namespace in pause.pid without checking that the process is alive.
-# A stale PID prevents all rootless commands from running.
+# Services with User= also run this before each start, since a start timeout can kill the pause process.
+- name: Install the stale pause PID cleanup
+  become: true
+  ansible.builtin.copy:
+    src: podman-clear-stale-pause
+    dest: /usr/local/bin/podman-clear-stale-pause
+    owner: root
+    group: root
+    mode: '0755'
+
+# Uses the local copy because check mode does not install the command.
 - name: Remove a stale rootless Podman pause PID file
   become: true
-  ansible.builtin.command:
-    argv:
-      - python3
-      - -c
-      - |
-        import pathlib, sys
-        path, uid, check_only = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3] == 'True'
-        try:
-            pid = int(path.read_text())
-        except FileNotFoundError:
-            sys.exit(0)
-        except Exception:
-            pid = 0
-        try:
-            status = pathlib.Path(f'/proc/{pid}/status').read_text().splitlines() if pid > 0 else []
-            if any(line.split()[:2] == ['Uid:', uid] for line in status):
-                sys.exit(0)
-        except OSError:
-            pass
-        if not check_only:
-            path.unlink(missing_ok=True)
-        print('removed')
-      - "/run/user/{{ podman_rootless_uid }}/libpod/tmp/pause.pid"
-      - "{{ podman_rootless_uid | string }}"
-      - "{{ ansible_check_mode | string }}"
+  ansible.builtin.script:
+    cmd: "podman-clear-stale-pause {{ '--check' if ansible_check_mode else '' }} {{ podman_rootless_uid }}"
   register: podman_rootless_pause_pid
-  changed_when: podman_rootless_pause_pid.stdout == 'removed'
+  changed_when: podman_rootless_pause_pid.stdout | trim == 'removed'
   check_mode: false

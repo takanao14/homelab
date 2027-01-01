@@ -27,7 +27,8 @@ pattern) or list directly in a playbook before the consuming role.
 
 The `rootless` task entrypoint prepares a dedicated local account, fixed UID/GID,
 non-overlapping subordinate IDs, a private home, and a lingering user manager,
-and discards a pause PID file whose process no longer runs.
+and discards a pause PID file whose process no longer runs. Services run the
+installed `podman-clear-stale-pause <uid>` as an `ExecStartPre` to do the same.
 Call it with `import_role` and `podman_rootless_user`, `podman_rootless_uid`, and
 `podman_rootless_subid_start`. Existing conflicting allocations fail rather than
 being remapped. The default subordinate range size is 65536. The default home

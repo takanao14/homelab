@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Remove a rootless Podman pause.pid whose process is gone. Usage: [--check] UID"""
+
+# Podman joins the namespace in pause.pid without checking that the process is alive.
+# A stale PID prevents all rootless commands from running.
+import pathlib
+import sys
+
+*flags, uid = sys.argv[1:]
+path = pathlib.Path(f"/run/user/{uid}/libpod/tmp/pause.pid")
+try:
+    pid = int(path.read_text())
+except FileNotFoundError:
+    sys.exit(0)
+except ValueError:
+    pid = 0
+try:
+    status = pathlib.Path(f"/proc/{pid}/status").read_text().splitlines() if pid > 0 else []
+except OSError:
+    status = []
+if any(line.split()[:2] == ["Uid:", uid] for line in status):
+    sys.exit(0)
+if "--check" not in flags:
+    path.unlink(missing_ok=True)
+print("removed")
