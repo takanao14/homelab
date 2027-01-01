@@ -18,9 +18,11 @@ Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{{ openclaw_rootless_ui
 Type=simple
 Restart=always
 RestartSec=5s
-# A timeout here leaves a stale Podman pause.pid that fails every retry; cold boots can exceed 90s.
+# Cold boots can exceed 90s.
 TimeoutStartSec=5min
 TimeoutStopSec=345s
+# A start timeout leaves a stale pause.pid that would fail every retry.
+ExecStartPre=-/usr/local/bin/podman-clear-stale-pause {{ openclaw_rootless_uid }}
 ExecStartPre=-/usr/bin/podman rm --force {{ openclaw_container_name }}
 ExecStart=/usr/bin/podman run --rm --name {{ openclaw_container_name }} \
   --entrypoint=node \
