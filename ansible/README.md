@@ -184,7 +184,7 @@ phases do not stop; `--tags preflight` runs only this read-only check.
 
 `proxmox_reboot.yaml` checks the named Proxmox nodes and reports what a reboot
 would stop. With `-e reboot_action=reboot` it then reboots and restores them one
-at a time, draining k0s workers first. `pve` is always rejected. A shared guest
+at a time, draining k0s workers first. `pve` must be the only target. A shared guest
 other than a DNS server needs `guest_health_urls` or `guest_health_commands` in
 the inventory; `guest_busy_units` and `guest_idle_commands` name work that must
 not be interrupted. Pass `-e reboot_expected_kernel=<version>` to require that
@@ -194,11 +194,17 @@ Rebooting node4 takes the prd API down, node3 the identity provider, NetBox and
 SeaweedFS, and node2 the VPN, OpenBao, Caddy, Forgejo and log collection. Run
 node2 from the home LAN; a connection through the VPN is rejected.
 
+Rebooting `pve` takes down TrueNAS (NFS, SMB and backups), the GPU worker and
+every VM on it. Stop the sandbox first with `shutdown.yaml --tags sandbox` and
+restore it afterwards with `startup.yaml --tags sandbox`. Staggered autostart
+alone takes about 20 minutes, after which 1Password may ask for approval again; a
+missed approval stops the run, and `resume` continues it.
+
 An interrupted run leaves its record in `~/.local/state/homelab/proxmox-reboot`
 and blocks new runs from that control node. Use `reboot_action=resume` to
 continue it, or `reboot_action=abort` to restore its nodes without further
 reboots; both take their targets from the record. If a node does not come back,
-recover it by hand (on site for node5, AMT otherwise), then resume.
+recover it by hand (on site for `pve` and node5, AMT otherwise), then resume.
 
 ```bash
 # Upgrade OS packages, or resume one phase.

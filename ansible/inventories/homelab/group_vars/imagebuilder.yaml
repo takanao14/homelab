@@ -1,3 +1,11 @@
 ---
 vector_journald_units:
   - ssh
+
+# Checked on the guest after a reboot of its Proxmox node.
+guest_health_commands:
+  - test -e /dev/kvm
+
+# A Proxmox node reboot must not interrupt an image build.
+guest_idle_commands:
+  - "! pgrep -x packer"

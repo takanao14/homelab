@@ -1,6 +1,7 @@
 # ADR-0102: Reboot Proxmox nodes one at a time with a local run record
 
 - **Status:** Accepted
+- **Amended by:** [ADR-0103](0103-reboot-pve-in-a-run-of-its-own.md)
 - **Category:** Configuration & operations
 - **Date:** 2026-12-31
 - **Validated:** 2026-12-31, real reboots of node1, node5, node4 (finished with

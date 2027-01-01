@@ -1,0 +1,21 @@
+---
+# The device plugin registers the GPU again some time after the node reports Ready.
+- name: Read the allocatable GPUs of the node
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - "--kubeconfig={{ hostvars[proxmox_reboot_k8s_guest].k8s_kubeconfig | expanduser }}"
+      - --request-timeout=30s
+      - get
+      - "node/{{ proxmox_reboot_k8s_guest }}"
+      - -o
+      - jsonpath={.status.allocatable.amd\.com/gpu}
+  register: k8s_gpu_ready
+  until: k8s_gpu_ready.stdout | int > 0 or not k8s_gpu_required | default(true)
+  failed_when: k8s_gpu_required | default(true) and k8s_gpu_ready.stdout | int < 1
+  retries: 30
+  delay: 10
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  changed_when: false

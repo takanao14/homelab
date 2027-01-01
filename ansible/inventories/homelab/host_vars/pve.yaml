@@ -2,6 +2,8 @@
 startup_shared_vms:
   - truenas
   - toolbox1
+  - hermes1
+  - openclaw1
   - imagebuilder1
 
 startup_prd_guests:
@@ -25,3 +27,7 @@ shutdown_unmanaged_guests:
 
 shutdown_storage_guests:
   - truenas
+
+# TrueNAS is outside the Ansible inventory, so a reboot probes its SFTP, HTTPS and NFS ports.
+storage_guest_address: "{{ hostvars[groups['sandbox_k8s_controller'][0]].k8s_nfs_server }}"
+storage_guest_ports: [22, 443, 2049]

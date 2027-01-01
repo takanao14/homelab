@@ -1,0 +1,13 @@
+---
+- name: Probe the ports of the storage guest
+  ansible.builtin.wait_for:
+    host: "{{ storage_guest_address }}"
+    port: "{{ item }}"
+    timeout: "{{ host_startup_timeout if storage_guest_required | default(true) else 5 }}"
+  register: storage_guest_ready
+  # A timeout returns no state.
+  failed_when: storage_guest_ready.state | default('') != 'started' and storage_guest_required | default(true)
+  loop: "{{ storage_guest_ports }}"
+  delegate_to: localhost
+  become: false
+  check_mode: false

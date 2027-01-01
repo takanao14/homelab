@@ -130,6 +130,18 @@
     guest_health_hosts: "{{ proxmox_reboot_health_guests }}"
     guest_health_required: false
 
+- name: Probe the storage guest
+  ansible.builtin.import_tasks: storage_guest_ready.yaml
+  vars:
+    storage_guest_required: false
+  when: shutdown_storage_guests | length > 0
+
+- name: Count the allocatable GPUs
+  ansible.builtin.import_tasks: k8s_gpu_ready.yaml
+  vars:
+    k8s_gpu_required: false
+  when: startup_prd_guests | intersect(groups['gpuvm']) | length > 0
+
 - name: Look for guest jobs that a reboot would interrupt
   ansible.builtin.command:
     argv:
@@ -148,8 +160,10 @@
   check_mode: false
   changed_when: false
   vars:
+    # Backups on other nodes write to the storage guest.
     job_hosts: >-
-      {{ proxmox_reboot_shared_guests | map('extract', hostvars) | selectattr('guest_busy_units', 'defined')
+      {{ (proxmox_reboot_shared_guests + (groups['state_backup'] if shutdown_storage_guests else []))
+         | map('extract', hostvars) | selectattr('guest_busy_units', 'defined')
          | map(attribute='inventory_hostname') | list }}
 
 - name: Run guest idle commands  # noqa command-instead-of-shell
@@ -212,7 +226,11 @@
       {{ label }}: stopped but would autostart after the reboot
       {% endif %}
       {% if guest.status != 'stopped' and guest.name not in expected_vms + startup_shared_containers %}
+      {% if guest.name in groups['sandbox_k8s'] %}
+      {{ label }}: running; stop the sandbox first with shutdown.yaml --tags sandbox
+      {% else %}
       {{ label }}: running but absent from the startup_* lists of {{ inventory_hostname }}
+      {% endif %}
       {% endif %}
       {% endfor %}
       {% if active_tasks %}
@@ -222,10 +240,10 @@
       expected kernel {{ reboot_expected_kernel }} is not installed
       {% endif %}
       {# Tailscale clients appear with the gateway address or, without SNAT, with their 100.64.0.0/10 one. #}
-      {% for guest in groups['vpn_gateway'] | intersect(expected_vms)
-         if hostvars[guest].ansible_host == ssh_source
-         or ssh_source is match('100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.') %}
-      the management connection passes through {{ guest }}, which this reboot stops
+      {% for guest in expected_vms + startup_shared_containers if guest in groups['all']
+         and (hostvars[guest].ansible_host == ssh_source
+              or guest in groups['vpn_gateway'] and ssh_source is match('100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.')) %}
+      the management connection comes from or through {{ guest }}, which this reboot stops
       {% endfor %}
       {% if startup_prd_guests and k8s_api_ready.stdout != 'ok' %}
       the prd API is not ready
@@ -233,6 +251,12 @@
       {% for query in guest_health.results if query.status | default(0) != 200 %}
       {{ query.item.0.key }} does not answer on {{ query.item.1 }}
       {% endfor %}
+      {% for probe in storage_guest_ready.results | default([]) if probe.state | default('') != 'started' %}
+      {{ shutdown_storage_guests | first }} does not answer on port {{ probe.item }}
+      {% endfor %}
+      {% if k8s_gpu_ready.stdout is defined and k8s_gpu_ready.stdout | int < 1 %}
+      {{ proxmox_reboot_k8s_guest }} has no allocatable GPU
+      {% endif %}
       {% for check in guest_health_command.results if check.rc != 0 %}
       {{ check.item.0.key }} fails the check "{{ check.item.1 }}"
       {% endfor %}
@@ -266,10 +290,11 @@
       stage: pending
       boot_id: "{{ proxmox_reboot_boot_id.stdout }}"
       expected_kernel: "{{ reboot_expected_kernel }}"
-      # Shutdown order: shared guests first, then the prd guest. Set filters would lose the order.
+      # Shutdown order: shared guests, the prd guest, then storage. Set filters would lose the order.
       guests: >-
         {{ groups['guest_shutdown_order'] | select('in', running) | list
-           + running | reject('in', groups['guest_shutdown_order']) | list }}
+           + running | reject('in', groups['guest_shutdown_order'] + shutdown_storage_guests) | list
+           + shutdown_storage_guests | select('in', running) | list }}
       cordoned: "{{ proxmox_reboot_k8s_listed.stdout_lines | default([]) | select('search', ' true$') | map('split') | map('first') | list }}"
       failed_units: "{{ proxmox_reboot_failed_units.stdout_lines | map('split') | map('first') | list }}"
       storages: "{{ proxmox_reboot_storages.stdout_lines }}"
