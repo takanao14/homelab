@@ -35,4 +35,18 @@ spec:
             description: >-
               {{ "{{ $labels.ifDescr }}" }} on {{ "{{ $labels.instance }}" }} recorded
               {{ "{{ printf \"%.0f\" $value }}" }} NAPT cache overflows in ten minutes.
+
+        - alert: Ix2106IpOutDiscardsHigh
+          expr: >-
+            increase(ipOutDiscards{instance="{{ .Values.necIx.instance }}",job="probe/monitoring/snmp-ix2106-ip-diagnostics"}[10m])
+            >= {{ .Values.necIx.alerts.ipOutDiscardsMin }}
+          for: {{ .Values.necIx.alerts.ipOutDiscardsFor }}
+          labels:
+            severity: {{ ternary "warning" "info" .Values.necIx.alerts.notifyIpOutDiscards }}
+          annotations:
+            summary: 'IX2106 outbound IP discards are elevated'
+            description: >-
+              {{ "{{ $labels.instance }}" }} discarded approximately
+              {{ "{{ $value | humanize }}" }} outbound IP packets in ten minutes.
+              Check interface counters to locate the affected path.
 {{- end }}
