@@ -2336,6 +2336,85 @@
           }
         }
       },
+      "missing-root-probes": {
+        "kind": "Panel",
+        "spec": {
+          "id": 47,
+          "title": "Missing Root Probes",
+          "description": "Scrape targets without a current result, plus missing targets detected by pending or firing probe alerts.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "count((up{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"} unless on(job, instance) probe_success{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"}) or on(job, probe_source, dns_server) ALERTS{alertname=~\"AuthoritativeDns(Udp|Tcp)ProbeMissing\"}) or (0 * count(up{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"}))",
+                        "instant": true,
+                        "legendFormat": "Missing",
+                        "range": false
+                      }
+                    },
+                    "refId": "query-0",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "graphMode": "area",
+                "colorMode": "background",
+                "justifyMode": "auto",
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false,
+                "reduceOptions": {
+                  "calcs": []
+                },
+                "percentChangeColorMode": "standard",
+                "orientation": ""
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 1,
+                        "color": "red"
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
       "pdns-auth-avg-latency": {
         "kind": "Panel",
         "spec": {
@@ -2908,6 +2987,72 @@
                     ]
                   }
                 ]
+              }
+            }
+          }
+        }
+      },
+      "reporting-root-probes": {
+        "kind": "Panel",
+        "spec": {
+          "id": 46,
+          "title": "Reporting Root Probes",
+          "description": "Current results by transport, including failed queries.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "count by (transport) (probe_success{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"})",
+                        "instant": true,
+                        "legendFormat": "{{transport}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "query-0",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "graphMode": "area",
+                "colorMode": "none",
+                "justifyMode": "auto",
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false,
+                "reduceOptions": {
+                  "calcs": []
+                },
+                "percentChangeColorMode": "standard",
+                "orientation": ""
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "min": 0
+                },
+                "overrides": []
               }
             }
           }
@@ -4257,15 +4402,33 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "Failed Authoritative DNS Probes",
+              "title": "Authoritative DNS Probe Counts",
               "layout": {
                 "kind": "AutoGridLayout",
                 "spec": {
-                  "maxColumnCount": 1,
+                  "maxColumnCount": 3,
                   "columnWidthMode": "narrow",
                   "rowHeightMode": "short",
                   "fillScreen": false,
                   "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "reporting-root-probes"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "missing-root-probes"
+                        }
+                      }
+                    },
                     {
                       "kind": "AutoGridLayoutItem",
                       "spec": {
