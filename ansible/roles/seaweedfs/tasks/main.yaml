@@ -9,11 +9,12 @@
     quiet: true
   no_log: true
 
-# weed serves the admin UI without authentication when the password is empty.
+# weed serves the admin UI without authentication when the password is empty, and systemd
+# strips unquoted whitespace from the environment file.
 - name: Require an admin UI password
   ansible.builtin.assert:
     that:
-      - seaweedfs_admin_password | length > 0
+      - seaweedfs_admin_password | trim | length > 0
     quiet: true
   no_log: true
   when: seaweedfs_admin_enabled | bool
