@@ -326,7 +326,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "{host=~\"$node\", appname=~\"$appname\", severity=~\"$severity\"} | json | __error__=\"\" | line_format \"{{.message}}\" |~ `(?i)(quorum.*(lost|error|fail)|corosync.*(error|fail)|cluster.*(lost|error|fail))|(?i)(ha[- ]?(crm|lrm)?.*(error|fail))|(?i)((backup|vzdump).*(error|fail))|(?i)(zfs.*(error|fault|degrad)|i/o error)|(?i)(out of memory|oom-kill|killed process)|(?i)apparmor=\"DENIED\"` | line_format \"{{.host}} [{{.severity}}] {{.appname}}: {{.message}}\"",
+                        "expr": "{host=~\"$node\", appname=~\"$appname\", severity=~\"$severity\"} | json | __error__=\"\" | line_format \"{{.message}}\" |~ `(?i)(quorum.*(lost|error|fail)|corosync.*(error|fail)|cluster.*(lost|error|fail))|(?i)((backup|vzdump).*(error|fail))|(?i)(zfs.*(error|fault|degrad)|i/o error)|(?i)(out of memory|oom-kill|killed process)|(?i)apparmor=\"DENIED\"` | line_format \"{{.host}} [{{.severity}}] {{.appname}}: {{.message}}\"",
                         "maxLines": 500
                       }
                     },
@@ -370,7 +370,7 @@
         "spec": {
           "id": 4,
           "title": "Operational Signals (24h)",
-          "description": "Empty is good. Quorum, HA, backup, storage/ZFS, OOM, and AppArmor denial messages; a healthy cluster matches none of them, so any non-zero value here is worth reading the log panel for.",
+          "description": "Empty is good. Quorum, backup, storage/ZFS, OOM, and AppArmor denial messages; a healthy cluster matches none of them, so any non-zero value here is worth reading the log panel for.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -387,7 +387,7 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum(count_over_time({host=~\"$node\", appname=~\"$appname\", severity=~\"$severity\"} | json | __error__=\"\" | line_format \"{{.message}}\" |~ `(?i)(quorum.*(lost|error|fail)|corosync.*(error|fail)|cluster.*(lost|error|fail))|(?i)(ha[- ]?(crm|lrm)?.*(error|fail))|(?i)((backup|vzdump).*(error|fail))|(?i)(zfs.*(error|fault|degrad)|i/o error)|(?i)(out of memory|oom-kill|killed process)|(?i)apparmor=\"DENIED\"` [24h])) or vector(0)",
+                        "expr": "sum(count_over_time({host=~\"$node\", appname=~\"$appname\", severity=~\"$severity\"} | json | __error__=\"\" | line_format \"{{.message}}\" |~ `(?i)(quorum.*(lost|error|fail)|corosync.*(error|fail)|cluster.*(lost|error|fail))|(?i)((backup|vzdump).*(error|fail))|(?i)(zfs.*(error|fault|degrad)|i/o error)|(?i)(out of memory|oom-kill|killed process)|(?i)apparmor=\"DENIED\"` [24h])) or vector(0)",
                         "legendFormat": "signals",
                         "instant": true
                       }
@@ -613,30 +613,11 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum(count_over_time({host=~\"$node\", appname=~\"$appname\", severity=~\"$severity\"} | json | __error__=\"\" | line_format \"{{.message}}\" |~ `(?i)(ha[- ]?(crm|lrm)?.*(error|fail))` [$__auto])) or vector(0)",
-                        "legendFormat": "HA"
-                      }
-                    },
-                    "refId": "query-1",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "loki",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "$datasource"
-                      },
-                      "spec": {
                         "expr": "sum(count_over_time({host=~\"$node\", appname=~\"$appname\", severity=~\"$severity\"} | json | __error__=\"\" | line_format \"{{.message}}\" |~ `(?i)((backup|vzdump).*(error|fail))` [$__auto])) or vector(0)",
                         "legendFormat": "Backup"
                       }
                     },
-                    "refId": "query-2",
+                    "refId": "query-1",
                     "hidden": false
                   }
                 },
@@ -655,7 +636,7 @@
                         "legendFormat": "Storage / ZFS"
                       }
                     },
-                    "refId": "query-3",
+                    "refId": "query-2",
                     "hidden": false
                   }
                 },
@@ -674,7 +655,7 @@
                         "legendFormat": "OOM"
                       }
                     },
-                    "refId": "query-4",
+                    "refId": "query-3",
                     "hidden": false
                   }
                 },
@@ -693,7 +674,7 @@
                         "legendFormat": "AppArmor denied"
                       }
                     },
-                    "refId": "query-5",
+                    "refId": "query-4",
                     "hidden": false
                   }
                 }

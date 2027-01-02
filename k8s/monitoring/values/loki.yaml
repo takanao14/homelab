@@ -120,4 +120,3 @@ proxmoxAlerts:
     backup: true
     serviceErrors: true
     quorum: true
-    ha: true

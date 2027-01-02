@@ -58,12 +58,11 @@ func buildProxmoxLogs() (*dashboardv2.Dashboard, error) {
 
 		// Compose shared signal patterns once so summary and breakdown agree.
 		sigCluster  = `(?i)(quorum.*(lost|error|fail)|corosync.*(error|fail)|cluster.*(lost|error|fail))`
-		sigHA       = `(?i)(ha[- ]?(crm|lrm)?.*(error|fail))`
 		sigBackup   = `(?i)((backup|vzdump).*(error|fail))`
 		sigStorage  = `(?i)(zfs.*(error|fault|degrad)|i/o error)`
 		sigOOM      = `(?i)(out of memory|oom-kill|killed process)`
 		sigAppArmor = `(?i)apparmor="DENIED"`
-		signalRegex = sigCluster + `|` + sigHA + `|` + sigBackup + `|` +
+		signalRegex = sigCluster + `|` + sigBackup + `|` +
 			sigStorage + `|` + sigOOM + `|` + sigAppArmor
 	)
 
@@ -153,7 +152,7 @@ func buildProxmoxLogs() (*dashboardv2.Dashboard, error) {
 	d.Panel(elementOperationalSignals24h, dashboardv2.NewPanelBuilder().
 		Id(proxmoxLogsPanelOperationalSignals24h).
 		Title("Operational Signals (24h)").
-		Description("Empty is good. Quorum, HA, backup, storage/ZFS, OOM, and AppArmor denial messages; a healthy cluster matches none of them, so any non-zero value here is worth reading the log panel for.").
+		Description("Empty is good. Quorum, backup, storage/ZFS, OOM, and AppArmor denial messages; a healthy cluster matches none of them, so any non-zero value here is worth reading the log panel for.").
 		Visualization(stat.NewVisualizationV2Builder().
 			Unit("short").
 			Min(0).
@@ -258,9 +257,6 @@ func buildProxmoxLogs() (*dashboardv2.Dashboard, error) {
 			Target(dashboardv2.NewTargetBuilder().Query(lokiQuery().
 				Expr(`sum(count_over_time(`+messageBase+matches(sigCluster)+` [$__auto])) or vector(0)`).
 				LegendFormat("Cluster / quorum"))).
-			Target(dashboardv2.NewTargetBuilder().Query(lokiQuery().
-				Expr(`sum(count_over_time(`+messageBase+matches(sigHA)+` [$__auto])) or vector(0)`).
-				LegendFormat("HA"))).
 			Target(dashboardv2.NewTargetBuilder().Query(lokiQuery().
 				Expr(`sum(count_over_time(`+messageBase+matches(sigBackup)+` [$__auto])) or vector(0)`).
 				LegendFormat("Backup"))).
