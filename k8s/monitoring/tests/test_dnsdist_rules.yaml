@@ -1,0 +1,40 @@
+evaluation_interval: 1m
+tests:
+  - name: Keep both candidate signals active during escalation
+    interval: 1m
+    input_series:
+      - series: 'dnsdist_queries{job="scrapeConfig/monitoring/dnsdist-external"}'
+        values: '100+100x35'
+      - series: 'dnsdist_frontend_servfail{job="scrapeConfig/monitoring/dnsdist-external"}'
+        values: '100+1x20 130+10x14'
+      - series: 'dnsdist_downstream_timeouts{job="scrapeConfig/monitoring/dnsdist-external"}'
+        values: '100+0x10 102+2x24'
+    promql_expr_test:
+      - expr: 'ALERTS{alertname="DnsdistResolutionDegraded",alertstate="firing"}'
+        eval_time: 10m
+        exp_samples: []
+      - expr: 'ALERTS{alertname="DnsdistResolutionDegraded",alertstate="firing"}'
+        eval_time: 22m
+        exp_samples:
+          - labels: 'ALERTS{alertname="DnsdistResolutionDegraded",alertstate="firing",severity="info"}'
+            value: 1
+      - expr: 'ALERTS{alertstate="firing"}'
+        eval_time: 30m
+        exp_samples:
+          - labels: 'ALERTS{alertname="DnsdistClientServfailCandidate",alertstate="firing",severity="info"}'
+            value: 1
+          - labels: 'ALERTS{alertname="DnsdistResolutionDegraded",alertstate="firing",severity="info"}'
+            value: 1
+  - name: Preserve the existing critical alert during evaluation
+    interval: 1m
+    input_series:
+      - series: 'dnsdist_responses{job="scrapeConfig/monitoring/dnsdist-external"}'
+        values: '100+100x12'
+      - series: 'dnsdist_frontend_servfail{job="scrapeConfig/monitoring/dnsdist-external"}'
+        values: '100+40x12'
+    promql_expr_test:
+      - expr: 'ALERTS{alertname="DnsdistClientServfailHigh",alertstate="firing"}'
+        eval_time: 10m
+        exp_samples:
+          - labels: 'ALERTS{alertname="DnsdistClientServfailHigh",alertstate="firing",severity="critical"}'
+            value: 1

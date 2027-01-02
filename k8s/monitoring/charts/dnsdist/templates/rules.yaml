@@ -37,8 +37,7 @@ spec:
               frontend has stopped; internal zones still resolve through the
               pdns secondaries.
 
-        # Backend alerts can be absorbed by retrying another resolver. Escalate
-        # only when clients receive a sustained, material SERVFAIL response rate.
+        {{- if not .Values.alerts.notifyResolution }}
         - alert: DnsdistClientServfailHigh
           expr: >-
             (
@@ -61,4 +60,48 @@ spec:
               {{ .Values.alerts.clientServfailRateMin }} failures per second.
               Client resolution is materially degraded; inspect both resolver
               backends and the DNS query logs.
+        {{- end }}
+
+        - alert: {{ ternary "DnsdistClientServfailHigh" "DnsdistClientServfailCandidate" .Values.alerts.notifyResolution }}
+          expr: >-
+            (
+              sum(increase(dnsdist_frontend_servfail{job={{ .Values.alerts.job | quote }}}[5m]))
+              /
+              clamp_min(sum(increase(dnsdist_queries{job={{ .Values.alerts.job | quote }}}[5m])), 1)
+              >= {{ .Values.alerts.resolutionRatioMin }}
+            )
+            and
+            sum(increase(dnsdist_frontend_servfail{job={{ .Values.alerts.job | quote }}}[5m]))
+            >= {{ .Values.alerts.clientServfailCountMin }}
+          for: {{ .Values.alerts.resolutionFor }}
+          labels:
+            severity: {{ ternary "critical" "info" .Values.alerts.notifyResolution }}
+          annotations:
+            summary: "dnsdist is returning SERVFAIL to clients"
+            description: >-
+              {{ "{{ $value | humanizePercentage }}" }} of dnsdist queries returned
+              SERVFAIL over 5m. Check resolver health and downstream timeouts.
+
+        - alert: DnsdistResolutionDegraded
+          expr: >-
+            (
+              sum(increase(dnsdist_frontend_servfail{job={{ .Values.alerts.job | quote }}}[10m]))
+              /
+              clamp_min(sum(increase(dnsdist_queries{job={{ .Values.alerts.job | quote }}}[10m])), 1)
+              >= {{ .Values.alerts.degradedRatioMin }}
+            )
+            and
+            sum(increase(dnsdist_frontend_servfail{job={{ .Values.alerts.job | quote }}}[10m]))
+            >= {{ .Values.alerts.degradedServfailMin }}
+            and
+            sum(increase(dnsdist_downstream_timeouts{job={{ .Values.alerts.job | quote }}}[10m]))
+            >= {{ .Values.alerts.degradedTimeoutMin }}
+          for: {{ .Values.alerts.degradedFor }}
+          labels:
+            severity: {{ ternary "warning" "info" .Values.alerts.notifyResolution }}
+          annotations:
+            summary: "dnsdist SERVFAIL and backend timeouts are elevated"
+            description: >-
+              {{ "{{ $value | humanizePercentage }}" }} of dnsdist queries returned
+              SERVFAIL over 10m. Check resolver health and downstream timeouts.
 {{- end }}
