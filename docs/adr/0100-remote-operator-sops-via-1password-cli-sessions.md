@@ -1,9 +1,9 @@
 # ADR-0100: Use interactive 1Password CLI sessions for remote operator SOPS decryption
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Category:** Identity & secrets
 - **Date:** 2026-12-29
-- **Review trigger:** When configuring toolbox1 as a remote Ubuntu operator host
+- **Validated:** 2027-01-02 (sign-in and SOPS decryption on `toolbox1`)
 - **Related:** [ADR-0031](0031-browser-editor-on-relocated-toolbox-vm.md),
   [ADR-0042](0042-rebuild-openbao-from-ansible-instead-of-snapshots.md),
   [ADR-0091](0091-isolate-toolbox-agent-workloads.md),
@@ -23,18 +23,18 @@ keys on the VM disk.
 
 ## Decision
 
-- Install the official `1password-cli` (`op`) on `toolbox1` for the operator
-  account only, without 1Password Desktop integration.
+- Install the official `1password-cli` (`op`) on `toolbox1` without 1Password
+  Desktop integration, and sign in only from the operator account.
 - Keep `homelab-secrets` post-quantum AGE encryption and `SOPS_AGE_KEY_CMD`
-  (`op read ...`) unchanged so macOS and Ubuntu share the same 1Password item.
+  (`op document get ...`) so macOS and Ubuntu share the same 1Password item.
 - Authenticate over VPN SSH only when running operator tasks using
   `eval "$(op signin)"`, and end sessions explicitly with `op signout`.
   Sessions expire after 30 minutes of inactivity, so continued use extends them.
 - Treat the whole operator account as the session boundary: 1Password warns that
   any process of the same user may be able to access a manually signed-in account.
 - Stop running AI agents, including the `claude` and `codex` CLIs, under the
-  operator account, and keep Rex off it (ADR-0101). On acceptance, this amends
-  ADR-0031, which runs them in the operator `code-server` account.
+  operator account, and keep Rex off it (ADR-0101). This amends ADR-0031, which
+  runs them in the operator `code-server` account.
 - Keep the operator `code-server` instance for operator work only.
 - Keep scoped local keys such as `mcp.txt` independent through
   `env -u SOPS_AGE_KEY_CMD`.
