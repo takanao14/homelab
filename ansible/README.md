@@ -284,6 +284,7 @@ Use the OpenBao role README for:
 | `playbooks/services/gpuvm.yaml` | `gpuvm` | system |
 | `playbooks/services/code_server.yaml` | `code_server` | system |
 | `playbooks/services/toolbox_agent.yaml` | `toolbox1` | system |
+| `playbooks/services/toolbox_operator.yaml` | `toolbox1` | system |
 | `playbooks/services/meshcentral.yaml` | `meshcentral` | system |
 | `playbooks/services/sssd.yaml` | `sssd` | system |
 | `playbooks/services/openclaw.yaml` | `openclaw` | system |
