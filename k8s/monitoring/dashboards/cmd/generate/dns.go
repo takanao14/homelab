@@ -54,11 +54,17 @@ const (
 	dnsPanelExternalDnsSyncAge              = 41
 	dnsPanelExternalDnsErrorRate            = 42
 	dnsPanelExternalDnsRecords              = 43
+	dnsPanelServfailShare                   = 44
+	dnsPanelBackendTimeouts                 = 45
+	dnsPanelReportingRootProbes             = 46
+	dnsPanelMissingRootProbes               = 47
 )
 
 // Scrape configs relabel dnsdist and pdns-auth instances to hostnames.
 func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 	const (
+		elementServfailShare                   = "dnsdist-servfail-share"
+		elementBackendTimeouts                 = "dnsdist-backend-timeouts"
 		elementDnsdistQPS                      = "dnsdist-qps"
 		elementDnsdistAvgLatency               = "dnsdist-avg-latency"
 		elementDnsdistQueryResponseRate        = "dnsdist-query-response-rate"
@@ -80,6 +86,8 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 		elementAuthoritativeDNSProbeStatus     = "authoritative-dns-probe-status"
 		elementAuthoritativeDNSProbeDuration   = "authoritative-dns-probe-duration"
 		elementAuthoritativeDNSAvailability    = "authoritative-dns-availability"
+		elementReportingRootProbes             = "reporting-root-probes"
+		elementMissingRootProbes               = "missing-root-probes"
 		elementFailedAuthoritativeDNSProbes    = "failed-authoritative-dns-probes"
 		elementDNSSECBogusAndValidationLogs    = "dnssec-bogus-and-validation-logs"
 		elementPdnsAuthQPS                     = "pdns-auth-qps"
@@ -277,6 +285,29 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 			Target(dashboardv2.NewTargetBuilder().Query(promQuery().
 				Expr(`sum(rate(dnsdist_frontend_refused{`+dnsdist+`}[$__rate_interval]))`).
 				LegendFormat("REFUSED")))))
+
+	d.Panel(elementServfailShare, dashboardv2.NewPanelBuilder().
+		Id(dnsPanelServfailShare).
+		Title("dnsdist Client SERVFAIL Share").
+		Visualization(timeseries.NewVisualizationV2Builder().
+			Unit("percentunit").Min(0).Tooltip(tooltipAll).Legend(legend)).
+		Data(dashboardv2.NewQueryGroupBuilder().
+			Target(dashboardv2.NewTargetBuilder().Query(promQuery().
+				Expr(`sum(increase(dnsdist_frontend_servfail{`+dnsdist+`}[5m])) / clamp_min(sum(increase(dnsdist_queries{`+dnsdist+`}[5m])), 1)`).
+				LegendFormat("5m"))).
+			Target(dashboardv2.NewTargetBuilder().Query(promQuery().
+				Expr(`sum(increase(dnsdist_frontend_servfail{`+dnsdist+`}[10m])) / clamp_min(sum(increase(dnsdist_queries{`+dnsdist+`}[10m])), 1)`).
+				LegendFormat("10m")))))
+
+	d.Panel(elementBackendTimeouts, dashboardv2.NewPanelBuilder().
+		Id(dnsPanelBackendTimeouts).
+		Title("dnsdist Downstream Timeouts (10m)").
+		Visualization(timeseries.NewVisualizationV2Builder().
+			Unit("short").Min(0).Tooltip(tooltipAll).Legend(legend)).
+		Data(dashboardv2.NewQueryGroupBuilder().
+			Target(dashboardv2.NewTargetBuilder().Query(promQuery().
+				Expr(`sum by (instance) (increase(dnsdist_downstream_timeouts{`+dnsdist+`}[10m]))`).
+				LegendFormat("{{instance}}")))))
 
 	d.Panel(elementDnsdistLatency, dashboardv2.NewPanelBuilder().
 		Id(dnsPanelDnsdistLatency).
@@ -518,7 +549,7 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 	d.Panel(elementAuthoritativeDNSProbeStatus, dashboardv2.NewPanelBuilder().
 		Id(dnsPanelAuthoritativeDNSProbeStatus).
 		Title("Authoritative DNS Probe Status").
-		Description("Direct non-recursive root NS probes from each resolver. A UDP-only failure indicates a transport-specific path problem.").
+		Description("Direct non-recursive root NS probes from each resolver. Compare transports when both are enabled.").
 		Visualization(statetimeline.NewVisualizationV2Builder().
 			Thresholds(probeThresholds).
 			Mappings(probeValueMappings).
@@ -561,10 +592,34 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 				Instant(true).Range(false).
 				LegendFormat("{{probe_source}} {{transport}} {{dns_server}}")))))
 
+	d.Panel(elementReportingRootProbes, dashboardv2.NewPanelBuilder().
+		Id(dnsPanelReportingRootProbes).
+		Title("Reporting Root Probes").
+		Description("Current results by transport, including failed queries.").
+		Visualization(stat.NewVisualizationV2Builder().Unit("short").Min(0).ColorMode(common.BigValueColorModeNone)).
+		Data(dashboardv2.NewQueryGroupBuilder().
+			Target(dashboardv2.NewTargetBuilder().Query(promQuery().
+				Expr(`count by (transport) (probe_success{`+authoritativeDNSJobs+`})`).
+				Instant(true).Range(false).
+				LegendFormat("{{transport}}")))))
+
+	d.Panel(elementMissingRootProbes, dashboardv2.NewPanelBuilder().
+		Id(dnsPanelMissingRootProbes).
+		Title("Missing Root Probes").
+		Description("Scrape targets without a current result, plus missing targets detected by pending or firing probe alerts.").
+		Visualization(stat.NewVisualizationV2Builder().
+			Unit("short").Min(0).Thresholds(issueThresholds).
+			ColorMode(common.BigValueColorModeBackground)).
+		Data(dashboardv2.NewQueryGroupBuilder().
+			Target(dashboardv2.NewTargetBuilder().Query(promQuery().
+				Expr(`count((up{`+authoritativeDNSJobs+`} unless on(job, instance) probe_success{`+authoritativeDNSJobs+`}) or on(job, probe_source, dns_server) ALERTS{alertname=~"AuthoritativeDns(Udp|Tcp)ProbeMissing"}) or (0 * count(up{`+authoritativeDNSJobs+`}))`).
+				Instant(true).Range(false).
+				LegendFormat("Missing")))))
+
 	d.Panel(elementFailedAuthoritativeDNSProbes, dashboardv2.NewPanelBuilder().
 		Id(dnsPanelFailedAuthoritativeDNSProbes).
 		Title("Failed Authoritative DNS Probes").
-		Description("Current failed direct root NS probes across both resolvers and transports.").
+		Description("Current failed direct root NS probes across both resolvers and active transports.").
 		Visualization(stat.NewVisualizationV2Builder().
 			Unit("short").
 			Min(0).
@@ -572,7 +627,7 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 			ColorMode(common.BigValueColorModeBackground)).
 		Data(dashboardv2.NewQueryGroupBuilder().
 			Target(dashboardv2.NewTargetBuilder().Query(promQuery().
-				Expr(`sum(probe_success{`+authoritativeDNSJobs+`} == 0) or vector(0)`).
+				Expr(`sum(1 - probe_success{`+authoritativeDNSJobs+`})`).
 				Instant(true).Range(false).
 				LegendFormat("Failed")))))
 
@@ -912,6 +967,9 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 			WithItem(elementDnsdistQueryResponseRate))).
 		Row(dashboardv2.NewRowBuilder().Title("dnsdist Response Codes").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementDnsdistResponseCodes))).
+		Row(dashboardv2.NewRowBuilder().Title("dnsdist Resolution Quality").AutoGridLayout(chartGrid().
+			WithItem(elementServfailShare).
+			WithItem(elementBackendTimeouts))).
 		Row(dashboardv2.NewRowBuilder().Title("dnsdist Latency").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementDnsdistLatency))).
 		Row(dashboardv2.NewRowBuilder().Title("dnsdist Drop Rate").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
@@ -939,7 +997,9 @@ func buildDnsOverview() (*dashboardv2.Dashboard, error) {
 		Row(dashboardv2.NewRowBuilder().Title("Authoritative DNS Probe Duration").AutoGridLayout(chartGrid().
 			WithItem(elementAuthoritativeDNSProbeDuration).
 			WithItem(elementAuthoritativeDNSAvailability))).
-		Row(dashboardv2.NewRowBuilder().Title("Failed Authoritative DNS Probes").AutoGridLayout(statGrid(1).
+		Row(dashboardv2.NewRowBuilder().Title("Authoritative DNS Probe Counts").AutoGridLayout(statGrid(3).
+			WithItem(elementReportingRootProbes).
+			WithItem(elementMissingRootProbes).
 			WithItem(elementFailedAuthoritativeDNSProbes))).
 		Row(dashboardv2.NewRowBuilder().Title("Knot Resolver DNSSEC Validation Logs").AutoGridLayout(wideGrid(dashboardv2.AutoGridLayoutSpecRowHeightModeStandard).
 			WithItem(elementDNSSECBogusAndValidationLogs))).

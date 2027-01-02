@@ -170,7 +170,7 @@
         "spec": {
           "id": 19,
           "title": "Authoritative DNS Probe Status",
-          "description": "Direct non-recursive root NS probes from each resolver. A UDP-only failure indicates a transport-specific path problem.",
+          "description": "Direct non-recursive root NS probes from each resolver. Compare transports when both are enabled.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -906,6 +906,69 @@
           }
         }
       },
+      "dnsdist-backend-timeouts": {
+        "kind": "Panel",
+        "spec": {
+          "id": 45,
+          "title": "dnsdist Downstream Timeouts (10m)",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "sum by (instance) (increase(dnsdist_downstream_timeouts{job=\"scrapeConfig/monitoring/dnsdist-external\"}[10m]))",
+                        "legendFormat": "{{instance}}"
+                      }
+                    },
+                    "refId": "query-0",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "calcs": []
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": ""
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "min": 0,
+                  "custom": {}
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
       "dnsdist-drop-rate": {
         "kind": "Panel",
         "spec": {
@@ -1499,6 +1562,88 @@
                     ]
                   }
                 ]
+              }
+            }
+          }
+        }
+      },
+      "dnsdist-servfail-share": {
+        "kind": "Panel",
+        "spec": {
+          "id": 44,
+          "title": "dnsdist Client SERVFAIL Share",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "sum(increase(dnsdist_frontend_servfail{job=\"scrapeConfig/monitoring/dnsdist-external\"}[5m])) / clamp_min(sum(increase(dnsdist_queries{job=\"scrapeConfig/monitoring/dnsdist-external\"}[5m])), 1)",
+                        "legendFormat": "5m"
+                      }
+                    },
+                    "refId": "query-0",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "sum(increase(dnsdist_frontend_servfail{job=\"scrapeConfig/monitoring/dnsdist-external\"}[10m])) / clamp_min(sum(increase(dnsdist_queries{job=\"scrapeConfig/monitoring/dnsdist-external\"}[10m])), 1)",
+                        "legendFormat": "10m"
+                      }
+                    },
+                    "refId": "query-1",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "calcs": []
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": ""
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percentunit",
+                  "min": 0,
+                  "custom": {}
+                },
+                "overrides": []
               }
             }
           }
@@ -2117,7 +2262,7 @@
         "spec": {
           "id": 22,
           "title": "Failed Authoritative DNS Probes",
-          "description": "Current failed direct root NS probes across both resolvers and transports.",
+          "description": "Current failed direct root NS probes across both resolvers and active transports.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2134,9 +2279,88 @@
                         "name": "$datasource"
                       },
                       "spec": {
-                        "expr": "sum(probe_success{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"} == 0) or vector(0)",
+                        "expr": "sum(1 - probe_success{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"})",
                         "instant": true,
                         "legendFormat": "Failed",
+                        "range": false
+                      }
+                    },
+                    "refId": "query-0",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "graphMode": "area",
+                "colorMode": "background",
+                "justifyMode": "auto",
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false,
+                "reduceOptions": {
+                  "calcs": []
+                },
+                "percentChangeColorMode": "standard",
+                "orientation": ""
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "green"
+                      },
+                      {
+                        "value": 1,
+                        "color": "red"
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "missing-root-probes": {
+        "kind": "Panel",
+        "spec": {
+          "id": 47,
+          "title": "Missing Root Probes",
+          "description": "Scrape targets without a current result, plus missing targets detected by pending or firing probe alerts.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "count((up{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"} unless on(job, instance) probe_success{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"}) or on(job, probe_source, dns_server) ALERTS{alertname=~\"AuthoritativeDns(Udp|Tcp)ProbeMissing\"}) or (0 * count(up{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"}))",
+                        "instant": true,
+                        "legendFormat": "Missing",
                         "range": false
                       }
                     },
@@ -2763,6 +2987,72 @@
                     ]
                   }
                 ]
+              }
+            }
+          }
+        }
+      },
+      "reporting-root-probes": {
+        "kind": "Panel",
+        "spec": {
+          "id": 46,
+          "title": "Reporting Root Probes",
+          "description": "Current results by transport, including failed queries.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$datasource"
+                      },
+                      "spec": {
+                        "expr": "count by (transport) (probe_success{job=~\"scrapeConfig/monitoring/dns-authoritative-(udp|tcp)\"})",
+                        "instant": true,
+                        "legendFormat": "{{transport}}",
+                        "range": false
+                      }
+                    },
+                    "refId": "query-0",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "",
+            "spec": {
+              "options": {
+                "graphMode": "area",
+                "colorMode": "none",
+                "justifyMode": "auto",
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false,
+                "reduceOptions": {
+                  "calcs": []
+                },
+                "percentChangeColorMode": "standard",
+                "orientation": ""
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "min": 0
+                },
+                "overrides": []
               }
             }
           }
@@ -3754,6 +4044,41 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
+              "title": "dnsdist Resolution Quality",
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "maxColumnCount": 2,
+                  "columnWidthMode": "standard",
+                  "rowHeightMode": "standard",
+                  "fillScreen": false,
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "dnsdist-servfail-share"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "dnsdist-backend-timeouts"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
               "title": "dnsdist Latency",
               "layout": {
                 "kind": "AutoGridLayout",
@@ -4077,15 +4402,33 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "Failed Authoritative DNS Probes",
+              "title": "Authoritative DNS Probe Counts",
               "layout": {
                 "kind": "AutoGridLayout",
                 "spec": {
-                  "maxColumnCount": 1,
+                  "maxColumnCount": 3,
                   "columnWidthMode": "narrow",
                   "rowHeightMode": "short",
                   "fillScreen": false,
                   "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "reporting-root-probes"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "missing-root-probes"
+                        }
+                      }
+                    },
                     {
                       "kind": "AutoGridLayoutItem",
                       "spec": {
