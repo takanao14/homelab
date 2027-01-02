@@ -159,7 +159,7 @@ follow those links for the changed parts.
 | [0067](0067-replace-authentik-with-lldap-and-authelia.md) | Replace Authentik with LLDAP and Authelia | Accepted; amended by [ADR-0074](0074-authenticate-headlamp-with-authelia.md) (Headlamp access) |
 | [0074](0074-authenticate-headlamp-with-authelia.md) | Authenticate Headlamp with Authelia | Accepted |
 | [0093](0093-post-quantum-sops-keys-in-a-private-repository.md) | Keep SOPS files in a private repository under post-quantum keys | Accepted |
-| [0100](0100-remote-operator-sops-via-1password-cli-sessions.md) | Use interactive 1Password CLI sessions for remote operator SOPS decryption | Proposed |
+| [0100](0100-remote-operator-sops-via-1password-cli-sessions.md) | Use interactive 1Password CLI sessions for remote operator SOPS decryption | Accepted |
 
 ### GPU inference
 
@@ -194,7 +194,7 @@ follow those links for the changed parts.
 | ADR | Title | Status |
 |-----|-------|--------|
 | [0025](0025-run-meshcentral-outside-managed-cluster.md) | Run MeshCentral outside the managed Proxmox and Kubernetes fleet | Accepted |
-| [0031](0031-browser-editor-on-relocated-toolbox-vm.md) | Run a browser editor on toolbox1, relocated to pve | Accepted; amended by [ADR-0091](0091-isolate-toolbox-agent-workloads.md) |
+| [0031](0031-browser-editor-on-relocated-toolbox-vm.md) | Run a browser editor on toolbox1, relocated to pve | Accepted; amended by [ADR-0091](0091-isolate-toolbox-agent-workloads.md), [ADR-0100](0100-remote-operator-sops-via-1password-cli-sessions.md) |
 | [0045](0045-deploy-slack-bot-from-its-own-repository.md) | Deploy slack-bot from its own repository into prd only | Accepted |
 | [0046](0046-netbox-containers-on-a-node3-vm.md) | Run NetBox as Podman containers on a node3 VM | Accepted |
 | [0056](0056-butaco-reads-football-data-from-espn.md) | Butaco reads football data from ESPN's unofficial API | Accepted |

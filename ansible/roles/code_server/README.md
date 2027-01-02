@@ -13,10 +13,11 @@ sessions in their integrated terminals.
 The role records the installed version for `playbooks/ops/version_audit.yaml`,
 seeds editor preferences only once, and pins the initial workspace folder.
 
-It requires an existing login account to reuse its agent configuration, SSH
-keys, Git settings, and SOPS AGE key. Web UI access grants that account's shell
-and `sudo` rights; keep the service off the internet and use a long random
-password.
+It requires an existing login account and reuses its SSH keys and Git settings.
+Web UI access grants that account's shell and `sudo` rights; keep the service
+off the internet and use a long random password. Do not run AI agents in the
+operator instance on `toolbox1`
+([ADR-0100](../../../docs/adr/0100-remote-operator-sops-via-1password-cli-sessions.md)).
 
 ## Variables
 

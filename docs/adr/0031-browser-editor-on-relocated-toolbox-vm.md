@@ -1,7 +1,7 @@
 # ADR-0031: Run a browser editor on toolbox1, relocated to pve
 
 - **Status:** Accepted
-- **Amended by:** [ADR-0091](0091-isolate-toolbox-agent-workloads.md)
+- **Amended by:** [ADR-0091](0091-isolate-toolbox-agent-workloads.md), [ADR-0100](0100-remote-operator-sops-via-1password-cli-sessions.md)
 - **Validated:** 2026-09-01; the Terraform stack, Ansible role, routing records,
   and authenticated code-server endpoint are present.
 - **Category:** Services
