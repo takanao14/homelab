@@ -162,8 +162,10 @@ prerequisites and procedures live in the corresponding role README.
 
 Package upgrades run serially on DNS hosts and k0s nodes. Workers are drained
 before reboot and uncordoned only after LocalPV is mounted and, where NFS is
-enabled, a probe Pod on that worker successfully mounts the export. The
-`dns`, `k8s`, and `others` phases can be resumed independently.
+enabled, a probe Pod on that worker successfully mounts the export. The run
+stops unless every DNS server answers before the first DNS host and after each
+one, and every node of a cluster reports back after its controller. The `dns`,
+`k8s`, and `others` phases can be resumed independently.
 The `others` phase gathers facts on `hdd_guests` together so unreachable
 guests remain visible in the recap without blocking serial upgrades.
 Reachable HDD guests run last with a 900-second reboot timeout.
