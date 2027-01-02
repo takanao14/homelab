@@ -42,7 +42,7 @@ spec:
             >= {{ .Values.necIx.alerts.ipOutDiscardsMin }}
           for: {{ .Values.necIx.alerts.ipOutDiscardsFor }}
           labels:
-            severity: warning
+            severity: {{ ternary "warning" "info" .Values.necIx.alerts.notifyIpOutDiscards }}
           annotations:
             summary: 'IX2106 outbound IP discards are elevated'
             description: >-

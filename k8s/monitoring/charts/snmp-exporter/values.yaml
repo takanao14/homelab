@@ -17,5 +17,7 @@ necIx:
     enabled: false
     utilizationPercent: 80
     utilizationFor: 15m
+    # Enable Discord notifications after reviewing the info alert baseline.
+    notifyIpOutDiscards: false
     ipOutDiscardsMin: 20
     ipOutDiscardsFor: 2m
