@@ -5,9 +5,24 @@
   serial: 1
   any_errors_fatal: true
   tags: dns
+  vars:
+    dns_query_dnsdist: "{{ groups['dnsdist'] }}"
+    dns_query_resolvers: "{{ groups['dns_resolver'] }}"
+    dns_query_authoritative: "{{ groups['dns_auth'] }}"
   tasks:
+    # A server that is already down would leave none while its peer reboots.
+    - name: Require every DNS server to answer before the first upgrade
+      ansible.builtin.import_tasks: ../tasks/dns_query.yaml
+      vars:
+        dns_query_retries: 3
+      when: inventory_hostname == ansible_play_hosts_all | first
+
     - name: Run package upgrade tasks
       ansible.builtin.import_tasks: ../tasks/package_upgrade.yaml
+
+    - name: Wait for every DNS server to answer before the next host
+      ansible.builtin.import_tasks: ../tasks/dns_query.yaml
+      when: not ansible_check_mode
 
 # Drain and restore k0s workers serially, including node-local storage readiness.
 - name: Upgrade OS packages on k0s workers one at a time
@@ -36,6 +51,10 @@
   tasks:
     - name: Run package upgrade tasks
       ansible.builtin.import_tasks: ../tasks/package_upgrade.yaml
+
+    - name: Verify the API and that every node reports to it
+      ansible.builtin.import_tasks: ../tasks/k8s_controller_restore.yaml
+      when: not ansible_check_mode
 
 - name: Upgrade OS packages on remaining hosts except HDD guests
   hosts: all:!proxmox:!dns:!power_only:!prd_k8s:!sandbox_k8s:!hdd_guests
