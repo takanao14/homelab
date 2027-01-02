@@ -27,18 +27,24 @@ spec:
               to root servers succeeded from {{ "{{ $labels.probe_source }}" }} over
               the last {{ .Values.authoritativeDnsProbeAlerts.successWindow }}.
 
+        {{- $transports := list "udp" }}
+        {{- if .Values.authoritativeDns.qualifyRecursive }}
+        {{- $transports = append $transports "tcp" }}
+        {{- end }}
+        {{- range $transport := $transports }}
         {{- $missing := list }}
-        {{- range $exporter := .Values.authoritativeDns.exporters }}
+        {{- range $exporter := $.Values.authoritativeDns.exporters }}
         {{- range $target := $.Values.authoritativeDns.targets }}
-        {{- $missing = append $missing (printf `absent_over_time(probe_success{job="scrapeConfig/monitoring/dns-authoritative-udp",probe_source=%q,dns_server=%q}[12m])` $exporter.name $target.name) }}
+        {{- $missing = append $missing (printf `absent_over_time(probe_success{job="scrapeConfig/monitoring/dns-authoritative-%s",probe_source=%q,dns_server=%q}[12m])` $transport $exporter.name $target.name) }}
         {{- end }}
         {{- end }}
-        - alert: AuthoritativeDnsUdpProbeMissing
+        - alert: AuthoritativeDns{{ title $transport }}ProbeMissing
           expr: >-
             {{ join " or " $missing }}
           for: 6m
           labels:
             severity: warning
           annotations:
-            summary: "Missing root DNS probe from {{ "{{ $labels.probe_source }}" }} to {{ "{{ $labels.dns_server }}" }}"
+            summary: "Missing {{ upper $transport }} root DNS probe from {{ "{{ $labels.probe_source }}" }} to {{ "{{ $labels.dns_server }}" }}"
+        {{- end }}
 {{- end }}
