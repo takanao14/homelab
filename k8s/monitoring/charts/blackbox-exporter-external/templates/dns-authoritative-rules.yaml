@@ -1,4 +1,4 @@
-{{- if .Values.authoritativeDnsProbeAlerts.enabled }}
+{{- if and .Values.authoritativeDnsProbeAlerts.enabled .Values.authoritativeDns.exporters .Values.authoritativeDns.targets }}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -27,22 +27,24 @@ spec:
               to root servers succeeded from {{ "{{ $labels.probe_source }}" }} over
               the last {{ .Values.authoritativeDnsProbeAlerts.successWindow }}.
 
-        - alert: AuthoritativeDnsPathUnavailable
+        {{- $transports := list "udp" }}
+        {{- if .Values.authoritativeDns.qualifyRecursive }}
+        {{- $transports = append $transports "tcp" }}
+        {{- end }}
+        {{- range $transport := $transports }}
+        {{- $missing := list }}
+        {{- range $exporter := $.Values.authoritativeDns.exporters }}
+        {{- range $target := $.Values.authoritativeDns.targets }}
+        {{- $missing = append $missing (printf `absent_over_time(probe_success{job="scrapeConfig/monitoring/dns-authoritative-%s",probe_source=%q,dns_server=%q}[12m])` $transport $exporter.name $target.name) }}
+        {{- end }}
+        {{- end }}
+        - alert: AuthoritativeDns{{ title $transport }}ProbeMissing
           expr: >-
-            avg by (probe_source) (
-              avg_over_time(probe_success{job="scrapeConfig/monitoring/dns-authoritative-udp"}[{{ .Values.authoritativeDnsProbeAlerts.successWindow }}])
-            ) < {{ .Values.authoritativeDnsProbeAlerts.successRatioMin }}
-            and on (probe_source)
-            avg by (probe_source) (
-              avg_over_time(probe_success{job="scrapeConfig/monitoring/dns-authoritative-tcp"}[{{ .Values.authoritativeDnsProbeAlerts.successWindow }}])
-            ) < {{ .Values.authoritativeDnsProbeAlerts.successRatioMin }}
-          for: {{ .Values.authoritativeDnsProbeAlerts.failedFor }}
+            {{ join " or " $missing }}
+          for: 6m
           labels:
-            severity: critical
+            severity: warning
           annotations:
-            summary: "Authoritative DNS is unreachable from {{ "{{ $labels.probe_source }}" }}"
-            description: >-
-              Both UDP and TCP queries to root servers are failing from
-              {{ "{{ $labels.probe_source }}" }} over the last
-              {{ .Values.authoritativeDnsProbeAlerts.successWindow }}.
+            summary: "Missing {{ upper $transport }} root DNS probe from {{ "{{ $labels.probe_source }}" }} to {{ "{{ $labels.dns_server }}" }}"
+        {{- end }}
 {{- end }}

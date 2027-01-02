@@ -185,6 +185,11 @@ kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-passwor
   regex, and dashboard derive from it; regenerate dashboards after changes.
 - DNS frontends are listed once in `values/dns-frontends.yaml`
   (ADR-0024 addendum); dnsdist and blackbox DNS probes derive from it.
+- Direct root NS probes normally run over UDP every five minutes. Before
+  starting the 14-day [ADR-0051](../../docs/adr/0051-forward-recursive-cache-misses-over-dot.md)
+  qualification period, set `authoritativeDns.qualifyRecursive: true` in the
+  blackbox exporter values to probe UDP and TCP every minute. Verify both
+  transports have complete data before evaluating the exit criteria.
 
 ## Alerting
 

@@ -33,5 +33,5 @@ spec:
     - action: replace
       sourceLabels: [__tmp_exporter]
       targetLabel: __address__
-  scrapeInterval: {{ .Values.scrapeInterval }}
+  scrapeInterval: {{ ternary "1m" "5m" .Values.authoritativeDns.qualifyRecursive }}
 {{- end }}
