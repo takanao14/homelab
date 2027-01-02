@@ -29,5 +29,6 @@ Safari microphone access.
 
 Authelia on `idp1` gates the route and admits the groups listed in
 `authelia_access_rules`; a NetworkPolicy keeps other Pods from bypassing it. When
-the 8-hour session expires on an open page, the UI reports the server as
-unreachable: reload the page to log in again.
+the 8-hour session expires on an open page, the UI offers a button that reloads
+the page to log in again. It detects expiry by the `401` that Authelia returns
+to requests accepting JSON, so keep `accept` in `headersToExtAuth`.
