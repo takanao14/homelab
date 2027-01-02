@@ -7,6 +7,16 @@ metadata:
   labels:
     release: prometheus
 spec:
+  inhibitRules:
+    - sourceMatch:
+        - name: alertname
+          matchType: "="
+          value: DnsdistClientServfailHigh
+      targetMatch:
+        - name: alertname
+          matchType: "="
+          value: DnsdistResolutionDegraded
+      equal: [cluster]
   route:
     receiver: "null"
     groupBy:

@@ -37,20 +37,45 @@ spec:
               frontend has stopped; internal zones still resolve through the
               pdns secondaries.
 
+        {{- if not .Values.alerts.notifyResolution }}
         - alert: DnsdistClientServfailHigh
+          expr: >-
+            (
+              sum(rate(dnsdist_frontend_servfail{job={{ .Values.alerts.job | quote }}}[5m]))
+              /
+              clamp_min(sum(rate(dnsdist_responses{job={{ .Values.alerts.job | quote }}}[5m])), 0.001)
+              > {{ .Values.alerts.clientServfailRatioMax }}
+            )
+            and
+            sum(rate(dnsdist_frontend_servfail{job={{ .Values.alerts.job | quote }}}[5m]))
+            > {{ .Values.alerts.clientServfailRateMin }}
+          for: {{ .Values.alerts.clientServfailFor }}
+          labels:
+            severity: critical
+          annotations:
+            summary: "dnsdist is returning SERVFAIL to clients"
+            description: >-
+              {{ "{{ $value | humanizePercentage }}" }} of client responses are
+              SERVFAIL across the DNS frontends, with more than
+              {{ .Values.alerts.clientServfailRateMin }} failures per second.
+              Client resolution is materially degraded; inspect both resolver
+              backends and the DNS query logs.
+        {{- end }}
+
+        - alert: {{ ternary "DnsdistClientServfailHigh" "DnsdistClientServfailCandidate" .Values.alerts.notifyResolution }}
           expr: >-
             (
               sum(increase(dnsdist_frontend_servfail{job={{ .Values.alerts.job | quote }}}[5m]))
               /
               clamp_min(sum(increase(dnsdist_queries{job={{ .Values.alerts.job | quote }}}[5m])), 1)
-              >= {{ .Values.alerts.clientServfailRatioMax }}
+              >= {{ .Values.alerts.resolutionRatioMin }}
             )
             and
             sum(increase(dnsdist_frontend_servfail{job={{ .Values.alerts.job | quote }}}[5m]))
             >= {{ .Values.alerts.clientServfailCountMin }}
-          for: {{ .Values.alerts.clientServfailFor }}
+          for: {{ .Values.alerts.resolutionFor }}
           labels:
-            severity: critical
+            severity: {{ ternary "critical" "info" .Values.alerts.notifyResolution }}
           annotations:
             summary: "dnsdist is returning SERVFAIL to clients"
             description: >-
@@ -71,10 +96,9 @@ spec:
             and
             sum(increase(dnsdist_downstream_timeouts{job={{ .Values.alerts.job | quote }}}[10m]))
             >= {{ .Values.alerts.degradedTimeoutMin }}
-            unless on () ALERTS{alertname="DnsdistClientServfailHigh",alertstate="firing"}
           for: {{ .Values.alerts.degradedFor }}
           labels:
-            severity: warning
+            severity: {{ ternary "warning" "info" .Values.alerts.notifyResolution }}
           annotations:
             summary: "dnsdist SERVFAIL and backend timeouts are elevated"
             description: >-

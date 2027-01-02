@@ -198,6 +198,9 @@ Alertmanager routes metric and Loki alerts:
   request, and a saturated ten-slot display queue.
 - Keep Discord notifications focused on `warning` and `critical` alerts;
   Alertmanager routes only those severities to Discord.
+- dnsdist evaluates the new SERVFAIL and timeout thresholds at `info` while
+  keeping the existing critical alert. Set `alerts.notifyResolution: true`
+  after evaluation to replace the critical threshold and enable warnings.
 - `InfoInhibitor`, informational alerts, and alerts without a supported
   severity remain on the null receiver.
 - `Watchdog` goes only to Healthchecks.io, which notifies Slack and email when it
