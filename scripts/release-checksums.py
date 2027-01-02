@@ -92,6 +92,14 @@ TARGETS = [
         'version_re': r'[a-f0-9]{40}',
         'url': lambda commit: f'https://blob.superlogical.com/download/rex/stable/{commit}/rex-linux-amd64.tar.gz',
     },
+    {
+        'name': 'onepassword_cli',
+        'path': 'ansible/roles/onepassword_cli/defaults/main.yaml',
+        'version_key': 'onepassword_cli_version',
+        'sha_key': 'onepassword_cli_sha256',
+        'version_re': r'\d+\.\d+\.\d+-\d+',
+        'url': lambda v: f'https://downloads.1password.com/linux/debian/amd64/pool/main/1/1password-cli/1password-cli-{v}.amd64.deb',
+    },
 ]
 
 

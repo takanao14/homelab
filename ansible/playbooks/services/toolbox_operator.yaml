@@ -1,0 +1,6 @@
+---
+- name: Configure the toolbox operator tools
+  hosts: toolbox1
+  become: true
+  roles:
+    - role: onepassword_cli

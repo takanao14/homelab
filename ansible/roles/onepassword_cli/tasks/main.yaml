@@ -1,0 +1,20 @@
+---
+- name: Download the pinned 1Password CLI package
+  ansible.builtin.get_url:
+    url: "https://downloads.1password.com/linux/debian/amd64/pool/main/1/1password-cli/1password-cli-{{ onepassword_cli_version }}.amd64.deb"
+    checksum: "sha256:{{ onepassword_cli_sha256 }}"
+    dest: "/var/cache/1password-cli-{{ onepassword_cli_version }}.amd64.deb"
+    owner: root
+    group: root
+    mode: '0644'
+    timeout: 60
+  register: onepassword_cli_package
+  retries: 3
+  delay: 5
+
+# Check mode skips the download, so there is no package to inspect.
+- name: Install the 1Password CLI
+  ansible.builtin.apt:
+    deb: "{{ onepassword_cli_package.dest }}"
+    state: present
+  when: not (ansible_check_mode and onepassword_cli_package is changed)

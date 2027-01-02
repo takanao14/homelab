@@ -1,0 +1,4 @@
+---
+# renovate: datasource=deb depName=1password-cli registryUrl=https://downloads.1password.com/linux/debian/amd64?suite=stable&components=main&binaryArch=amd64
+onepassword_cli_version: "2.44.0-1"
+onepassword_cli_sha256: "610d99e5159d93f1fa771c1261f8986b09d7f5e655484c7d7477ec207f9c5ce1"

@@ -94,6 +94,16 @@
       ]
     },
     {
+      "description": "Renovate updates the 1Password CLI version but not the package checksum; release-checksums CI fails until it is refreshed. The APT index has no release timestamps, so the release-age check can never elapse.",
+      "matchPackageNames": ["1password-cli"],
+      "minimumReleaseAge": null,
+      "automerge": false,
+      "labels": ["dependencies", "renovate", "manual-review"],
+      "prBodyNotes": [
+        "Update `onepassword_cli_sha256` to the `1password-cli` SHA256 listed at https://downloads.1password.com/linux/debian/amd64/dists/stable/main/binary-amd64/Packages before merging."
+      ]
+    },
+    {
       "description": "The exporter image and its upstream configuration are updated together.",
       "matchPackageNames": ["docker.io/rocm/device-metrics-exporter"],
       "automerge": false,
