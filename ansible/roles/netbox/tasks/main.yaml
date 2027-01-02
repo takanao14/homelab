@@ -1,4 +1,13 @@
 ---
+- name: Require NetBox secrets
+  ansible.builtin.assert:
+    that:
+      - netbox_db_password | length > 0
+      - netbox_secret_key | length > 0
+      - netbox_api_token_pepper | length > 0
+    quiet: true
+  no_log: true
+
 - name: Create the NetBox configuration directory
   become: true
   ansible.builtin.file:

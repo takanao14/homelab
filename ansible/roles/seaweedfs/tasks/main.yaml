@@ -1,4 +1,33 @@
 ---
+- name: Require S3 credentials
+  ansible.builtin.assert:
+    that:
+      - seaweedfs_s3_access_key | length > 0
+      - seaweedfs_s3_secret_key | length > 0
+      - seaweedfs_s3_extra_identities | rejectattr('access_key') | length == 0
+      - seaweedfs_s3_extra_identities | rejectattr('secret_key') | length == 0
+    quiet: true
+  no_log: true
+
+# weed serves the admin UI without authentication when the password is empty.
+- name: Require an admin UI password
+  ansible.builtin.assert:
+    that:
+      - seaweedfs_admin_password | length > 0
+    quiet: true
+  no_log: true
+  when: seaweedfs_admin_enabled | bool
+
+- name: Require R2 backup credentials
+  ansible.builtin.assert:
+    that:
+      - seaweedfs_backup_r2_endpoint | length > 0
+      - seaweedfs_backup_r2_access_key | length > 0
+      - seaweedfs_backup_r2_secret_key | length > 0
+    quiet: true
+  no_log: true
+  when: seaweedfs_backup_enabled | bool
+
 - name: Create seaweedfs group
   become: true
   ansible.builtin.group:

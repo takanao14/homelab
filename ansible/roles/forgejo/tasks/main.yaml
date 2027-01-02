@@ -1,4 +1,14 @@
 ---
+- name: Require Forgejo secrets
+  ansible.builtin.assert:
+    that:
+      - forgejo_secret_key | length > 0
+      - forgejo_internal_token | length > 0
+      - forgejo_jwt_secret | length > 0
+      - forgejo_lfs_jwt_secret | length > 0
+    quiet: true
+  no_log: true
+
 - name: Create forgejo group
   become: true
   ansible.builtin.group:

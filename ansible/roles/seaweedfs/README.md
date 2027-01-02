@@ -30,9 +30,9 @@ for a single-node homelab backend.
 |----------|-------------|
 | `seaweedfs_s3_access_key` | S3 access key for the Terraform identity |
 | `seaweedfs_s3_secret_key` | S3 secret key for the Terraform identity |
-| `seaweedfs_imagebuilder_access_key` | Optional S3 access key for the Packer image upload identity |
-| `seaweedfs_imagebuilder_secret_key` | Optional S3 secret key for the Packer image upload identity |
-| `seaweedfs_admin_password` | Admin UI password (empty = auth disabled) |
+| `seaweedfs_imagebuilder_access_key` | S3 access key for the Packer image upload identity |
+| `seaweedfs_imagebuilder_secret_key` | S3 secret key for the Packer image upload identity |
+| `seaweedfs_admin_password` | Admin UI password, required while the admin UI is enabled |
 | `seaweedfs_backup_r2_endpoint` | Cloudflare R2 S3 endpoint (`https://<account_id>.r2.cloudflarestorage.com`) |
 | `seaweedfs_backup_r2_access_key` | R2 access key (read-only on the state bucket is enough) |
 | `seaweedfs_backup_r2_secret_key` | R2 secret key |
@@ -184,8 +184,8 @@ not disk loss. Preserve any download objects that cannot be rebuilt elsewhere.
   Disable with `seaweedfs_admin_enabled: false`.
   Set `seaweedfs_admin_user` / `seaweedfs_admin_password` for authentication.
   The role passes the password through `WEED_ADMIN_PASSWORD` in the environment
-  file to keep it out of process arguments. **If `seaweedfs_admin_password` is empty,
-  the admin UI runs without authentication** — always set it.
+  file to keep it out of process arguments. The role rejects an empty password,
+  because the admin UI would then run without authentication.
 - **Status pages:** master UI on `:9333` (topology/volumes) and filer file browser
   on `:8888`, through an SSH tunnel to the host's loopback address.
 - **CLI admin:** `weed shell` for advanced volume/maintenance operations.
