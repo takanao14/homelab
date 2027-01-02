@@ -50,7 +50,7 @@ seaweedfs_admin_port: 23646
 seaweedfs_admin_data_dir: /var/lib/seaweedfs-admin
 seaweedfs_admin_env_file: "{{ seaweedfs_config_dir }}/admin.env"
 seaweedfs_admin_user: admin
-# SOPS admin password passed via environment; empty disables authentication.
+# SOPS admin password passed via environment; required while the admin UI is enabled.
 seaweedfs_admin_password: ""
 
 # The backup copies Terraform state from R2 to SeaweedFS.

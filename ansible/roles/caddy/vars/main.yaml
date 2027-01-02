@@ -1,0 +1,9 @@
+---
+# ADR-0092 relies on the checksum database. GOENV=off also ignores settings saved with
+# `go env -w`, which empty variables do not override.
+caddy_go_verification_environment:
+  GOENV: "off"
+  GOSUMDB: sum.golang.org
+  GONOSUMDB: ""
+  GOPRIVATE: ""
+  GOINSECURE: ""

@@ -22,10 +22,11 @@
       - install
       - "github.com/caddyserver/xcaddy/cmd/xcaddy@v{{ caddy_xcaddy_version }}"
     creates: "{{ caddy_build_dir }}/xcaddy-{{ caddy_xcaddy_version }}/xcaddy"
-  environment:
-    GOBIN: "{{ caddy_build_dir }}/xcaddy-{{ caddy_xcaddy_version }}"
-    GOTOOLCHAIN: "go{{ caddy_go_version }}"
-    GOFLAGS: ""
+  environment: >-
+    {{ caddy_go_verification_environment | combine({
+         'GOBIN': caddy_build_dir ~ '/xcaddy-' ~ caddy_xcaddy_version,
+         'GOTOOLCHAIN': 'go' ~ caddy_go_version,
+         'GOFLAGS': ''}) }}
   check_mode: false
 
 - name: Build Caddy with the Cloudflare DNS plugin
@@ -42,12 +43,13 @@
       - "{{ caddy_build_artifact }}"
     chdir: "{{ caddy_build_dir }}"
   # Disable VCS stamping so xcaddy does not embed the surrounding repository state.
-  environment:
-    GOTOOLCHAIN: "go{{ caddy_go_version }}"
-    GOOS: linux
-    GOARCH: amd64
-    CGO_ENABLED: "0"
-    GOFLAGS: "-buildvcs=false"
+  environment: >-
+    {{ caddy_go_verification_environment | combine({
+         'GOTOOLCHAIN': 'go' ~ caddy_go_version,
+         'GOOS': 'linux',
+         'GOARCH': 'amd64',
+         'CGO_ENABLED': '0',
+         'GOFLAGS': '-buildvcs=false'}) }}
   when: not caddy_build_cached.stat.exists
   changed_when: true
   check_mode: false

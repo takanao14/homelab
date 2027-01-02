@@ -91,6 +91,7 @@
     shell: "{{ podman_rootless_shell }}"
     create_home: true
     password_lock: true
+  register: podman_rootless_account
 
 - name: Protect rootless home directory
   become: true
@@ -160,11 +161,17 @@
     group: root
     mode: '0755'
 
-# Uses the local copy because check mode does not install the command.
+# The account controls this path, so root must not follow it. Standard input carries the
+# local copy because check mode does not install the command.
 - name: Remove a stale rootless Podman pause PID file
   become: true
-  ansible.builtin.script:
-    cmd: "podman-clear-stale-pause {{ '--check' if ansible_check_mode else '' }} {{ podman_rootless_uid }}"
+  ansible.builtin.command:
+    argv: >-
+      {{ ['runuser', '-u', podman_rootless_user, '--', 'python3', '-I', '-']
+         + (['--check'] if ansible_check_mode else [])
+         + [podman_rootless_uid | string] }}
+    stdin: "{{ lookup('ansible.builtin.file', 'podman-clear-stale-pause') }}"
   register: podman_rootless_pause_pid
   changed_when: podman_rootless_pause_pid.stdout | trim == 'removed'
   check_mode: false
+  when: not ansible_check_mode or not podman_rootless_account.changed

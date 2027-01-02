@@ -1,4 +1,14 @@
 ---
+- name: Require Authelia secrets
+  ansible.builtin.assert:
+    that:
+      - authelia_session_secret | length > 0
+      - authelia_storage_encryption_key | length > 0
+      - authelia_reset_password_jwt_secret | length > 0
+      - authelia_ldap_password | length > 0
+    quiet: true
+  no_log: true
+
 - name: Validate Authelia runtime allocation
   ansible.builtin.assert:
     that:
